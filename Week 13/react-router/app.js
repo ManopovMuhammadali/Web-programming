@@ -341,11 +341,16 @@ function Contact() {
       `}
 
       <label className="label" htmlFor="router-message">Message</label>
-   <textarea className="field" id="router-message" name="message"
-  rows="5" value=${form.message} onChange=${change}
+   <textarea
+  className="field"
+  id="router-message"
+  name="message"
+  rows="5"
+  value=${form.message}
+  onChange=${change}
   aria-invalid=${Boolean(errors.message)}
-  aria-describedby=${errors.message ? "router-message-error" : undefined}>
-</textarea>
+  aria-describedby=${errors.message ? "router-message-error" : undefined}
+/>
 
       ${errors.message && html`
         <p className="error" id="router-message-error" role="alert">
