@@ -298,20 +298,28 @@
     }
   }
   </script>
+<script>
+  try {
+    const savedPath = sessionStorage.getItem(
+      "week13-router-original-path"
+    );
 
-  <script>
-    // Restore a React Router URL after a GitHub Pages deep-link refresh.
-    try {
-      const savedPath = sessionStorage.getItem("week13-router-original-path");
+    if (savedPath) {
+      sessionStorage.removeItem("week13-router-original-path");
+      history.replaceState(null, "", savedPath);
+    } else if (window.location.pathname.endsWith("/index.html")) {
+      const appDirectory = new URL(".", window.location.href).pathname;
 
-      if (savedPath) {
-        sessionStorage.removeItem("week13-router-original-path");
-        history.replaceState(null, "", savedPath);
-      }
-    } catch (error) {
-      console.warn("The original route could not be restored:", error);
+      history.replaceState(
+        null,
+        "",
+        appDirectory + window.location.search + window.location.hash
+      );
     }
-  </script>
+  } catch (error) {
+    console.warn("Router path restoration failed:", error);
+  }
+</script>
 </head>
 
 <body>
@@ -319,6 +327,32 @@
     <p style="padding:2rem;text-align:center">Loading the React portfolio…</p>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module">
+  const root = document.getElementById("root");
+
+  import("./app.js").catch((error) => {
+    console.error("React Router startup failed:", error);
+
+    const panel = document.createElement("section");
+    panel.style.cssText =
+      "max-width:760px;margin:50px auto;padding:24px;font:16px system-ui";
+
+    const heading = document.createElement("h1");
+    heading.textContent = "React could not start";
+
+    const description = document.createElement("p");
+    description.textContent =
+      "A JavaScript module or one of its dependencies failed to load:";
+
+    const details = document.createElement("pre");
+    details.style.cssText =
+      "white-space:pre-wrap;background:#f1f1f1;padding:16px;border-radius:8px";
+    details.textContent =
+      error?.stack || error?.message || String(error);
+
+    panel.append(heading, description, details);
+    root.replaceChildren(panel);
+  });
+</script>
 </body>
 </html>
