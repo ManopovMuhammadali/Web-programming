@@ -341,10 +341,10 @@ function Contact() {
       `}
 
       <label className="label" htmlFor="router-message">Message</label>
-      <textarea className="field" id="router-message" name="message"
-        rows="5" value=${form.message} onChange=${change}
-        aria-invalid=${Boolean(errors.message)}
-        aria-describedby=${errors.message ? "router-message-error" : undefined}>
+     <textarea className="field" id="router-message" name="message"
+  rows="5" value=${form.message} onChange=${change}
+  aria-invalid=${Boolean(errors.message)}
+  aria-describedby=${errors.message ? "router-message-error" : undefined} />
       </textarea>
 
       ${errors.message && html`
@@ -371,165 +371,289 @@ function NotFound() {
   </section>`;
 }
 
-// Exercise 1: Link versus a normal anchor.
+// Week 13 Friday — Practice Exercises 1–5
+
 function PracticeLayout() {
-  const [count, setCount] = useState(0);
+  const exercises = [
+    { path: "/practice/setup", label: "E1 · Routes setup" },
+    { path: "/practice/link-vs-navlink", label: "E2 · Link vs NavLink" },
+    { path: "/practice/params/project-7/reviews/review-2", label: "E3 · useParams" },
+    { path: "/practice/navigate", label: "E4 · useNavigate" },
+    { path: "/practice/outlet", label: "E5 · Nested Outlet" }
+  ];
 
   return html`<section>
     <p className="eyebrow">Practice challenge · React Router v6</p>
-    <h1>Navigation exercises.</h1>
+    <h1>Routing exercises.</h1>
     <p className="muted">
-      Four small tests demonstrate client-side Link navigation,
-      URL parameters, programmatic navigation and nested Outlet layouts.
+      Five demonstrations of route configuration, client-side
+      navigation, dynamic URL parameters, programmatic navigation
+      and nested layouts.
     </p>
 
     <nav className="practice-tabs" aria-label="Router exercises">
-      <${NavLink} to="/practice/link-vs-anchor"
-        className=${({isActive}) => isActive ? "active" : ""}>
-        E1 · Link vs anchor
-      </${NavLink}>
-      <${NavLink} to="/practice/params/project-7/reviews/review-2"
-        className=${({isActive}) => isActive ? "active" : ""}>
-        E2 · useParams
-      </${NavLink}>
-      <${NavLink} to="/practice/redirect"
-        className=${({isActive}) => isActive ? "active" : ""}>
-        E3 · useNavigate
-      </${NavLink}>
-      <${NavLink} to="/practice/outlet"
-        className=${({isActive}) => isActive ? "active" : ""}>
-        E4 · Outlet
-      </${NavLink}>
+      ${exercises.map(item => html`
+        <${NavLink}
+          key=${item.path}
+          to=${item.path}
+          className=${({isActive}) => isActive ? "active" : ""}>
+          ${item.label}
+        </${NavLink}>
+      `)}
     </nav>
 
     <article className="card">
-      <p><strong>Parent state counter:</strong> ${count}</p>
-      <button className="button secondary" type="button"
-        onClick=${() => setCount(value => value + 1)}>
-        Increase counter
-      </button>
-      <${Outlet} context=${{count, setCount}} />
+      <${Outlet}/>
     </article>
   </section>`;
 }
 
-function LinkVsAnchor() {
-  const { count } = useOutletContext();
+
+// E1 — Setup Routes
+function SetupRoutesExercise() {
+  const location = useLocation();
+
+  const examples = [
+    { path: "/", label: "Home" },
+    { path: "/about", label: "About" },
+    { path: "/projects", label: "Projects" },
+    { path: "/contact", label: "Contact" }
+  ];
+
+  const routeCode = [
+    "<BrowserRouter>",
+    "  <Routes>",
+    '    <Route path="/" element={<Layout />}>',
+    '      <Route index element={<Home />} />',
+    '      <Route path="about" element={<About />} />',
+    '      <Route path="projects" element={<Projects />} />',
+    '      <Route path="contact" element={<Contact />} />',
+    "    </Route>",
+    "  </Routes>",
+    "</BrowserRouter>"
+  ].join("\n");
 
   return html`<section>
-    <h2>E1 · Link vs a normal anchor</h2>
+    <h2>E1 · Routes and Route setup</h2>
+
     <p className="muted">
-      Increase the counter, then try both links. React Router's Link
-      changes the URL without reloading the document. The normal anchor
-      performs a full browser request, so the in-memory counter resets.
+      BrowserRouter provides routing context. Routes contains
+      Route elements that connect URL paths to React components.
     </p>
-    <p><strong>Current parent counter:</strong> ${count}</p>
 
-    <${Link} className="button"
-      to="/practice/link-vs-anchor?via=router-link">
-      Navigate with Link
-    </${Link}>
+    <p><strong>Current URL:</strong> ${location.pathname}</p>
 
-    <a className="button secondary"
-      href=${`${basename}/practice/link-vs-anchor?via=html-anchor`}>
-      Navigate with normal anchor
-    </a>
+    <h3>Try the four portfolio routes</h3>
+
+    <div className="practice-tabs">
+      ${examples.map(item => html`
+        <${Link} key=${item.path}
+          className="button secondary"
+          to=${item.path}>
+          ${item.label}
+        </${Link}>
+      `)}
+    </div>
+
+    <h3>Basic route configuration</h3>
+    <pre className="outlet-demo"><code>${routeCode}</code></pre>
   </section>`;
 }
 
+
+// E2 — Link vs NavLink
+function LinkVsNavLink() {
+  return html`<section>
+    <h2>E2 · Link vs NavLink</h2>
+
+    <p className="muted">
+      Link performs client-side navigation without a full document
+      reload. NavLink does the same and provides an isActive value
+      that can be used to style the currently selected route.
+    </p>
+
+    <div className="practice-tabs">
+      <${Link} className="button secondary" to="/about">
+        Navigate with Link
+      </${Link}>
+
+      <${NavLink}
+        end
+        to="/practice/link-vs-navlink"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        NavLink · Current exercise
+      </${NavLink}>
+
+      <${NavLink}
+        to="/about"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        About with NavLink
+      </${NavLink}>
+    </div>
+
+    <div className="outlet-demo">
+      <strong>What to observe</strong>
+      <p>
+        The NavLink receives its active class when its destination
+        matches the current route. The ordinary Link does not provide
+        that automatic active state.
+      </p>
+    </div>
+  </section>`;
+}
+
+
+// E3 — useParams
 function ParamsExercise() {
   const { projectId, reviewId } = useParams();
 
   return html`<section>
-    <h2>E2 · Read dynamic URL values</h2>
+    <h2>E3 · Reading URL parameters</h2>
+
     <p className="muted">
-      The route contains two parameters: <code>:projectId</code> and
-      <code>:reviewId</code>. useParams returns them as strings.
+      useParams reads the dynamic segments from the current URL.
+      Parameter values are strings.
     </p>
 
-    <dl>
-      <dt>Project ID</dt><dd><strong>${projectId}</strong></dd>
-      <dt>Review ID</dt><dd><strong>${reviewId}</strong></dd>
-    </dl>
+    <div className="outlet-demo">
+      <dl>
+        <dt>Project ID</dt>
+        <dd><strong>${projectId}</strong></dd>
 
-    <${Link} to="/practice/params/portfolio/reviews/feedback-9">
-      Load another parameter example
-    </${Link}>
+        <dt>Review ID</dt>
+        <dd><strong>${reviewId}</strong></dd>
+      </dl>
+    </div>
+
+    <p>
+      <${Link} to="/practice/params/portfolio/reviews/feedback-9">
+        Try another parameter combination →
+      </${Link}>
+    </p>
   </section>`;
 }
 
-function RedirectExercise() {
+
+// E4 — useNavigate: push, replace and back
+function NavigateExercise() {
   const [name, setName] = useState("");
   const navigate = useNavigate();
 
-  function submit(event) {
-    event.preventDefault();
-
-    if (!name.trim()) return;
-
+  function go(mode) {
     const cleaned = name.trim();
 
-    console.log("Programmatic navigation exercise:", { name: cleaned });
+    if (!cleaned) return;
 
-    navigate("/practice/success", {
-      replace: true,
-      state: { name: cleaned }
-    });
+    const options = {
+      state: {
+        name: cleaned,
+        mode
+      }
+    };
+
+    if (mode === "replace") {
+      navigate("/practice/navigation-result", {
+        ...options,
+        replace: true
+      });
+    } else {
+      // Default useNavigate behaviour adds a history entry.
+      navigate("/practice/navigation-result", options);
+    }
   }
 
   return html`<section>
-    <h2>E3 · Programmatic navigation</h2>
+    <h2>E4 · Programmatic navigation</h2>
+
     <p className="muted">
-      Submitting uses useNavigate with <code>replace: true</code>,
-      replacing this form entry in the browser history.
+      useNavigate allows a component to change routes after an event,
+      such as submitting a form. The default behaviour pushes a new
+      history entry; replace changes the current entry.
     </p>
 
-    <form onSubmit=${submit}>
-      <label className="label" htmlFor="redirect-name">Your name</label>
-      <input className="field" id="redirect-name"
-        value=${name}
-        onChange=${event => setName(event.target.value)}
-        required />
-      <button className="button" type="submit" disabled=${!name.trim()}>
-        Submit and redirect
+    <label className="label" htmlFor="navigate-name">Your name</label>
+
+    <input className="field"
+      id="navigate-name"
+      value=${name}
+      onChange=${event => setName(event.target.value)}
+      placeholder="Enter your name" />
+
+    <div className="practice-tabs">
+      <button className="button"
+        type="button"
+        disabled=${!name.trim()}
+        onClick=${() => go("push")}>
+        Navigate · Push
       </button>
-    </form>
+
+      <button className="button secondary"
+        type="button"
+        disabled=${!name.trim()}
+        onClick=${() => go("replace")}>
+        Navigate · Replace
+      </button>
+    </div>
+
+    <p className="muted">
+      The destination page includes a Back button that calls
+      navigate(-1).
+    </p>
   </section>`;
 }
 
-function RedirectSuccess() {
+
+function NavigationResult() {
   const navigate = useNavigate();
   const location = useLocation();
-  const name = location.state?.name;
+
+  const name = location.state?.name || "Guest";
+  const mode = location.state?.mode || "direct";
 
   return html`<section>
     <h2>Navigation complete</h2>
-    <p className="notice" role="status">
-      ${name ? `Thanks, ${name}. ` : "You "}
-      arrived through programmatic navigation.
-    </p>
-    <button className="button" type="button"
-      onClick=${() => navigate("/practice/redirect")}>
-      Return to the form
-    </button>
-    <button className="button secondary" type="button"
-      onClick=${() => navigate(-1)}>
-      Go back
-    </button>
+
+    <div className="notice" role="status">
+      Welcome, ${name}. You arrived using the ${mode} navigation method.
+    </div>
+
+    <div className="practice-tabs">
+      <button className="button secondary"
+        type="button"
+        onClick=${() => navigate("/practice/navigate")}>
+        Return to navigation exercise
+      </button>
+
+      <button className="button"
+        type="button"
+        onClick=${() => navigate(-1)}>
+        Go back · navigate(-1)
+      </button>
+    </div>
   </section>`;
 }
 
+
+// E5 — Nested routes and Outlet (additional practice)
 function OutletDemoLayout() {
   return html`<section>
-    <h2>E4 · Nested routes and Outlet</h2>
+    <h2>E5 · Nested routes and Outlet</h2>
+
     <p className="muted">
-      This is the parent layout. Selecting a child route changes the
-      content in Outlet while the parent content remains.
+      Outlet renders the matching child route while the parent
+      layout remains visible.
     </p>
 
     <nav className="practice-tabs">
-      <${NavLink} end to="/practice/outlet">Overview</${NavLink}>
-      <${NavLink} to="/practice/outlet/lesson">Lesson details</${NavLink}>
+      <${NavLink} end to="/practice/outlet"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        Overview
+      </${NavLink}>
+
+      <${NavLink} to="/practice/outlet/lesson"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        Lesson details
+      </${NavLink}>
     </nav>
 
     <div className="outlet-demo">
@@ -541,7 +665,9 @@ function OutletDemoLayout() {
 function OutletOverview() {
   return html`<div>
     <h3>Parent route content</h3>
-    <p>The index child route renders inside the parent's Outlet.</p>
+    <p>
+      This is the index route rendered inside the parent's Outlet.
+    </p>
   </div>`;
 }
 
@@ -549,8 +675,8 @@ function OutletLesson() {
   return html`<div>
     <h3>Nested child route content</h3>
     <p>
-      This page appears inside the same parent layout through
-      <code>&lt;Outlet /&gt;</code>.
+      This component appears inside the same parent layout through
+      the Outlet component.
     </p>
   </div>`;
 }
@@ -566,16 +692,20 @@ function App() {
         <${Route} path="contact" element=${html`<${Contact}/>`}/>
 
         <${Route} path="practice" element=${html`<${PracticeLayout}/>`}>
-          <${Route} index element=${html`<${LinkVsAnchor}/>`}/>
-          <${Route} path="link-vs-anchor" element=${html`<${LinkVsAnchor}/>`}/>
-          <${Route} path="params/:projectId/reviews/:reviewId"
+          <${Route} index element=${html`<${SetupRoutesExercise}/>`}/>
+          <${Route} path="setup" element=${html`<${SetupRoutesExercise}/>`}/>
+          <${Route} path="link-vs-navlink" element=${html`<${LinkVsNavLink}/>`}/>
+
+          <${Route}
+            path="params/:projectId/reviews/:reviewId"
             element=${html`<${ParamsExercise}/>`}/>
-          <${Route} path="redirect" element=${html`<${RedirectExercise}/>`}/>
-          <${Route} path="success" element=${html`<${RedirectSuccess}/>`}/>
+
+          <${Route} path="navigate" element=${html`<${NavigateExercise}/>`}/>
+          <${Route} path="navigation-result" element=${html`<${NavigationResult}/>`}/>
 
           <${Route} path="outlet" element=${html`<${OutletDemoLayout}/>`}>
-            <${Route} index element=${html`<${OutletOverview}/>`}/>
-            <${Route} path="lesson" element=${html`<${OutletLesson}/>`}/>
+            <${Route index element=${html`<${OutletOverview}/>`}/>
+            <${Route path="lesson" element=${html`<${OutletLesson}/>`}/>
           </${Route}>
         </${Route}>
 
