@@ -703,10 +703,10 @@ function App() {
           <${Route} path="navigate" element=${html`<${NavigateExercise}/>`}/>
           <${Route} path="navigation-result" element=${html`<${NavigationResult}/>`}/>
 
-          <${Route} path="outlet" element=${html`<${OutletDemoLayout}/>`}>
-            <${Route index element=${html`<${OutletOverview}/>`}/>
-            <${Route path="lesson" element=${html`<${OutletLesson}/>`}/>
-          </${Route}>
+         <${Route} path="outlet" element=${html`<${OutletDemoLayout}/>`}>
+  <${Route} index element=${html`<${OutletOverview}/>`}/>
+  <${Route} path="lesson" element=${html`<${OutletLesson}/>`}/>
+</${Route}>
         </${Route}>
 
         <${Route} path="*" element=${html`<${NotFound}/>`}/>
