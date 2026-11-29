@@ -3,40 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Week 13 React coursework: controlled components, change handlers, form submission, validation, refs, and a multi-step registration form.">
-  <title>Week 13 — React Forms & Controlled Components</title>
-  <link rel="stylesheet" href="../site.css">
-  <link rel="stylesheet" href="../weeks.css">
+  <meta name="description" content="Week 13 coursework: React Forms and React Router.">
+  <title>Week 13 | React Forms & React Router</title>
   <link rel="stylesheet" href="../react-coursework.css">
+  <link rel="stylesheet" href="../weeks.css">
   <script src="../site.js" defer></script>
 </head>
 <body>
-  <header class="site-nav"><a class="wordmark" href="../index.html">MM / <span>PORTFOLIO</span></a><a class="nav-link" href="../index.html">← Back to home</a></header>
+  <header class="site-nav">
+    <a class="wordmark" href="../index.html">MM / <span>PORTFOLIO</span></a>
+    <a class="nav-link" href="../index.html">← Back to home</a>
+  </header>
+
   <main class="rc-wrap">
-    <header class="rc-hero"><span class="rc-kicker">Web Programming · Week 13</span><h1>React forms & controlled components.</h1><p>Connect inputs to React state, handle changes and submission, validate before continuing, and compare controlled fields with a ref-based input.</p><div class="rc-tags"><span class="rc-tag">value & onChange</span><span class="rc-tag">Form submission</span><span class="rc-tag">Validation & refs</span></div></header>
-    <section class="rc-section"><div class="rc-section-head"><h2>Class practice</h2><p>Try each form; previews stay in memory and nothing is sent or saved</p></div><a class="rc-card" href="react-forms.html" style="display:block;text-decoration:none;color:inherit"><span class="rc-kicker">13 · Controlled forms</span><h2>Build forms React can control ↗</h2><p>Controlled text fields, a shared change handler, select and checkbox state, client-side validation, an uncontrolled ref example, and a multi-step registration form.</p></a><a class="rc-card"
-   href="react-router/index.html"
-   style="display:block;text-decoration:none;color:inherit">
+    <header class="rc-hero">
+      <span class="rc-kicker">Web Programming · Week 13</span>
+      <h1>Forms that respond. Routes that flow.</h1>
+      <p>
+        Two practical sessions covering controlled React forms,
+        validation, refs, multi-step registration and React Router
+        single-page navigation.
+      </p>
+      <div class="rc-tags">
+        <span class="rc-tag">React Forms</span>
+        <span class="rc-tag">React Router v6</span>
+        <span class="rc-tag">Controlled Components</span>
+      </div>
+    </header>
 
-  <span class="rc-kicker">13 · Friday · React Router</span>
+    <section class="rc-section">
+      <div class="rc-section-head">
+        <h2>Monday · React Forms</h2>
+        <p>Controlled fields, validation, refs and form challenges.</p>
+      </div>
 
-  <h2>Build a multi-page portfolio without reloads ↗</h2>
+      <a class="rc-card" href="react-forms.html"
+         style="display:block;text-decoration:none;color:inherit">
+        <span class="rc-kicker">Week 13 · Session 1</span>
+        <h2>React Forms & Controlled Components ↗</h2>
+        <p>
+          Controlled and uncontrolled inputs, select and textarea,
+          checkbox and radio state, shared handlers, validation,
+          the registration wizard and Student Profile Editor.
+        </p>
+        <div class="rc-tags">
+          <span class="rc-tag">value + onChange</span>
+          <span class="rc-tag">useState</span>
+          <span class="rc-tag">useRef</span>
+          <span class="rc-tag">10-digit ID</span>
+        </div>
+      </a>
+    </section>
 
-  <p>
-    A four-page React application featuring React Router,
-    NavLink navigation, nested layouts, dynamic project
-    details, URL parameters, contact forms and 404 handling.
-  </p>
+    <section class="rc-section">
+      <div class="rc-section-head">
+        <h2>Friday · React Router</h2>
+        <p>Build a multi-page portfolio without full-page reloads.</p>
+      </div>
 
-  <div class="rc-tags">
-    <span class="rc-tag">BrowserRouter</span>
-    <span class="rc-tag">NavLink</span>
-    <span class="rc-tag">useParams</span>
-    <span class="rc-tag">useNavigate</span>
-  </div>
-</a></section>
-    <section class="rc-section rc-card"><h2>Learning outcomes</h2><ul><li>Explain the difference between controlled and uncontrolled inputs.</li><li>Keep controlled values synchronized with React using <code>value</code> and <code>onChange</code>.</li><li>Handle multiple fields with one named change handler.</li><li>Prevent native page reloads and validate before showing a result.</li><li>Use a ref only when an uncontrolled input needs direct DOM access.</li></ul></section>
+      <a class="rc-card" href="react-router/index.html"
+         style="display:block;text-decoration:none;color:inherit">
+        <span class="rc-kicker">Week 13 · Session 2</span>
+        <h2>React Router Portfolio SPA ↗</h2>
+        <p>
+          Home, About, Projects and Contact pages with shared
+          navigation, dynamic project details, URL parameters,
+          nested layouts and a controlled contact form.
+        </p>
+        <div class="rc-tags">
+          <span class="rc-tag">BrowserRouter</span>
+          <span class="rc-tag">Routes</span>
+          <span class="rc-tag">NavLink</span>
+          <span class="rc-tag">Outlet</span>
+          <span class="rc-tag">useParams</span>
+          <span class="rc-tag">useNavigate</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="rc-section rc-card">
+      <h2>Week 13 learning checklist</h2>
+      <ul>
+        <li>Control inputs with React state.</li>
+        <li>Use one handler for multiple named inputs.</li>
+        <li>Prevent default form submission and validate values.</li>
+        <li>Use refs for file inputs and direct DOM access.</li>
+        <li>Build a validated multi-step registration form.</li>
+        <li>Create a Student Profile Editor with a live bio counter and preview.</li>
+        <li>Use React Router v6 for client-side navigation.</li>
+        <li>Read dynamic URL parameters with useParams.</li>
+        <li>Use nested routes and Outlet for shared layouts.</li>
+      </ul>
+    </section>
   </main>
-  <footer class="rc-wrap rc-footer">MM / Web Programming Portfolio · <a href="../index.html">Return to homepage ↑</a></footer>
+
+  <footer class="rc-wrap rc-footer">
+    MM / Web Programming Portfolio ·
+    <a href="../index.html">Return to homepage ↑</a>
+  </footer>
 </body>
 </html>
