@@ -1,232 +1,199 @@
-
-import React, { useState } from "https://esm.sh/react@18.3.1";
-import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
-
-import htm from "https://esm.sh/htm@3.1.1";
-
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import htm from "htm";
 import {
   BrowserRouter,
   Routes,
   Route,
-  NavLink,
   Link,
+  NavLink,
   Outlet,
   useParams,
-  useNavigate
-} from "https://esm.sh/react-router-dom@6.30.1?external=react,react-dom";
+  useNavigate,
+  useLocation,
+  useOutletContext
+} from "react-router-dom";
 
 import { projects } from "./data.js";
 
 const html = htm.bind(React.createElement);
+const basename = new URL(".", import.meta.url).pathname.replace(/\/$/, "");
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Shared navigation and page layout
 function Layout() {
-  return html`
-    <div>
-      <header className="nav">
-        <${Link} className="brand" to="/">
-          MM / PORTFOLIO
-        </${Link}>
+  return html`<div>
+    <header className="nav">
+      <${Link} className="brand" to="/">MM / PORTFOLIO</${Link}>
 
-        <nav className="nav-links" aria-label="Main navigation">
-          <${NavLink} to="/" end
-            className=${({isActive}) => isActive ? "active" : ""}>
-            Home
-          </${NavLink}>
+      <nav className="nav-links" aria-label="Main navigation">
+        <${NavLink} to="/" end
+          className=${({isActive}) => isActive ? "active" : ""}>
+          Home
+        </${NavLink}>
 
-          <${NavLink} to="/about"
-            className=${({isActive}) => isActive ? "active" : ""}>
-            About
-          </${NavLink}>
+        <${NavLink} to="/about"
+          className=${({isActive}) => isActive ? "active" : ""}>
+          About
+        </${NavLink}>
 
-          <${NavLink} to="/projects"
-            className=${({isActive}) => isActive ? "active" : ""}>
-            Projects
-          </${NavLink}>
+        <${NavLink} to="/projects"
+          className=${({isActive}) => isActive ? "active" : ""}>
+          Projects
+        </${NavLink}>
 
-          <${NavLink} to="/contact"
-            className=${({isActive}) => isActive ? "active" : ""}>
-            Contact
-          </${NavLink}>
-        </nav>
-      </header>
+        <${NavLink} to="/contact"
+          className=${({isActive}) => isActive ? "active" : ""}>
+          Contact
+        </${NavLink}>
 
-      <main>
-        <${Outlet} />
-      </main>
+        <${NavLink} to="/practice"
+          className=${({isActive}) => isActive ? "active" : ""}>
+          Router exercises
+        </${NavLink}>
+      </nav>
+    </header>
 
-      <footer>
-        <p>© 2026 Muhammadali Manopov</p>
-        <p>Web Programming · Gachon University</p>
-        <${Link} to="/">Back to home ↑</${Link}>
-      </footer>
-    </div>
-  `;
+    <main className="main">
+      <${Outlet} />
+    </main>
+
+    <footer className="footer">
+      <p>© 2026 Muhammadali Manopov · Gachon University</p>
+      <p><${Link} to="/">Back to the portfolio home ↑</${Link}></p>
+    </footer>
+  </div>`;
 }
 
-// PAGE 1: Home
 function Home() {
-  return html`
-    <section className="hero">
+  return html`<section>
+    <div className="hero">
       <p className="eyebrow">Gachon University · Web Programming</p>
-
-      <h1>
-        Building useful<br />
-        digital experiences.
-      </h1>
-
+      <h1>Building useful digital experiences.</h1>
       <p className="muted">
-        Hello, I'm Muhammadali Manopov, a web development student
-        interested in responsive interfaces, JavaScript and
-        practical software projects.
+        I'm Muhammadali Manopov, a web development student interested
+        in responsive interfaces, practical JavaScript and tools that
+        make everyday tasks easier.
       </p>
+      <${Link} className="button" to="/projects">Explore projects →</${Link}>
+      <${Link} className="button secondary" to="/about">About me</${Link}>
+    </div>
 
-      <${Link} className="button" to="/projects">
-        Explore projects →
-      </${Link}>
-
-      <${Link} className="button secondary" to="/about">
-        About me
-      </${Link}>
-    </section>
-
-    <section className="stats">
+    <div className="stats">
       <article className="card stat">
         <strong>${projects.length}</strong>
         <span className="muted">Featured projects</span>
       </article>
-
       <article className="card stat">
-        <strong>6+</strong>
-        <span className="muted">Technologies explored</span>
+        <strong>4</strong>
+        <span className="muted">Main pages</span>
       </article>
-
       <article className="card stat">
         <strong>2026</strong>
         <span className="muted">Development journey</span>
       </article>
-    </section>
-  `;
+    </div>
+  </section>`;
 }
 
-// PAGE 2: About
 function About() {
   const skills = [
-    "HTML5", "CSS3", "JavaScript",
-    "React", "Fetch API", "Git",
-    "GitHub", "Responsive Design"
+    "HTML5",
+    "CSS3",
+    "JavaScript",
+    "React",
+    "Fetch API",
+    "Git",
+    "GitHub",
+    "Responsive Design"
   ];
 
-  return html`
-    <section>
-      <p className="eyebrow">01 / About</p>
-      <h1>A little about me.</h1>
+  return html`<section>
+    <p className="eyebrow">01 / About</p>
+    <h1>A little about me.</h1>
 
-      <article className="card">
-        <h2>Muhammadali Manopov</h2>
-
-        <p className="muted">
-          I'm studying web programming at Gachon University.
-          I enjoy learning by building real interfaces, experimenting
-          with JavaScript and improving the usability of my projects.
-        </p>
-
-        <h3>Education</h3>
-        <p>Gachon University · Web Programming</p>
-
-        <h3>Technical skills</h3>
-
-        <div className="tags">
-          ${skills.map(skill => html`
-            <span className="tag" key=${skill}>${skill}</span>
-          `)}
-        </div>
-      </article>
-    </section>
-  `;
-}
-
-// Reusable project card
-function ProjectCard({ project }) {
-  return html`
     <article className="card">
-      <p className="eyebrow">${project.category}</p>
+      <h2>Muhammadali Manopov</h2>
+      <p className="muted">
+        I'm studying web programming at Gachon University. I learn
+        by building interfaces, experimenting with JavaScript and
+        improving the usability of practical projects.
+      </p>
 
-      <h2>${project.title}</h2>
+      <h3>Education</h3>
+      <p>Gachon University · Web Programming</p>
 
-      <p className="muted">${project.description}</p>
-
-      <div className="tags">
-        ${project.tech.map(technology => html`
-          <span className="tag" key=${technology}>
-            ${technology}
-          </span>
+      <h3>Technical skills</h3>
+      <div className="tag-row">
+        ${skills.map(skill => html`
+          <span className="tag" key=${skill}>${skill}</span>
         `)}
       </div>
 
-      <${Link}
-        className="button"
-        to=${"/projects/" + project.id}>
-        View details →
-      </${Link}>
+      <h3>Interests</h3>
+      <p className="muted">
+        Front-end development, useful browser tools, collaborative
+        projects and thoughtful user experiences.
+      </p>
     </article>
-  `;
+  </section>`;
 }
 
-// PAGE 3: Projects with state-based filtering
+function ProjectCard({ project }) {
+  return html`<article className="card">
+    <p className="eyebrow">${project.category}</p>
+    <h2>${project.title}</h2>
+    <p className="muted">${project.description}</p>
+
+    <div className="tag-row">
+      ${project.tech.map(item => html`
+        <span className="tag" key=${item}>${item}</span>
+      `)}
+    </div>
+
+    <${Link} className="button" to=${`/projects/${project.id}`}>
+      View project details →
+    </${Link}>
+  </article>`;
+}
+
 function Projects() {
   const [filter, setFilter] = useState("All");
 
   const categories = [
     "All",
-    "Web Development",
-    "Team Project",
-    "API Integration",
-    "React"
+    ...new Set(projects.map(project => project.category))
   ];
 
-  const filteredProjects = projects.filter(project =>
+  const filtered = projects.filter(project =>
     filter === "All" || project.category === filter
   );
 
-  return html`
-    <section>
-      <p className="eyebrow">02 / Selected work</p>
-      <h1>My projects.</h1>
+  return html`<section>
+    <p className="eyebrow">02 / Selected work</p>
+    <h1>Projects.</h1>
+    <p className="muted">
+      Project records are imported from a separate data.js file
+      and rendered from that data.
+    </p>
 
-      <p className="muted">
-        Explore my coursework and practical development projects.
-      </p>
+    <div className="filters" aria-label="Filter projects">
+      ${categories.map(category => html`
+        <button type="button" key=${category}
+          aria-pressed=${filter === category}
+          onClick=${() => setFilter(category)}>
+          ${category}
+        </button>
+      `)}
+    </div>
 
-      <div className="filters">
-        ${categories.map(category => html`
-          <button
-            key=${category}
-            type="button"
-            className=${filter === category ? "selected" : ""}
-            aria-pressed=${filter === category}
-            onClick=${() => setFilter(category)}>
-            ${category}
-          </button>
-        `)}
-      </div>
-
-      <div className="grid">
-        ${filteredProjects.length
-          ? filteredProjects.map(project => html`
-              <${ProjectCard}
-                key=${project.id}
-                project=${project}
-              />
-            `)
-          : html`<p>No projects found.</p>`
-        }
-      </div>
-    </section>
-  `;
+    <div className="grid">
+      ${filtered.map(project => html`
+        <${ProjectCard} key=${project.id} project=${project} />
+      `)}
+    </div>
+  </section>`;
 }
 
-// Dynamic project detail page: /projects/:id
 function ProjectDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -234,203 +201,394 @@ function ProjectDetail() {
   const project = projects.find(item => item.id === id);
 
   if (!project) {
-    return html`
-      <section className="card">
-        <h1>Project not found</h1>
-        <p className="muted">
-          The requested project does not exist.
-        </p>
-        <${Link} className="button" to="/projects">
-          Browse projects
-        </${Link}>
-      </section>
-    `;
+    return html`<section className="card">
+      <p className="eyebrow">Project lookup</p>
+      <h1>Project not found</h1>
+      <p className="muted">
+        There is no project with the identifier “${id}”.
+      </p>
+      <${Link} className="button" to="/projects">Browse projects</${Link}>
+    </section>`;
   }
 
-  return html`
-    <section>
-      <p className="eyebrow">Project details / ${project.id}</p>
+  return html`<section>
+    <p className="eyebrow">03 / Project details · ${project.id}</p>
 
-      <article className="card">
-        <h1>${project.title}</h1>
+    <article className="card">
+      <h1>${project.title}</h1>
+      <p className="muted">${project.description}</p>
+      <p><strong>Category:</strong> ${project.category}</p>
+      <p><strong>Year:</strong> ${project.year}</p>
 
-        <p className="muted">${project.description}</p>
+      <h3>Technologies</h3>
+      <div className="tag-row">
+        ${project.tech.map(item => html`
+          <span className="tag" key=${item}>${item}</span>
+        `)}
+      </div>
 
-        <p><strong>Category:</strong> ${project.category}</p>
-        <p><strong>Year:</strong> ${project.year}</p>
+      <h3>Project highlights</h3>
+      <ul>
+        ${project.highlights.map(item => html`<li key=${item}>${item}</li>`)}
+      </ul>
 
-        <h3>Technologies</h3>
-        <div className="tags">
-          ${project.tech.map(technology => html`
-            <span className="tag" key=${technology}>
-              ${technology}
-            </span>
-          `)}
-        </div>
+      <p>
+        <a className="button" href=${project.github}
+          target="_blank" rel="noopener noreferrer">
+          GitHub source ↗
+        </a>
+        <a className="button secondary" href=${project.demo}
+          target="_blank" rel="noopener noreferrer">
+          Live demo ↗
+        </a>
+      </p>
 
-        <p>
-          <a className="button" href=${project.github}
-             target="_blank" rel="noopener noreferrer">
-            GitHub source ↗
-          </a>
-
-          <a className="button secondary" href=${project.demo}
-             target="_blank" rel="noopener noreferrer">
-            Live demo ↗
-          </a>
-        </p>
-
-        <button
-          className="button secondary"
-          type="button"
-          onClick=${() => navigate(-1)}>
-          ← Go back
-        </button>
-      </article>
-    </section>
-  `;
+      <button className="button secondary" type="button"
+        onClick=${() => navigate(-1)}>
+        ← Go back
+      </button>
+    </article>
+  </section>`;
 }
 
-// PAGE 4: Controlled contact form
 function Contact() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: ""
-  });
+  const EMPTY = { name: "", email: "", message: "" };
 
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
 
-  function handleChange(event) {
+  function change(event) {
     const { name, value } = event.target;
-
-    setForm(previous => ({
-      ...previous,
-      [name]: value
-    }));
-
+    setForm(current => ({ ...current, [name]: value }));
+    setErrors(current => ({ ...current, [name]: "" }));
     setSubmitted(false);
-    setError("");
   }
 
-  function handleSubmit(event) {
+  function submit(event) {
     event.preventDefault();
 
-    if (!form.name.trim() ||
-        !form.email.trim() ||
-        !form.message.trim()) {
-      setError("Please complete all fields.");
-      return;
+    const next = {};
+
+    if (form.name.trim().length < 2) {
+      next.name = "Enter your name (at least two characters).";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      setError("Please enter a valid email address.");
-      return;
+    if (!emailPattern.test(form.email.trim())) {
+      next.email = "Enter a valid email address.";
     }
 
-    console.log("Contact form submission:", form);
+    if (!form.message.trim()) {
+      next.message = "Write a message before submitting.";
+    }
 
-    setError("");
+    setErrors(next);
+
+    if (Object.keys(next).length) return;
+
+    console.log("React Router contact form:", form);
     setSubmitted(true);
   }
 
-  return html`
-    <section>
-      <p className="eyebrow">03 / Contact</p>
-      <h1>Let's connect.</h1>
-
-      <form className="card" onSubmit=${handleSubmit} noValidate>
-        <label htmlFor="name">Your name</label>
-        <input
-          className="field"
-          id="name"
-          name="name"
-          value=${form.name}
-          onChange=${handleChange}
-          autoComplete="name"
-        />
-
-        <label htmlFor="email">Email address</label>
-        <input
-          className="field"
-          id="email"
-          type="email"
-          name="email"
-          value=${form.email}
-          onChange=${handleChange}
-          autoComplete="email"
-        />
-
-        <label htmlFor="message">Your message</label>
-        <textarea
-          className="field"
-          id="message"
-          name="message"
-          rows="5"
-          value=${form.message}
-          onChange=${handleChange}
-        ></textarea>
-
-        ${error && html`
-          <p className="notice" role="alert">${error}</p>
-        `}
-
-        ${submitted && html`
-          <p className="notice" role="status">
-            Thank you, ${form.name}! Your demo submission
-            was successful. Check the browser console.
-          </p>
-        `}
-
-        <button className="button" type="submit">
-          Submit message
-        </button>
-      </form>
-    </section>
-  `;
-}
-
-// 404 page
-function NotFound() {
-  return html`
-    <section className="hero">
-      <p className="eyebrow">404 / Page not found</p>
-      <h1>Lost your way?</h1>
-
-      <p className="muted">
-        The page you requested does not exist.
+  if (submitted) {
+    return html`<section className="card">
+      <p className="eyebrow">Message preview</p>
+      <h1>Thank you, ${form.name.trim()}.</h1>
+      <p className="notice" role="status">
+        The form passed validation and the object was logged to the
+        browser console. This demo does not send or store your message.
       </p>
+      <button className="button" type="button"
+        onClick=${() => {
+          setForm(EMPTY);
+          setSubmitted(false);
+          setErrors({});
+        }}>
+        Write another message
+      </button>
+    </section>`;
+  }
 
-      <${Link} className="button" to="/">
-        Return home
-      </${Link}>
-    </section>
-  `;
+  return html`<section>
+    <p className="eyebrow">04 / Contact</p>
+    <h1>Let's connect.</h1>
+
+    <form className="card" onSubmit=${submit} noValidate>
+      <label className="label" htmlFor="router-name">Your name</label>
+      <input className="field" id="router-name" name="name"
+        value=${form.name} onChange=${change}
+        autoComplete="name"
+        aria-invalid=${Boolean(errors.name)}
+        aria-describedby=${errors.name ? "router-name-error" : undefined} />
+
+      ${errors.name && html`
+        <p className="error" id="router-name-error" role="alert">
+          ${errors.name}
+        </p>
+      `}
+
+      <label className="label" htmlFor="router-email">Email address</label>
+      <input className="field" id="router-email" name="email"
+        type="email" value=${form.email} onChange=${change}
+        autoComplete="email"
+        aria-invalid=${Boolean(errors.email)}
+        aria-describedby=${errors.email ? "router-email-error" : undefined} />
+
+      ${errors.email && html`
+        <p className="error" id="router-email-error" role="alert">
+          ${errors.email}
+        </p>
+      `}
+
+      <label className="label" htmlFor="router-message">Message</label>
+      <textarea className="field" id="router-message" name="message"
+        rows="5" value=${form.message} onChange=${change}
+        aria-invalid=${Boolean(errors.message)}
+        aria-describedby=${errors.message ? "router-message-error" : undefined}>
+      </textarea>
+
+      ${errors.message && html`
+        <p className="error" id="router-message-error" role="alert">
+          ${errors.message}
+        </p>
+      `}
+
+      <button className="button" type="submit">
+        Preview contact submission
+      </button>
+    </form>
+  </section>`;
 }
 
-// Main router configuration
+function NotFound() {
+  return html`<section className="hero">
+    <p className="eyebrow">404 / Not found</p>
+    <h1>This route does not exist.</h1>
+    <p className="muted">
+      Use the navigation to return to a page in this portfolio.
+    </p>
+    <${Link} className="button" to="/">Return home</${Link}>
+  </section>`;
+}
+
+// Exercise 1: Link versus a normal anchor.
+function PracticeLayout() {
+  const [count, setCount] = useState(0);
+
+  return html`<section>
+    <p className="eyebrow">Practice challenge · React Router v6</p>
+    <h1>Navigation exercises.</h1>
+    <p className="muted">
+      Four small tests demonstrate client-side Link navigation,
+      URL parameters, programmatic navigation and nested Outlet layouts.
+    </p>
+
+    <nav className="practice-tabs" aria-label="Router exercises">
+      <${NavLink} to="/practice/link-vs-anchor"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        E1 · Link vs anchor
+      </${NavLink}>
+      <${NavLink} to="/practice/params/project-7/reviews/review-2"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        E2 · useParams
+      </${NavLink}>
+      <${NavLink} to="/practice/redirect"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        E3 · useNavigate
+      </${NavLink}>
+      <${NavLink} to="/practice/outlet"
+        className=${({isActive}) => isActive ? "active" : ""}>
+        E4 · Outlet
+      </${NavLink}>
+    </nav>
+
+    <article className="card">
+      <p><strong>Parent state counter:</strong> ${count}</p>
+      <button className="button secondary" type="button"
+        onClick=${() => setCount(value => value + 1)}>
+        Increase counter
+      </button>
+      <${Outlet} context=${{count, setCount}} />
+    </article>
+  </section>`;
+}
+
+function LinkVsAnchor() {
+  const { count } = useOutletContext();
+
+  return html`<section>
+    <h2>E1 · Link vs a normal anchor</h2>
+    <p className="muted">
+      Increase the counter, then try both links. React Router's Link
+      changes the URL without reloading the document. The normal anchor
+      performs a full browser request, so the in-memory counter resets.
+    </p>
+    <p><strong>Current parent counter:</strong> ${count}</p>
+
+    <${Link} className="button"
+      to="/practice/link-vs-anchor?via=router-link">
+      Navigate with Link
+    </${Link}>
+
+    <a className="button secondary"
+      href=${`${basename}/practice/link-vs-anchor?via=html-anchor`}>
+      Navigate with normal anchor
+    </a>
+  </section>`;
+}
+
+function ParamsExercise() {
+  const { projectId, reviewId } = useParams();
+
+  return html`<section>
+    <h2>E2 · Read dynamic URL values</h2>
+    <p className="muted">
+      The route contains two parameters: <code>:projectId</code> and
+      <code>:reviewId</code>. useParams returns them as strings.
+    </p>
+
+    <dl>
+      <dt>Project ID</dt><dd><strong>${projectId}</strong></dd>
+      <dt>Review ID</dt><dd><strong>${reviewId}</strong></dd>
+    </dl>
+
+    <${Link} to="/practice/params/portfolio/reviews/feedback-9">
+      Load another parameter example
+    </${Link}>
+  </section>`;
+}
+
+function RedirectExercise() {
+  const [name, setName] = useState("");
+  const navigate = useNavigate();
+
+  function submit(event) {
+    event.preventDefault();
+
+    if (!name.trim()) return;
+
+    const cleaned = name.trim();
+
+    console.log("Programmatic navigation exercise:", { name: cleaned });
+
+    navigate("/practice/success", {
+      replace: true,
+      state: { name: cleaned }
+    });
+  }
+
+  return html`<section>
+    <h2>E3 · Programmatic navigation</h2>
+    <p className="muted">
+      Submitting uses useNavigate with <code>replace: true</code>,
+      replacing this form entry in the browser history.
+    </p>
+
+    <form onSubmit=${submit}>
+      <label className="label" htmlFor="redirect-name">Your name</label>
+      <input className="field" id="redirect-name"
+        value=${name}
+        onChange=${event => setName(event.target.value)}
+        required />
+      <button className="button" type="submit" disabled=${!name.trim()}>
+        Submit and redirect
+      </button>
+    </form>
+  </section>`;
+}
+
+function RedirectSuccess() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const name = location.state?.name;
+
+  return html`<section>
+    <h2>Navigation complete</h2>
+    <p className="notice" role="status">
+      ${name ? `Thanks, ${name}. ` : "You "}
+      arrived through programmatic navigation.
+    </p>
+    <button className="button" type="button"
+      onClick=${() => navigate("/practice/redirect")}>
+      Return to the form
+    </button>
+    <button className="button secondary" type="button"
+      onClick=${() => navigate(-1)}>
+      Go back
+    </button>
+  </section>`;
+}
+
+function OutletDemoLayout() {
+  return html`<section>
+    <h2>E4 · Nested routes and Outlet</h2>
+    <p className="muted">
+      This is the parent layout. Selecting a child route changes the
+      content in Outlet while the parent content remains.
+    </p>
+
+    <nav className="practice-tabs">
+      <${NavLink} end to="/practice/outlet">Overview</${NavLink}>
+      <${NavLink} to="/practice/outlet/lesson">Lesson details</${NavLink}>
+    </nav>
+
+    <div className="outlet-demo">
+      <${Outlet}/>
+    </div>
+  </section>`;
+}
+
+function OutletOverview() {
+  return html`<div>
+    <h3>Parent route content</h3>
+    <p>The index child route renders inside the parent's Outlet.</p>
+  </div>`;
+}
+
+function OutletLesson() {
+  return html`<div>
+    <h3>Nested child route content</h3>
+    <p>
+      This page appears inside the same parent layout through
+      <code>&lt;Outlet /&gt;</code>.
+    </p>
+  </div>`;
+}
+
 function App() {
-  return html`
-    <${BrowserRouter} basename="/Web-programming/Week%2013/react-router">
-      <${Routes}>
-        <${Route} path="/" element=${html`<${Layout} />`}>
-          <${Route} index element=${html`<${Home} />`} />
-          <${Route} path="about" element=${html`<${About} />`} />
-          <${Route} path="projects" element=${html`<${Projects} />`} />
-          <${Route}
-            path="projects/:id"
-            element=${html`<${ProjectDetail} />`}
-          />
-          <${Route} path="contact" element=${html`<${Contact} />`} />
+  return html`<${BrowserRouter} basename=${basename}>
+    <${Routes}>
+      <${Route} path="/" element=${html`<${Layout}/>`}>
+        <${Route} index element=${html`<${Home}/>`}/>
+        <${Route} path="about" element=${html`<${About}/>`}/>
+        <${Route} path="projects" element=${html`<${Projects}/>`}/>
+        <${Route} path="projects/:id" element=${html`<${ProjectDetail}/>`}/>
+        <${Route} path="contact" element=${html`<${Contact}/>`}/>
+
+        <${Route} path="practice" element=${html`<${PracticeLayout}/>`}>
+          <${Route} index element=${html`<${LinkVsAnchor}/>`}/>
+          <${Route} path="link-vs-anchor" element=${html`<${LinkVsAnchor}/>`}/>
+          <${Route} path="params/:projectId/reviews/:reviewId"
+            element=${html`<${ParamsExercise}/>`}/>
+          <${Route} path="redirect" element=${html`<${RedirectExercise}/>`}/>
+          <${Route} path="success" element=${html`<${RedirectSuccess}/>`}/>
+
+          <${Route} path="outlet" element=${html`<${OutletDemoLayout}/>`}>
+            <${Route} index element=${html`<${OutletOverview}/>`}/>
+            <${Route} path="lesson" element=${html`<${OutletLesson}/>`}/>
+          </${Route}>
         </${Route}>
 
-        <${Route} path="*" element=${html`<${NotFound} />`} />
-      </${Routes}>
-    </${BrowserRouter}>
-  `;
+        <${Route} path="*" element=${html`<${NotFound}/>`}/>
+      </${Route}>
+    </${Routes}>
+  </${BrowserRouter}>`;
 }
 
-createRoot(document.getElementById("root")).render(
-  html`<${App} />`
-);
+const mount = document.getElementById("root");
+
+if (!mount) {
+  throw new Error("The React Router root element was not found.");
+}
+
+createRoot(mount).render(html`<${App}/>`);
