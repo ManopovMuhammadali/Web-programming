@@ -114,8 +114,6 @@ function Home() {
   </section>`;
 }
 
-
-f
 function About() {
   const skills = [
     "HTML5",
