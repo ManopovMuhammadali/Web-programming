@@ -65,17 +65,34 @@ function Layout() {
 }
 
 function Home() {
+  const technologyCount = new Set(
+    projects.flatMap(project => project.tech)
+  ).size;
+
+  // Change this to your actual years of coding experience.
+  const yearsCoding = 1;
+
   return html`<section>
     <div className="hero">
-      <p className="eyebrow">Gachon University · Web Programming</p>
+      <p className="eyebrow">
+        Gachon University · Web Programming
+      </p>
+
       <h1>Building useful digital experiences.</h1>
+
       <p className="muted">
         I'm Muhammadali Manopov, a web development student interested
         in responsive interfaces, practical JavaScript and tools that
         make everyday tasks easier.
       </p>
-      <${Link} className="button" to="/projects">Explore projects →</${Link}>
-      <${Link} className="button secondary" to="/about">About me</${Link}>
+
+      <${Link} className="button" to="/projects">
+        Explore projects →
+      </${Link}>
+
+      <${Link} className="button secondary" to="/about">
+        About me
+      </${Link}>
     </div>
 
     <div className="stats">
@@ -83,13 +100,15 @@ function Home() {
         <strong>${projects.length}</strong>
         <span className="muted">Featured projects</span>
       </article>
+
       <article className="card stat">
-        <strong>4</strong>
-        <span className="muted">Main pages</span>
+        <strong>${technologyCount}</strong>
+        <span className="muted">Technologies used</span>
       </article>
+
       <article className="card stat">
-        <strong>2026</strong>
-        <span className="muted">Development journey</span>
+        <strong>${yearsCoding}+</strong>
+        <span className="muted">Years coding</span>
       </article>
     </div>
   </section>`;
@@ -111,29 +130,40 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
-    <article className="card">
-      <h2>Muhammadali Manopov</h2>
-      <p className="muted">
-        I'm studying web programming at Gachon University. I learn
-        by building interfaces, experimenting with JavaScript and
-        improving the usability of practical projects.
-      </p>
+    <article className="card about-profile">
+      <img
+        className="about-photo"
+        src=${new URL("./profile.jpg", import.meta.url).href}
+        alt="Portrait of Muhammadali Manopov"
+      />
 
-      <h3>Education</h3>
-      <p>Gachon University · Web Programming</p>
+      <div className="about-details">
+        <h2>Muhammadali Manopov</h2>
 
-      <h3>Technical skills</h3>
-      <div className="tag-row">
-        ${skills.map(skill => html`
-          <span className="tag" key=${skill}>${skill}</span>
-        `)}
+        <p className="muted">
+          I'm studying web programming at Gachon University.
+          I learn by building interfaces, experimenting with
+          JavaScript and improving practical digital experiences.
+        </p>
+
+        <h3>Education</h3>
+        <p>Gachon University · Web Programming</p>
+
+        <h3>Technical skills</h3>
+        <div className="tag-row">
+          ${skills.map(skill => html`
+            <span className="tag" key=${skill}>
+              ${skill}
+            </span>
+          `)}
+        </div>
+
+        <h3>Interests</h3>
+        <p className="muted">
+          Front-end development, browser tools, collaborative
+          projects and thoughtful user experiences.
+        </p>
       </div>
-
-      <h3>Interests</h3>
-      <p className="muted">
-        Front-end development, useful browser tools, collaborative
-        projects and thoughtful user experiences.
-      </p>
     </article>
   </section>`;
 }
@@ -159,38 +189,58 @@ function ProjectCard({ project }) {
 function Projects() {
   const [filter, setFilter] = useState("All");
 
-  const categories = [
+  const technologies = [
     "All",
-    ...new Set(projects.map(project => project.category))
+    ...new Set(projects.flatMap(project => project.tech))
   ];
 
   const filtered = projects.filter(project =>
-    filter === "All" || project.category === filter
+    filter === "All" || project.tech.includes(filter)
   );
 
   return html`<section>
     <p className="eyebrow">02 / Selected work</p>
     <h1>Projects.</h1>
+
     <p className="muted">
-      Project records are imported from a separate data.js file
-      and rendered from that data.
+      Explore my projects and filter them by the technologies
+      used to build each one. Project information comes from
+      the separate data.js file.
     </p>
 
-    <div className="filters" aria-label="Filter projects">
-      ${categories.map(category => html`
-        <button type="button" key=${category}
-          aria-pressed=${filter === category}
-          onClick=${() => setFilter(category)}>
-          ${category}
+    <h3>Filter by technology</h3>
+
+    <div className="filters" aria-label="Filter projects by technology">
+      ${technologies.map(technology => html`
+        <button
+          type="button"
+          key=${technology}
+          aria-pressed=${filter === technology}
+          onClick=${() => setFilter(technology)}
+        >
+          ${technology}
         </button>
       `)}
     </div>
 
+    <p className="muted" aria-live="polite">
+      Showing ${filtered.length} of ${projects.length} projects
+    </p>
+
     <div className="grid">
       ${filtered.map(project => html`
-        <${ProjectCard} key=${project.id} project=${project} />
+        <${ProjectCard}
+          key=${project.id}
+          project=${project}
+        />
       `)}
     </div>
+
+    ${filtered.length === 0 && html`
+      <p className="notice">
+        No projects match this technology.
+      </p>
+    `}
   </section>`;
 }
 
