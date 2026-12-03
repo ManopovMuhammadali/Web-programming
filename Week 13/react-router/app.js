@@ -115,6 +115,7 @@ function Home() {
 }
 
 
+f
 function About() {
   const skills = [
     "HTML5",
@@ -132,32 +133,40 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
-    <article className="card">
-      <h2>Muhammadali Manopov</h2>
+    <article className="card about-profile">
+      <img
+        className="about-photo"
+        src=${new URL("./profile.jpg", import.meta.url).href}
+        alt="Portrait of Muhammadali Manopov"
+      />
 
-      <p className="muted">
-        I'm a Web Programming student at Gachon University.
-        I enjoy learning how websites work, building interactive
-        interfaces and solving practical problems with code.
-      </p>
+      <div className="about-details">
+        <h2>Muhammadali Manopov</h2>
 
-      <h3>Education</h3>
-      <p>Gachon University · Web Programming</p>
+        <p className="muted">
+          I'm a Web Programming student at Gachon University.
+          I enjoy learning how websites work, building interactive
+          interfaces and solving practical problems with code.
+        </p>
 
-      <h3>Technical skills</h3>
-      <div className="tag-row">
-        ${skills.map(skill => html`
-          <span className="tag" key=${skill}>
-            ${skill}
-          </span>
-        `)}
+        <h3>Education</h3>
+        <p>Gachon University · Web Programming</p>
+
+        <h3>Technical skills</h3>
+        <div className="tag-row">
+          ${skills.map(skill => html`
+            <span className="tag" key=${skill}>
+              ${skill}
+            </span>
+          `)}
+        </div>
+
+        <h3>Interests</h3>
+        <p className="muted">
+          Front-end development, interactive applications,
+          browser technologies and collaborative projects.
+        </p>
       </div>
-
-      <h3>Interests</h3>
-      <p className="muted">
-        Front-end development, interactive applications,
-        browser technologies and collaborative projects.
-      </p>
     </article>
   </section>`;
 }
