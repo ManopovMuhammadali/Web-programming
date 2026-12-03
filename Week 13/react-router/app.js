@@ -114,12 +114,14 @@ function Home() {
   </section>`;
 }
 
+
 function About() {
   const skills = [
     "HTML5",
     "CSS3",
     "JavaScript",
     "React",
+    "React Router",
     "Fetch API",
     "Git",
     "GitHub",
@@ -130,43 +132,36 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
-    <article className="card about-profile">
-      <img
-        className="about-photo"
-        src=${new URL("./profile.jpg", import.meta.url).href}
-        alt="Portrait of Muhammadali Manopov"
-      />
+    <article className="card">
+      <h2>Muhammadali Manopov</h2>
 
-      <div className="about-details">
-        <h2>Muhammadali Manopov</h2>
+      <p className="muted">
+        I'm a Web Programming student at Gachon University.
+        I enjoy learning how websites work, building interactive
+        interfaces and solving practical problems with code.
+      </p>
 
-        <p className="muted">
-          I'm studying web programming at Gachon University.
-          I learn by building interfaces, experimenting with
-          JavaScript and improving practical digital experiences.
-        </p>
+      <h3>Education</h3>
+      <p>Gachon University · Web Programming</p>
 
-        <h3>Education</h3>
-        <p>Gachon University · Web Programming</p>
-
-        <h3>Technical skills</h3>
-        <div className="tag-row">
-          ${skills.map(skill => html`
-            <span className="tag" key=${skill}>
-              ${skill}
-            </span>
-          `)}
-        </div>
-
-        <h3>Interests</h3>
-        <p className="muted">
-          Front-end development, browser tools, collaborative
-          projects and thoughtful user experiences.
-        </p>
+      <h3>Technical skills</h3>
+      <div className="tag-row">
+        ${skills.map(skill => html`
+          <span className="tag" key=${skill}>
+            ${skill}
+          </span>
+        `)}
       </div>
+
+      <h3>Interests</h3>
+      <p className="muted">
+        Front-end development, interactive applications,
+        browser technologies and collaborative projects.
+      </p>
     </article>
   </section>`;
 }
+
 
 function ProjectCard({ project }) {
   return html`<article className="card">
