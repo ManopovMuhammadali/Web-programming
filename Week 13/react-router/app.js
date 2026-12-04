@@ -9,9 +9,8 @@ import {
   NavLink,
   Outlet,
   useParams,
-  useNavigate,
-  useLocation,
-  useOutletContext
+   useNavigate,
+  useLocation
 } from "react-router-dom";
 
 import { projects } from "./data.js";
@@ -131,12 +130,28 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
-    <article className="card about-profile">
-      <img
-        className="about-photo"
-        src=${new URL("./profile.jpg", import.meta.url).href}
-        alt="Portrait of Muhammadali Manopov"
-      />
+ <div className="about-photo-wrap">
+  <img
+    className="about-photo"
+    src=${new URL("./profile.jpg", import.meta.url).href}
+    alt="Portrait of Muhammadali Manopov"
+    loading="lazy"
+    decoding="async"
+    onError=${event => {
+      event.currentTarget.hidden = true;
+      event.currentTarget.nextElementSibling.hidden = false;
+    }}
+  />
+
+  <div
+    className="about-avatar-fallback"
+    role="img"
+    aria-label="Muhammadali Manopov initials"
+    hidden
+  >
+    MM
+  </div>
+</div>
 
       <div className="about-details">
         <h2>Muhammadali Manopov</h2>
@@ -212,7 +227,11 @@ function Projects() {
 
     <h3>Filter by technology</h3>
 
-    <div className="filters" aria-label="Filter projects by technology">
+   <div
+  className="filters"
+  role="group"
+  aria-label="Filter projects by technology"
+>
       ${technologies.map(technology => html`
         <button
           type="button"
@@ -249,6 +268,7 @@ function Projects() {
 function ProjectDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const project = projects.find(item => item.id === id);
 
@@ -295,10 +315,19 @@ function ProjectDetail() {
         </a>
       </p>
 
-      <button className="button secondary" type="button"
-        onClick=${() => navigate(-1)}>
-        ← Go back
-      </button>
+      <button
+  className="button secondary"
+  type="button"
+  onClick=${() => {
+    if (location.state?.from === "/projects") {
+      navigate(-1);
+    } else {
+      navigate("/projects", { replace: true });
+    }
+  }}
+>
+  ← Go back
+</button>
     </article>
   </section>`;
 }
