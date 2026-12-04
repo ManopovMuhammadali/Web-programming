@@ -130,10 +130,11 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
- <div className="about-photo-wrap">
+<article className="card about-profile">
+  <div className="about-photo-wrap">
   <img
     className="about-photo"
-    src=${new URL("./profile.jpg", import.meta.url).href}
+    src=${new URL("./profile.png", import.meta.url).href}
     alt="Portrait of Muhammadali Manopov"
     loading="lazy"
     decoding="async"
