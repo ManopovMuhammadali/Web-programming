@@ -135,7 +135,7 @@ function About() {
       <div className="about-photo-wrap">
         <img
           className="about-photo"
-          src=${new URL("./profile.png", import.meta.url).href}
+          src=${new URL("./profile.png", import.meta.url).href + "?v=2"}
           alt="Portrait of Muhammadali Manopov"
           loading="lazy"
           decoding="async"
