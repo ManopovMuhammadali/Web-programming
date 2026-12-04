@@ -113,6 +113,7 @@ function Home() {
   </section>`;
 }
 
+
 function About() {
   const skills = [
     "HTML5",
@@ -130,29 +131,16 @@ function About() {
     <p className="eyebrow">01 / About</p>
     <h1>A little about me.</h1>
 
-<article className="card about-profile">
-  <div className="about-photo-wrap">
-  <img
-    className="about-photo"
-    src=${new URL("./profile.png", import.meta.url).href}
-    alt="Portrait of Muhammadali Manopov"
-    loading="lazy"
-    decoding="async"
-    onError=${event => {
-      event.currentTarget.hidden = true;
-      event.currentTarget.nextElementSibling.hidden = false;
-    }}
-  />
-
-  <div
-    className="about-avatar-fallback"
-    role="img"
-    aria-label="Muhammadali Manopov initials"
-    hidden
-  >
-    MM
-  </div>
-</div>
+    <article className="card about-profile">
+      <div className="about-photo-wrap">
+        <img
+          className="about-photo"
+          src=${new URL("./profile.png", import.meta.url).href}
+          alt="Portrait of Muhammadali Manopov"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
 
       <div className="about-details">
         <h2>Muhammadali Manopov</h2>
@@ -169,9 +157,7 @@ function About() {
         <h3>Technical skills</h3>
         <div className="tag-row">
           ${skills.map(skill => html`
-            <span className="tag" key=${skill}>
-              ${skill}
-            </span>
+            <span className="tag" key=${skill}>${skill}</span>
           `)}
         </div>
 
@@ -184,7 +170,6 @@ function About() {
     </article>
   </section>`;
 }
-
 
 function ProjectCard({ project }) {
   return html`<article className="card">
