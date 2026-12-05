@@ -78,3 +78,64 @@ legend { padding: 0 .35rem; font-weight: 750; }
   .rc-card { padding: 1.1rem; }
   button, input[type="submit"], input[type="button"] { min-height: 44px; }
 }
+/* ==========================================
+   ORBIT — REACT COURSEWORK
+========================================== */
+
+.rc-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.rc-hero::after {
+  position: absolute;
+  z-index: -1;
+  top: 5%;
+  right: 3%;
+  width: 180px;
+  aspect-ratio: 1;
+  content: "";
+  border: 1px solid rgba(117, 105, 232, .22);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 20px rgba(117, 105, 232, .035),
+    0 0 0 45px rgba(117, 105, 232, .025);
+  animation: rc-orbit 14s ease-in-out infinite;
+}
+
+.rc-card {
+  border-radius: 17px;
+  transform-style: preserve-3d;
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease;
+}
+
+a.rc-card:hover {
+  transform:
+    perspective(1000px)
+    translateY(-6px)
+    rotateX(1deg);
+
+  border-color: var(--accent);
+  box-shadow: 0 20px 45px rgba(90, 80, 170, .12);
+}
+
+.rc-kicker {
+  color: var(--accent);
+}
+
+@keyframes rc-orbit {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(15deg) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-hero::after {
+    animation: none;
+  }
+  a.rc-card:hover {
+    transform: none;
+  }
+}
