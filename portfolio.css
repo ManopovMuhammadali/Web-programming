@@ -273,4 +273,79 @@ button:not(:disabled):hover {
     transition-duration: 0.01ms !important;
   }
 }
+/* ==========================================
+   ORBIT — LEGACY COURSEWORK THEME
+========================================== */
 
+:root {
+  --accent: #7569e8;
+  --deep: #4943a5;
+  --soft-accent: #efedff;
+}
+
+body {
+  background-image:
+    radial-gradient(
+      ellipse at 10% 5%,
+      rgba(117, 105, 232, .12),
+      transparent 35rem
+    ),
+    radial-gradient(
+      ellipse at 95% 75%,
+      rgba(240, 154, 134, .08),
+      transparent 30rem
+    );
+  background-attachment: fixed;
+}
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
+.nav-link:hover,
+.back-link:hover {
+  color: var(--accent);
+}
+
+.assignment-link {
+  transition:
+    padding .25s ease,
+    background .25s ease,
+    color .25s ease;
+}
+
+.assignment-link:hover {
+  background: color-mix(
+    in srgb,
+    var(--accent) 9%,
+    var(--card)
+  );
+}
+
+.exercise-card,
+.search-box,
+.form-card,
+.result-card,
+.book {
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(65, 55, 130, .07);
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease;
+}
+
+.exercise-card:hover,
+.book:hover,
+.result-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(65, 55, 130, .12);
+}
