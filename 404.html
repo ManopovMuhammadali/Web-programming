@@ -67,30 +67,45 @@
       color: #24434a;
     }
   </style>
+<script>
+(function () {
 
-  <script>
-    (function () {
-      <script> (function () {    const applications = [      {       root: "/Web-programming/Week%2013/react-router/",       storageKey: "week13-router-original-path"     },      {       root: "/Web-programming/Week%2014/",       storageKey: "week14-router-original-path"     }    ];     const requestedPath = window.location.pathname;     const matchedApp = applications.find(app => {      return (       requestedPath.startsWith(app.root) &&       requestedPath !== app.root &&       !requestedPath.endsWith(".html")     );    });     if (!matchedApp) return;     try {      sessionStorage.setItem(       matchedApp.storageKey,       requestedPath +       window.location.search +       window.location.hash     );    } catch (error) {      console.warn("Could not preserve the requested route:", error);    }     window.location.replace(matchedApp.root);  })(); </script>
-      const requestedPath = window.location.pathname;
+  const applications = [
+    {
+      root: "/Web-programming/Week%2013/react-router/",
+      storageKey: "week13-router-original-path"
+    },
+    {
+      root: "/Web-programming/Week%2014/",
+      storageKey: "week14-router-original-path"
+    }
+  ];
 
-      if (
-        requestedPath.startsWith(appRoot) &&
-        requestedPath !== appRoot &&
-        !requestedPath.endsWith(".html")
-      ) {
-        try {
-          sessionStorage.setItem(
-            "week13-router-original-path",
-            requestedPath + window.location.search + window.location.hash
-          );
-        } catch (error) {
-          console.warn("Could not preserve the requested route:", error);
-        }
+  const requestedPath = window.location.pathname;
 
-        window.location.replace(appRoot);
-      }
-    })();
-  </script>
+  const matchedApp = applications.find(app =>
+    requestedPath.startsWith(app.root) &&
+    requestedPath !== app.root &&
+    !requestedPath.endsWith(".html")
+  );
+
+  if (!matchedApp) return;
+
+  try {
+    sessionStorage.setItem(
+      matchedApp.storageKey,
+      requestedPath +
+      window.location.search +
+      window.location.hash
+    );
+  } catch (error) {
+    console.warn("Could not preserve route:", error);
+  }
+
+  window.location.replace(matchedApp.root);
+
+})();
+</script>
 </head>
 
 <body>
