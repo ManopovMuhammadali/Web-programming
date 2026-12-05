@@ -274,35 +274,33 @@ button:not(:disabled):hover {
   }
 }
 /* ==========================================
-   ORBIT — LEGACY COURSEWORK THEME
+   ORBIT 2.0 — LEGACY COURSEWORK
 ========================================== */
 
 :root {
-  --accent: #7569e8;
-  --deep: #4943a5;
+  --paper: #f4f3f9;
+  --card: #ffffff;
+  --ink: #211f35;
+  --muted: #77748e;
+  --line: rgba(49,43,91,.14);
+  --accent: #705be8;
+  --deep: #5945cb;
   --soft-accent: #efedff;
 }
 
 body {
-  background-image:
-    radial-gradient(
-      ellipse at 10% 5%,
-      rgba(117, 105, 232, .12),
-      transparent 35rem
-    ),
-    radial-gradient(
-      ellipse at 95% 75%,
-      rgba(240, 154, 134, .08),
-      transparent 30rem
-    );
-  background-attachment: fixed;
+  background:
+    radial-gradient(ellipse at 8% 5%, rgba(112,91,232,.12), transparent 34rem),
+    var(--paper);
 }
 
 .site-nav {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  z-index: 100;
+  border: 1px solid var(--line);
+  border-radius: 0 0 15px 15px;
+  background: rgba(250,249,255,.86);
   backdrop-filter: blur(20px);
 }
 
@@ -315,19 +313,63 @@ body {
   color: var(--accent);
 }
 
+.archive-intro {
+  position: relative;
+  padding-top: clamp(55px, 8vw, 100px);
+  padding-bottom: 48px;
+}
+
+.archive-intro h1 {
+  font-size: clamp(48px, 8vw, 88px);
+  line-height: .96;
+  letter-spacing: -.08em;
+}
+
+.archive-intro > p {
+  max-width: 650px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+.archive-content-head h2 {
+  font-size: clamp(27px, 4vw, 40px);
+  letter-spacing: -.06em;
+}
+
+.assignment-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .assignment-link {
-  transition:
-    padding .25s ease,
-    background .25s ease,
-    color .25s ease;
+  min-height: 100px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 12px 34px rgba(35,28,82,.06);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 
 .assignment-link:hover {
-  background: color-mix(
-    in srgb,
-    var(--accent) 9%,
-    var(--card)
-  );
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 20px 42px rgba(55,43,120,.12);
+}
+
+.assignment-index {
+  color: var(--accent);
+  background: var(--soft-accent);
+  border-radius: 10px;
+}
+
+.assignment-title {
+  color: var(--ink);
+}
+
+.assignment-arrow {
+  color: var(--accent);
 }
 
 .exercise-card,
@@ -335,17 +377,64 @@ body {
 .form-card,
 .result-card,
 .book {
+  border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 14px 38px rgba(65, 55, 130, .07);
-  transition:
-    transform .3s ease,
-    box-shadow .3s ease,
-    border-color .3s ease;
+  background: var(--card);
+  box-shadow: 0 13px 36px rgba(35,28,82,.06);
+  transition: transform .25s ease, box-shadow .25s ease;
 }
 
 .exercise-card:hover,
 .book:hover,
 .result-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(65, 55, 130, .12);
+  box-shadow: 0 20px 45px rgba(35,28,82,.12);
+}
+
+input,
+textarea,
+select {
+  border-radius: 9px;
+}
+
+button {
+  border-radius: 9px;
+  background: var(--accent);
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--deep);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+@media (max-width: 650px) {
+  .assignment-list {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-intro h1 {
+    font-size: clamp(45px, 12vw, 68px);
+  }
+
+  .assignment-link {
+    min-height: 85px;
+  }
+
+  .site-nav {
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assignment-link:hover,
+  .exercise-card:hover,
+  .book:hover,
+  .result-card:hover {
+    transform: none;
+  }
 }
