@@ -336,7 +336,69 @@
 .about-photo-wrap {
   width: min(100%, 190px);
 }
-  
+  /* ORBIT — REACT ROUTER VISUAL LAYER */
+
+:root {
+  color: #25243d;
+  background: #f3f2fa;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 10% 5%,
+      rgba(117, 105, 232, .12),
+      transparent 34rem
+    ),
+    #f3f2fa;
+}
+
+a {
+  color: #685fdb;
+}
+
+.nav {
+  background: rgba(250, 249, 255, .88);
+  border-color: rgba(65, 59, 115, .15);
+  backdrop-filter: blur(20px);
+}
+
+.nav-links a.active,
+.eyebrow {
+  color: #685fdb;
+}
+
+.card {
+  border-color: rgba(65, 59, 115, .15);
+  border-radius: 18px;
+  box-shadow: 0 14px 38px rgba(65, 55, 130, .07);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 21px 45px rgba(65, 55, 130, .12);
+}
+
+.button {
+  border-color: #685fdb;
+  background: #685fdb;
+}
+
+.button.secondary {
+  background: white;
+  color: #685fdb;
+}
+
+.tag,
+.practice-tabs a.active {
+  background: #efedff;
+  color: #4943a5;
+}
+
+.footer {
+  background: #24223d;
+}
   </style>
 
   <script type="importmap">
