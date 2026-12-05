@@ -11,8 +11,8 @@ export const githubUrls = {
     `${API}/users/${GITHUB_USER}`,
 
   // All public repositories, most recently updated first.
-  repositories:
-    `${API}/users/${GITHUB_USER}/repos?sort=updated&per_page=100`,
+ repositories:
+  `${API}/users/${GITHUB_USER}/repos?sort=updated&per_page=10`,
 
   // Details for one repository.
   repo: (name) =>
