@@ -152,7 +152,43 @@
     revealItems.forEach(function (item) { item.classList.add('is-visible'); });
   }
 
-  /* Keep the active navigation item in sync with the section being read. */
+/* Scroll reveal for coursework and project cards. */
+
+if ('IntersectionObserver' in window && !reducedMotion) {
+
+  var motionCards = Array.prototype.slice.call(
+    document.querySelectorAll(
+      '.project-card, .skill-group, .assignment-link, .rc-card, ' +
+      '.case-overview, .case-detail, .evidence-card, .exercise, ' +
+      '.search-box, .form-card, .book, .result-card'
+    )
+  );
+
+  var motionObserver = new IntersectionObserver(
+    function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.12,
+      rootMargin: '0px 0px -30px 0px'
+    }
+  );
+
+  motionCards.forEach(function (item, index) {
+    item.classList.add('motion-reveal');
+    item.style.setProperty(
+      '--motion-delay',
+      ((index % 4) * 65) + 'ms'
+    );
+
+    motionObserver.observe(item);
+  });
+}
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.primary-nav a[href^="#"]'));
   var observedSections = navLinks.map(function (link) {
     return document.querySelector(link.getAttribute('href'));
