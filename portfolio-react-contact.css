@@ -191,3 +191,21 @@
     grid-template-columns: 1fr;
   }
 }
+/* ORBIT contact panel accents */
+
+.portfolio-react-contact-section .prc-kicker {
+  color: #b8b1ff;
+}
+
+.portfolio-react-contact-section .prc-button {
+  border-color: #a49cff;
+  background: #a49cff;
+  color: #171624;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.portfolio-react-contact-section .prc-button:hover {
+  transform: translateY(-2px);
+  background: #c5c0ff;
+  box-shadow: 0 8px 24px rgba(164, 156, 255, .2);
+}
