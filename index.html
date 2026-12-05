@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Muhammadali Manopov is a web development student at Gachon University, building responsive interfaces, API-powered tools and accessible web experiences.">
-  <meta name="theme-color" content="#100e14">
+  <meta name="theme-color" content="#0d1214">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Muhammadali Manopov — Web Development Portfolio">
   <meta property="og:description" content="Selected web projects, practical coursework and front-end development skills by Muhammadali Manopov.">
@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./site.css?v=constellation1">
   <link rel="stylesheet" href="./cinematic.css?v=constellation1">
-  <link rel="stylesheet" href="./site-showcase.css?v=constellation2">
+  <link rel="stylesheet" href="./site-showcase.css?v=constellation3">
   <script>
     (function () {
       try {
@@ -29,7 +29,7 @@
       }
     }());
   </script>
-    <script src="./site.js?v=constellation1" defer></script>
+    <script src="./site.js?v=constellation2" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -107,6 +107,14 @@
        <div class="hero-actions">
         <a class="button button-primary" href="#work">Enter the project orbit <span aria-hidden="true">↘</span></a>
         <a class="button button-secondary" href="./case-studies.html">Behind the builds <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="mythic-console" id="mythic-console" hidden>
+          <div class="mythic-console-heading"><span>OPTIONAL FIELD MODES</span><span>INSPIRED BY ASGARD</span></div>
+          <div class="mythic-mode-group" role="group" aria-label="Choose a visual effect">
+            <button class="mythic-mode" type="button" data-power-choice="storm" aria-pressed="false" aria-label="Activate Thor's storm mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 5.8 13h5.1l-.7 8.5L18.2 11h-5.1l.1-8.5Z"/></svg><span><strong>THOR</strong><small>MJÖLNIR · STORM</small></span><i aria-hidden="true"></i></button>
+            <button class="mythic-mode" type="button" data-power-choice="illusion" aria-pressed="false" aria-label="Activate Loki's illusion mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1 14 8l5.2 1-3.8 3.7.9 5.3-4.3-2.5-4.5 2.4.9-5.1-3.7-3.8 5.2-.8L12 3.1Z"/><path d="m18.8 2.6 1.2 2.5 2.4.5-1.8 1.8.4 2.4-2.2-1.2-2.2 1.2.4-2.4-1.8-1.8 2.5-.4 1.1-2.6Z"/></svg><span><strong>LOKI</strong><small>GLAMOUR · ILLUSION</small></span><i aria-hidden="true"></i></button>
+          </div>
+          <p class="mythic-status" id="mythic-status" aria-live="polite">Choose a field mode. Select it again to clear.</p>
         </div>
         <div class="hero-note">
           <span class="note-line"></span>
