@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Muhammadali Manopov is a web development student at Gachon University, building responsive interfaces, API-powered tools and accessible web experiences.">
-  <meta name="theme-color" content="#FAF8F3"> 
+  <meta name="theme-color" content="#100e14">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Muhammadali Manopov — Web Development Portfolio">
   <meta property="og:description" content="Selected web projects, practical coursework and front-end development skills by Muhammadali Manopov.">
@@ -14,12 +14,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./site.css?v=playground1">
-  <link rel="stylesheet" href="./cinematic.css?v=playground1">
+  <link rel="stylesheet" href="./site.css?v=constellation1">
+  <link rel="stylesheet" href="./cinematic.css?v=constellation1">
+  <link rel="stylesheet" href="./site-showcase.css?v=constellation1">
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('mm-portfolio-theme');
+        var savedTheme = localStorage.getItem('mm-portfolio-theme-v2');
         if (savedTheme === 'dark' || savedTheme === 'light') {
           document.documentElement.setAttribute('data-theme', savedTheme);
         }
@@ -28,7 +29,7 @@
       }
     }());
   </script>
-    <script src="./site.js?v=playground1" defer></script>
+    <script src="./site.js?v=constellation1" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -98,59 +99,31 @@
   <main id="main">
     <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-copy reveal">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> GACHON UNIVERSITY <span class="eyebrow-divider">/</span> WEB PROGRAMMING</p>
-        <p class="hero-pretitle">Hello, I'm</p>
-        <h1 id="hero-title">Muhammadali<br><span>Manopov<span class="title-period">.</span></span></h1>
-        <p class="hero-role">Web development student <span>·</span> Front-end focused</p>
-        <p class="hero-description">I turn ideas into clear, responsive web experiences — combining thoughtful interface design with practical JavaScript and real API data.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> GACHON UNIVERSITY <span class="eyebrow-divider">/</span> INTERFACE ENGINEER IN TRAINING</p>
+        <p class="hero-pretitle">MUHAMMADALI MANOPOV / 01</p>
+        <h1 id="hero-title">I make<br>the web<br><span>feel alive<span class="title-period">_</span></span></h1>
+        <p class="hero-role">Student developer <span>·</span> Curious about the strange little details</p>
+        <p class="hero-description">Useful first. Unexpected second. I build responsive interfaces, curious interactions and small experiments that reward a closer look.</p>
        <div class="hero-actions">
-        <a class="button button-primary" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
-        <a class="button button-secondary" href="./case-studies.html">Read case studies <span aria-hidden="true">↗</span></a>
-        <a class="button button-secondary" href="https://github.com/ManopovMuhammadali" target="_blank" rel="noopener noreferrer">GitHub profile <span aria-hidden="true">↗</span></a>
+        <a class="button button-primary" href="#work">Enter the project orbit <span aria-hidden="true">↘</span></a>
+        <a class="button button-secondary" href="./case-studies.html">Behind the builds <span aria-hidden="true">↗</span></a>
         </div>
         <div class="hero-note">
           <span class="note-line"></span>
-          <span>Learning by building. Improving with every iteration.</span>
+          <span>Scroll slowly. There are things hiding in here.</span>
         </div>
       </div>
 
-      <aside class="hero-visual reveal" aria-label="Development focus snapshot">
+      <aside class="hero-visual reveal" aria-label="Interactive project constellation">
         <div class="visual-orbit orbit-one"></div>
         <div class="visual-orbit orbit-two"></div>
-        <div class="snapshot-card">
-          <div class="snapshot-topline">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="mono snapshot-file">DEVELOPMENT / SNAPSHOT</span>
-            <span class="snapshot-index">MM—01</span>
-          </div>
-          <div class="snapshot-body">
-            <p class="mono snapshot-kicker">CURRENT APPROACH</p>
-            <h2>Build with<br><span>intent.</span></h2>
-            <p class="snapshot-copy">Make it useful first. Make every detail count.</p>
-            <div class="snapshot-divider"></div>
-            <div class="focus-list">
-              <div class="focus-item">
-                <span class="focus-number">01</span>
-                <div><strong>STRUCTURE</strong><small>Semantic HTML · clean layout</small></div>
-                <span class="focus-symbol">↗</span>
-              </div>
-              <div class="focus-item">
-                <span class="focus-number">02</span>
-                <div><strong>INTERACTION</strong><small>JavaScript · APIs · validation</small></div>
-                <span class="focus-symbol">↗</span>
-              </div>
-              <div class="focus-item">
-                <span class="focus-number">03</span>
-                <div><strong>QUALITY</strong><small>Responsive · accessible · tested</small></div>
-                <span class="focus-symbol">↗</span>
-              </div>
-            </div>
-          </div>
-          <div class="snapshot-footer"><span class="live-dot"></span> ALWAYS LEARNING <span class="mono">GACHON / 2026</span></div>
-        </div>
-        <div class="floating-tag tag-html"><span>&lt;/&gt;</span> HTML</div>
-        <div class="floating-tag tag-js"><span>JS</span> JavaScript</div>
-        <div class="visual-caption mono">A WORK IN PROGRESS, BY DESIGN.</div>
+        <div class="constellation-track" aria-hidden="true"></div>
+        <div class="constellation-core"><span class="core-eyebrow mono">MM / SYSTEM LIVE</span><strong>M<span>.</span></strong><span class="core-caption">PICK A SIGNAL</span></div>
+        <a class="orbit-node orbit-node-api" href="#work" data-project-target="api"><span class="orbit-node-index">01 / DATA</span><strong>API<br>EXPLORER</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
+        <a class="orbit-node orbit-node-findit" href="#work" data-project-target="findit"><span class="orbit-node-index">02 / WORLD</span><strong>FIND<br>IT AI</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
+        <a class="orbit-node orbit-node-books" href="#work" data-project-target="books"><span class="orbit-node-index">03 / STORY</span><strong>BOOK<br>FINDER</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
+        <a class="orbit-node orbit-node-form" href="#work" data-project-target="registration"><span class="orbit-node-index">04 / INPUT</span><strong>FORM<br>STUDIO</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
+        <div class="constellation-footer"><span><i class="live-dot"></i> 4 PROJECTS IN RANGE</span><button type="button" id="motion-toggle" aria-pressed="false">Pause orbit <span aria-hidden="true">Ⅱ</span></button></div>
       </aside>
     </section>
 
@@ -164,13 +137,13 @@
     <section class="section section-wrap" id="work" aria-labelledby="work-title">
       <div class="section-heading reveal">
         <div>
-          <p class="section-index mono">01 / SELECTED WORK</p>
-          <h2 id="work-title">Proof beats<br><em>promises.</em></h2>
+          <p class="section-index mono">01 / OBJECTS IN ORBIT</p>
+          <h2 id="work-title">Pick a signal.<br><em>Enter its world.</em></h2>
         </div>
-       <p class="section-summary">A selection of practical builds from my coursework and collaborative project work. Open the live projects, try the interactions and inspect the source.</p>    
+        <p class="section-summary">Four projects, four different problems. Swipe, use the arrow keys or pick a signal above to move through the collection.</p>
       </div>
       <div class="project-toolbar reveal">
-        <p class="mono">BROWSE PROJECTS</p>
+        <p class="mono">TUNE THE FREQUENCY</p>
         <div class="project-filters" role="group" aria-label="Filter projects">
         <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
         <button class="filter-button" type="button" data-filter="api" aria-pressed="false">API</button>
@@ -180,8 +153,8 @@
     </div>
       </div>
 
-      <div class="project-grid" id="project-grid">
-        <article class="project-card reveal" data-category="api javascript">
+      <div class="project-grid" id="project-grid" role="region" aria-label="Featured project carousel" aria-roledescription="carousel" tabindex="0">
+        <article class="project-card reveal" data-project-id="api" data-category="api javascript" aria-roledescription="slide">
           <div class="project-art art-api" aria-hidden="true">
             <div class="mock-window">
               <div class="mock-window-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mono">api-explorer.js</span><span class="mock-status">CONNECTED</span></div>
@@ -206,7 +179,7 @@
           </div>
         </article>
         <!-- PROJECT 04: COLLABORATIVE TEAM PROJECT -->
-        <article class="project-card reveal" data-category="team">
+        <article class="project-card reveal" data-project-id="findit" data-category="team" aria-roledescription="slide">
 
           <div class="project-art art-findit" aria-hidden="true">
 
@@ -286,7 +259,7 @@
 
           </div>
         </article>
-        <article class="project-card reveal" data-category="api javascript">
+        <article class="project-card reveal" data-project-id="books" data-category="api javascript" aria-roledescription="slide">
           <div class="project-art art-books" aria-hidden="true">
             <div class="book-mock-window">
               <div class="book-mock-top"><span class="mono">OPEN LIBRARY / SEARCH</span><span class="book-mock-icon">⌕</span></div>
@@ -310,7 +283,7 @@
           </div>
         </article>
 
-        <article class="project-card reveal" data-category="javascript forms">
+        <article class="project-card reveal" data-project-id="registration" data-category="javascript forms" aria-roledescription="slide">
           <div class="project-art art-form" aria-hidden="true">
             <div class="form-mock-window">
               <div class="form-mock-top"><span class="mono">STUDENT / REGISTER</span><span class="form-mock-mark">MM</span></div>
@@ -334,6 +307,11 @@
             </div>
           </div>
         </article>
+      </div>
+      <div class="project-dock reveal" aria-label="Project navigation">
+        <div class="project-dock-status"><span class="mono" id="project-current">01 — 04</span><span id="project-announcement" aria-live="polite">API Explorer / Week 06</span></div>
+        <div class="project-steps" id="project-steps" role="group" aria-label="Choose a project"></div>
+        <div class="project-arrows"><button type="button" data-carousel-prev aria-label="Previous project">←</button><button type="button" data-carousel-next aria-label="Next project">→</button></div>
       </div>
     <p class="project-footnote mono">COURSEWORK AND COLLABORATIVE PROJECTS — BUILT TO DEVELOP PRACTICAL FRONT-END EXPERIENCE.</p>
     </section>
@@ -375,47 +353,10 @@
       </div>
     </section>
 
-    <section class="section section-wrap playground-section" id="playground" aria-labelledby="playground-title">
-      <div class="section-heading reveal">
-        <div><p class="section-index mono">04 / INTERACTION LAB</p><h2 id="playground-title">A small idea.<br><em>Your direction.</em></h2></div>
-        <p class="section-summary">Try a few visual choices and watch the profile card respond. A tiny front-end playground, built right into the page.</p>
-      </div>
-      <div class="playground-layout reveal" id="playground-demo" data-accent="violet" data-density="roomy">
-        <div class="playground-controls">
-          <div class="playground-control-group">
-            <p class="mono playground-label">01 / CHOOSE AN ACCENT</p>
-            <div class="accent-options" role="group" aria-label="Choose preview accent color">
-              <button class="accent-option is-selected" type="button" data-accent-choice="violet" aria-label="Violet accent" aria-pressed="true"><span class="accent-swatch swatch-violet"></span><span>Violet</span></button>
-              <button class="accent-option" type="button" data-accent-choice="citrus" aria-label="Citrus accent" aria-pressed="false"><span class="accent-swatch swatch-citrus"></span><span>Citrus</span></button>
-              <button class="accent-option" type="button" data-accent-choice="coral" aria-label="Coral accent" aria-pressed="false"><span class="accent-swatch swatch-coral"></span><span>Coral</span></button>
-            </div>
-          </div>
-          <div class="playground-control-group">
-            <p class="mono playground-label">02 / SET THE SPACING</p>
-            <div class="density-options" role="group" aria-label="Choose preview spacing">
-              <button class="density-option is-selected" type="button" data-density-choice="roomy" aria-pressed="true">Roomy</button>
-              <button class="density-option" type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
-            </div>
-          </div>
-          <p class="playground-hint"><span aria-hidden="true">↗</span> Every control updates the preview instantly.</p>
-        </div>
-        <div class="playground-stage" aria-label="Live profile card preview">
-          <div class="playground-card">
-            <div class="playground-card-top"><span class="playground-avatar" aria-hidden="true">M<span>.</span></span><span class="mono playground-status"><i></i> OPEN TO LEARNING</span></div>
-            <p class="mono playground-card-kicker">FRONT-END / GACHON UNIVERSITY</p>
-            <h3>Muhammadali<br><em>Manopov</em></h3>
-            <p class="playground-card-copy">Building useful interfaces, one thoughtful detail at a time.</p>
-            <div class="playground-card-bottom"><span>HTML · CSS · JAVASCRIPT</span><span class="playground-arrow" aria-hidden="true">↗</span></div>
-          </div>
-          <span class="playground-stage-note mono" id="playground-status" aria-live="polite">VIOLET / ROOMY</span>
-        </div>
-      </div>
-    </section>
-
     <section class="section section-process" aria-labelledby="process-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
-          <div><p class="section-index mono">05 / HOW I APPROACH A BUILD</p><h2 id="process-title">Good work lives<br>in the <em>details.</em></h2></div>
+          <div><p class="section-index mono">04 / HOW I APPROACH A BUILD</p><h2 id="process-title">Good work lives<br>in the <em>details.</em></h2></div>
           <p class="section-summary">I try to make decisions that improve the whole experience, not just the screenshot.</p>
         </div>
         <div class="process-grid">
@@ -428,7 +369,7 @@
 
     <section class="section section-wrap" id="coursework" aria-labelledby="coursework-title">
       <div class="section-heading reveal">
-        <div><p class="section-index mono">06 / LEARNING ARCHIVE</p><h2 id="coursework-title">The work behind<br>the <em>progress.</em></h2></div>
+        <div><p class="section-index mono">05 / LEARNING ARCHIVE</p><h2 id="coursework-title">The work behind<br>the <em>progress.</em></h2></div>
         <p class="section-summary">A transparent record of the weekly exercises and topics that built the foundation for the projects above.</p>
       </div>
       <div class="coursework-grid">
@@ -457,7 +398,7 @@
     <div class="contact-copy reveal">
 
       <p class="section-index mono">
-        07 / START A CONVERSATION
+        06 / START A CONVERSATION
       </p>
 
       <h2 id="contact-title">
