@@ -386,3 +386,158 @@ body::before {
   .hero-visual,.project-card,.skill-group { transition: none !important; }
   .project-card:hover,.skill-group:hover { transform: none; }
 }
+/* ==========================================
+   ORBIT — 3D HERO EXPERIENCE
+========================================== */
+
+.hero-visual {
+  perspective: 1300px;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+/* Glowing 3D sphere behind the interface */
+.hero-visual::before {
+  position: absolute;
+  z-index: 0;
+  top: 5%;
+  right: 5%;
+  width: 70%;
+  aspect-ratio: 1;
+  content: "";
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 28% 24%,
+      rgba(255, 255, 255, .95),
+      transparent 9%
+    ),
+    radial-gradient(
+      circle at 34% 32%,
+      #d8d4ff 0%,
+      #8177e9 32%,
+      #45407e 59%,
+      #161525 78%
+    );
+
+  box-shadow:
+    inset -28px -28px 55px rgba(0, 0, 0, .35),
+    0 25px 80px rgba(112, 100, 230, .25);
+
+  transform: translateZ(-55px) rotate(-14deg);
+  animation: orbit-sphere-float 9s ease-in-out infinite;
+}
+
+.visual-orbit {
+  z-index: 1;
+  transform-style: preserve-3d;
+}
+
+.orbit-one {
+  animation: orbit-ring-one 28s linear infinite;
+}
+
+.orbit-two {
+  animation: orbit-ring-two 34s linear infinite;
+}
+
+.snapshot-card {
+  position: relative;
+  z-index: 2;
+  transform-style: preserve-3d;
+
+  box-shadow:
+    0 35px 90px rgba(0, 0, 0, .35),
+    0 0 45px rgba(140, 130, 255, .12);
+}
+
+.floating-tag {
+  animation: orbit-tag-float 6s ease-in-out infinite;
+}
+
+.tag-js {
+  animation-delay: -2.5s;
+}
+
+/* Project cards gain perspective */
+.project-card {
+  transform-style: preserve-3d;
+  transition:
+    transform .4s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .4s ease;
+}
+
+.project-card:hover {
+  transform:
+    perspective(1100px)
+    translateY(-8px)
+    rotateX(2deg)
+    rotateY(-1deg);
+}
+
+/* Decorative movement in project previews */
+.project-art::before {
+  animation: orbit-art-one 18s ease-in-out infinite alternate;
+}
+
+.project-art::after {
+  animation: orbit-art-two 22s ease-in-out infinite alternate;
+}
+
+/* Animation definitions */
+@keyframes orbit-sphere-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -13px;
+  }
+}
+
+@keyframes orbit-ring-one {
+  from {
+    transform: rotateX(62deg) rotateZ(-13deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateZ(347deg);
+  }
+}
+
+@keyframes orbit-ring-two {
+  from {
+    transform: rotateX(52deg) rotateZ(12deg);
+  }
+  to {
+    transform: rotateX(52deg) rotateZ(372deg);
+  }
+}
+
+@keyframes orbit-tag-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes orbit-art-one {
+  from { translate: 0 0; }
+  to { translate: 12px 14px; }
+}
+
+@keyframes orbit-art-two {
+  from { translate: 0 0; }
+  to { translate: -12px -9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual::before,
+  .visual-orbit,
+  .floating-tag,
+  .project-art::before,
+  .project-art::after {
+    animation: none !important;
+  }
+
+  .project-card:hover {
+    transform: translateY(-3px);
+  }
+}
