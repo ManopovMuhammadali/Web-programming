@@ -34,6 +34,21 @@
   --lime: #647f19;
   --shadow: 0 26px 80px rgba(54, 37, 24, .13);
 }
+:root[data-theme="dark"] {
+  --bg: #0b0a0f;
+  --bg-soft: #141219;
+  --surface: #19161f;
+  --surface-strong: #24202b;
+  --ink: #f7f1e8;
+  --muted: #bcb2bb;
+  --line: rgba(247, 241, 232, .14);
+  --accent: #d9ff52;
+  --accent-dark: #bde837;
+  --accent-soft: rgba(217, 255, 82, .13);
+  --orange: #ff6048;
+  --lime: #d9ff52;
+  --shadow: 0 28px 90px rgba(0, 0, 0, .38);
+}
 
 html { scroll-padding-top: 90px; }
 body {
