@@ -220,3 +220,49 @@ button:hover { background: #315962; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+/* ORBIT — STANDALONE EXERCISES */
+
+:root {
+  --accent: #7569e8;
+  --deep: #4943a5;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 10% 5%,
+      rgba(117, 105, 232, .12),
+      transparent 32rem
+    ),
+    var(--paper);
+}
+
+.site-nav {
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(18px);
+}
+
+.exercise-card {
+  border-radius: 18px;
+  border-color: rgba(117, 105, 232, .17);
+  box-shadow: 0 16px 42px rgba(65, 55, 130, .08);
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease;
+}
+
+.exercise-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(65, 55, 130, .13);
+}
+
+button {
+  border-radius: 10px;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  background: var(--deep);
+}
