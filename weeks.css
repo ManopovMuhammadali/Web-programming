@@ -559,3 +559,96 @@ main {
     transform: none;
   }
 }
+/* ==========================================
+   ORBIT — COURSEWORK EXPERIENCE
+========================================== */
+
+.archive-intro {
+  perspective: 1100px;
+}
+
+.archive-intro::after {
+  position: absolute;
+  z-index: -1;
+  top: 25%;
+  right: 9%;
+  width: clamp(90px, 14vw, 170px);
+  aspect-ratio: 1;
+  content: "";
+  border: 1px solid color-mix(
+    in srgb,
+    var(--accent) 38%,
+    transparent
+  );
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in srgb, var(--accent) 25%, transparent),
+    transparent 70%
+  );
+
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--accent) 5%, transparent),
+    0 0 0 42px color-mix(in srgb, var(--orange) 4%, transparent);
+
+  animation: coursework-orbit 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.assignment-link {
+  transform-style: preserve-3d;
+  border-radius: 15px;
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease,
+    background .3s ease;
+}
+
+.assignment-link:hover {
+  transform:
+    perspective(1000px)
+    translateY(-5px)
+    rotateX(1deg);
+
+  box-shadow:
+    0 18px 42px color-mix(
+      in srgb,
+      var(--accent) 12%,
+      transparent
+    );
+}
+
+.assignment-arrow {
+  transition: transform .3s ease;
+}
+
+.assignment-link:hover .assignment-arrow {
+  transform: translate3d(5px, 0, 4px);
+}
+
+@keyframes coursework-orbit {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(12deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .archive-intro::after {
+    right: -8%;
+    opacity: .45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-intro::after {
+    animation: none;
+  }
+  .assignment-link:hover {
+    transform: none;
+  }
+}
