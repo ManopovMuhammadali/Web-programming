@@ -193,7 +193,7 @@ function Layout() {
 
           <div>
             <p>Week 14 · Web Programming</p>
-            <a href="../index.html">Main portfolio ↗</a>
+            <a href="/Web-programming/">Main portfolio ↗</a>
           </div>
 
         </div>
