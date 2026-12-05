@@ -245,7 +245,12 @@
     });
 
     /* Tilt and light tracking: only on the largest visual surfaces. */
-    var tiltItems = Array.prototype.slice.call(document.querySelectorAll('.project-card, .snapshot-card'));
+  var tiltItems = Array.prototype.slice.call(
+  document.querySelectorAll(
+    '.project-card, .snapshot-card, .assignment-link, .rc-card, ' +
+    '.skill-group, .case-detail, .evidence-card, .book, .result-card'
+  )
+);
     tiltItems.forEach(function (item) {
       item.addEventListener('pointermove', function (event) {
         var rect = item.getBoundingClientRect();
