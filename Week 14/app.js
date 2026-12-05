@@ -1728,23 +1728,104 @@ function FirstPostExercise() {
 
 function ParseExercise() {
 
-  const sampleText = JSON.stringify({
-    id: 14,
-    title: "Understanding API responses",
-    completed: true
-  });
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
 
-
-  const parsedObject = JSON.parse(sampleText);
-
-
-  const {
-    data: post,
-    loading,
-    error
-  } = useFetch(
-    "https://jsonplaceholder.typicode.com/posts/1"
+  const [customText, setCustomText] = useState(
+    '{"name":"Muhammadali","week":14}'
   );
+
+  const [customResult, setCustomResult] = useState("");
+
+
+  async function compare(method) {
+
+    setLoading(true);
+    setResult(null);
+
+    try {
+
+      const response = await fetch(
+        "https://jsonplaceholder.typicode.com/posts/1"
+      );
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      let data;
+      let explanation;
+
+      if (method === "json") {
+
+        const pending = response.json();
+
+        explanation =
+          "response.json() returned a Promise: " +
+          (pending instanceof Promise);
+
+        data = await pending;
+
+      } else {
+
+        const rawText = await response.text();
+
+        data = JSON.parse(rawText);
+
+        explanation =
+          "response.text() returned a string containing " +
+          rawText.length +
+          " characters. JSON.parse() converted it synchronously.";
+
+      }
+
+      setResult({
+        method:
+          method === "json"
+            ? "response.json()"
+            : "response.text() + JSON.parse()",
+
+        explanation,
+        title: data.title,
+        body: data.body
+
+      });
+
+    } catch (error) {
+
+      setResult({
+        error: error.message
+      });
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  }
+
+
+  function testCustomJSON() {
+
+    try {
+
+      const parsed = JSON.parse(customText);
+
+      setCustomResult(
+        "Successfully parsed: " +
+        JSON.stringify(parsed)
+      );
+
+    } catch (error) {
+
+      setCustomResult(
+        "Invalid JSON: " + error.message
+      );
+
+    }
+
+  }
 
 
   return html`
@@ -1756,56 +1837,101 @@ function ParseExercise() {
       <h3>JSON.parse vs response.json().</h3>
 
       <p className="muted">
-        Both produce JavaScript objects, but they work
-        with different inputs.
+        Both approaches retrieve the same post,
+        but they process the response body differently.
       </p>
 
 
-      <div className="comparison-box">
+      <div className="exercise-buttons">
 
-        <h4>JSON.parse(text)</h4>
+        <button
+          className="filter-button"
+          type="button"
+          disabled=${loading}
+          onClick=${() => compare("json")}
+        >
+          Use response.json()
+        </button>
 
-        <p>
-          Parses a JSON string that already exists.
-          It is synchronous.
-        </p>
-
-        <pre className="code-sample">
-          ${JSON.stringify(parsedObject, null, 2)}
-        </pre>
-
-      </div>
-
-
-      <div className="comparison-box">
-
-        <h4>response.json()</h4>
-
-        <p>
-          Reads the HTTP response body and returns a Promise
-          containing the parsed JSON data.
-        </p>
-
-        <pre className="code-sample">
-          ${parseCode}
-        </pre>
+        <button
+          className="filter-button"
+          type="button"
+          disabled=${loading}
+          onClick=${() => compare("parse")}
+        >
+          Use text() + JSON.parse()
+        </button>
 
       </div>
 
 
-      <div className="exercise-output">
+      ${loading && html`
+        <p className="loading-message">
+          <span className="spinner"></span>
+          Requesting the same post...
+        </p>
+      `}
 
-        <strong>Live API result</strong>
 
-        <${FetchState}
-          loading=${loading}
-          error=${error}
-          label="JSON response"
+      ${result && html`
+
+        <div
+          className=${result.error
+            ? "error-message"
+            : "notice"}
+          role="status"
+        >
+
+          <strong>${result.method || "Request failed"}</strong>
+
+          <p>
+            ${result.error || result.explanation}
+          </p>
+
+        </div>
+
+
+        ${!result.error && html`
+
+          <div className="post-preview">
+
+            <span className="eyebrow">
+              JSONPLACEHOLDER / POST 1
+            </span>
+
+            <h4>${result.title}</h4>
+
+            <p>${result.body}</p>
+
+          </div>
+
+        `}
+
+      `}
+
+
+      <div className="comparison-box">
+
+        <h4>Try parsing your own JSON string</h4>
+
+        <textarea
+          className="field"
+          rows="3"
+          value=${customText}
+          onChange=${value => setCustomText(value)}
         />
 
-        ${post && html`
-          <p>
-            <strong>Post title:</strong> ${post.title}
+        <button
+          className="button-secondary"
+          type="button"
+          onClick=${testCustomJSON}
+        >
+          Test JSON.parse()
+        </button>
+
+        ${customResult && html`
+          <p className="muted" aria-live="polite">
+            ${customResult}
           </p>
         `}
 
@@ -1815,7 +1941,6 @@ function ParseExercise() {
 
   `;
 }
-
 
 // ======================================================
 // EXERCISE 4 — CHECKING STATUS AND CONTENT-TYPE
