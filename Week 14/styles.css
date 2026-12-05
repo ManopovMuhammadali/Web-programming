@@ -1468,3 +1468,14 @@ button:disabled {
   }
 
 }
+.repo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 13px;
+}
+
+.repo-actions a {
+  font-size: .78rem;
+  font-weight: 750;
+}
