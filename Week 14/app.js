@@ -699,8 +699,12 @@ function RepoCard({ repo }) {
   const detailPath =
     `/projects/${encodeURIComponent(repo.name)}`;
 
+  const topics = Array.isArray(repo.topics)
+    ? repo.topics.slice(0, 4)
+    : [];
 
   return html`
+
     <article className="card repo-card">
 
       <div className="repo-card-header">
@@ -727,7 +731,6 @@ function RepoCard({ repo }) {
       <div className="repo-meta">
 
         <span>
-          <i className="language-dot"></i>
           ${repo.language || "Not specified"}
         </span>
 
@@ -736,6 +739,21 @@ function RepoCard({ repo }) {
         <span>⑂ ${formatCount(repo.forks_count)}</span>
 
       </div>
+
+
+      ${topics.length > 0 && html`
+
+        <div className="tag-row">
+
+          ${topics.map(topic => html`
+            <span className="tag" key=${topic}>
+              ${topic}
+            </span>
+          `)}
+
+        </div>
+
+      `}
 
 
       <div className="repo-footer">
@@ -750,7 +768,33 @@ function RepoCard({ repo }) {
 
       </div>
 
+
+      <div className="repo-actions">
+
+        <a
+          className="text-link"
+          href=${repo.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+
+        ${repo.homepage && html`
+          <a
+            className="text-link"
+            href=${repo.homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Live demo ↗
+          </a>
+        `}
+
+      </div>
+
     </article>
+
   `;
 }
 
