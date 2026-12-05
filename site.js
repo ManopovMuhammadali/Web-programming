@@ -22,10 +22,10 @@
       themeButton.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
     if (themeColor) {
-      themeColor.setAttribute('content', theme === 'dark' ? '#1E231E' : '#FAF8F3');
+      themeColor.setAttribute('content', theme === 'dark' ? '#100e14' : '#f3ecdd');
     }
     if (save) {
-      try { localStorage.setItem('mm-portfolio-theme', theme); } catch (error) { /* Storage is optional. */ }
+      try { localStorage.setItem('mm-portfolio-theme-v2', theme); } catch (error) { /* Storage is optional. */ }
     }
   }
 
@@ -116,61 +116,137 @@
   window.addEventListener('resize', updateScrollProgress);
   updateScrollProgress();
 
-  /* Project filters. Buttons remain fully keyboard-operable. */
+  /* Project carousel: filter, step, swipe or use the arrow keys. */
   var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
   var projectCards = Array.prototype.slice.call(document.querySelectorAll('.project-card[data-category]'));
+  var projectGrid = document.getElementById('project-grid');
+  var projectSteps = document.getElementById('project-steps');
+  var projectCurrent = document.getElementById('project-current');
+  var projectAnnouncement = document.getElementById('project-announcement');
+  var projectFilter = 'all';
+  var activeProjectId = projectCards.length ? projectCards[0].dataset.projectId : '';
 
-  filterButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var selected = button.getAttribute('data-filter');
-      filterButtons.forEach(function (item) {
-        var active = item === button;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-pressed', String(active));
-      });
-
-      projectCards.forEach(function (card) {
-        var categories = (card.getAttribute('data-category') || '').split(/\s+/);
-        card.hidden = selected !== 'all' && categories.indexOf(selected) === -1;
-      });
+  function filteredProjects() {
+    return projectCards.filter(function (card) {
+      var categories = (card.getAttribute('data-category') || '').split(/\s+/);
+      return projectFilter === 'all' || categories.indexOf(projectFilter) !== -1;
     });
-  });
+  }
 
-  /* A tiny live preview lets visitors compare color and spacing choices. */
-  var playground = document.getElementById('playground-demo');
-  if (playground) {
-    var playgroundStatus = document.getElementById('playground-status');
-    var accentNames = { violet: 'VIOLET', citrus: 'CITRUS', coral: 'CORAL' };
+  function setProject(projectId) {
+    var choices = filteredProjects();
+    if (!choices.length) return;
+    var active = choices.find(function (card) { return card.dataset.projectId === projectId; }) || choices[0];
+    activeProjectId = active.dataset.projectId;
+    var position = choices.indexOf(active);
 
-    function updatePlaygroundStatus() {
-      if (!playgroundStatus) return;
-      playgroundStatus.textContent = accentNames[playground.dataset.accent] + ' / ' + playground.dataset.density.toUpperCase();
+    projectCards.forEach(function (card) {
+      var selected = card === active;
+      card.hidden = !selected;
+      card.classList.toggle('is-current', selected);
+      card.setAttribute('aria-hidden', String(!selected));
+      if (selected) {
+        var title = card.querySelector('h3').textContent.trim();
+        card.setAttribute('aria-label', (position + 1) + ' of ' + choices.length + ': ' + title);
+      }
+    });
+
+    if (projectGrid) {
+      projectGrid.dataset.activeProject = activeProjectId;
+      projectGrid.classList.add('is-ready');
+    }
+    if (projectCurrent) projectCurrent.textContent = String(position + 1).padStart(2, '0') + ' — ' + String(choices.length).padStart(2, '0');
+    if (projectAnnouncement) {
+      var name = active.querySelector('h3').textContent.trim();
+      var context = active.querySelector('.project-meta span:last-child');
+      projectAnnouncement.textContent = name + ' / ' + (context ? context.textContent.trim() : 'PROJECT');
     }
 
-    playground.addEventListener('click', function (event) {
-      var accentButton = event.target.closest('[data-accent-choice]');
-      var densityButton = event.target.closest('[data-density-choice]');
+    if (projectSteps) {
+      projectSteps.replaceChildren();
+      choices.forEach(function (card, index) {
+        var step = document.createElement('button');
+        step.type = 'button';
+        step.className = 'project-step';
+        step.dataset.projectTarget = card.dataset.projectId;
+        step.textContent = String(index + 1).padStart(2, '0');
+        step.setAttribute('aria-pressed', String(card === active));
+        step.setAttribute('aria-label', 'Show ' + card.querySelector('h3').textContent.trim());
+        projectSteps.appendChild(step);
+      });
+    }
 
-      if (accentButton) {
-        playground.dataset.accent = accentButton.dataset.accentChoice;
-        playground.querySelectorAll('[data-accent-choice]').forEach(function (button) {
-          var selected = button === accentButton;
-          button.classList.toggle('is-selected', selected);
-          button.setAttribute('aria-pressed', String(selected));
-        });
-      }
+    var previous = document.querySelector('[data-carousel-prev]');
+    var next = document.querySelector('[data-carousel-next]');
+    if (previous) previous.disabled = choices.length < 2;
+    if (next) next.disabled = choices.length < 2;
+  }
 
-      if (densityButton) {
-        playground.dataset.density = densityButton.dataset.densityChoice;
-        playground.querySelectorAll('[data-density-choice]').forEach(function (button) {
-          var selected = button === densityButton;
-          button.classList.toggle('is-selected', selected);
-          button.setAttribute('aria-pressed', String(selected));
-        });
-      }
-
-      if (accentButton || densityButton) updatePlaygroundStatus();
+  function chooseFilter(filter) {
+    projectFilter = filter;
+    filterButtons.forEach(function (button) {
+      var selected = button.dataset.filter === filter;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
     });
+    setProject(null);
+  }
+
+  function moveProject(direction) {
+    var choices = filteredProjects();
+    if (choices.length < 2) return;
+    var position = choices.findIndex(function (card) { return card.dataset.projectId === activeProjectId; });
+    var nextPosition = (position + direction + choices.length) % choices.length;
+    setProject(choices[nextPosition].dataset.projectId);
+  }
+
+  filterButtons.forEach(function (button) {
+    button.addEventListener('click', function () { chooseFilter(button.dataset.filter); });
+  });
+  var previousProject = document.querySelector('[data-carousel-prev]');
+  var nextProject = document.querySelector('[data-carousel-next]');
+  if (previousProject) previousProject.addEventListener('click', function () { moveProject(-1); });
+  if (nextProject) nextProject.addEventListener('click', function () { moveProject(1); });
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest('[data-project-target]');
+    if (!target) return;
+    var requested = target.dataset.projectTarget;
+    if (!projectCards.some(function (card) { return card.dataset.projectId === requested; })) return;
+    if (projectFilter !== 'all') chooseFilter('all');
+    setProject(requested);
+  });
+  if (projectGrid) {
+    projectGrid.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') { event.preventDefault(); moveProject(1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); moveProject(-1); }
+    });
+    var swipeStart = null;
+    projectGrid.addEventListener('pointerdown', function (event) {
+      if (event.target.closest('a, button')) { swipeStart = null; return; }
+      swipeStart = { x: event.clientX, y: event.clientY };
+    });
+    projectGrid.addEventListener('pointerup', function (event) {
+      if (!swipeStart) return;
+      var dx = event.clientX - swipeStart.x;
+      var dy = event.clientY - swipeStart.y;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) moveProject(dx < 0 ? 1 : -1);
+      swipeStart = null;
+    });
+    projectGrid.addEventListener('pointercancel', function () { swipeStart = null; });
+  }
+  if (projectCards.length) setProject(activeProjectId);
+
+  var motionToggle = document.getElementById('motion-toggle');
+  if (motionToggle) {
+    if (reducedMotion) {
+      motionToggle.hidden = true;
+    } else {
+      motionToggle.addEventListener('click', function () {
+        var paused = root.classList.toggle('motion-paused');
+        motionToggle.setAttribute('aria-pressed', String(paused));
+        motionToggle.innerHTML = paused ? 'Resume orbit <span aria-hidden="true">▶</span>' : 'Pause orbit <span aria-hidden="true">Ⅱ</span>';
+      });
+    }
   }
 
   /* Reveal content only when it approaches the viewport. */
