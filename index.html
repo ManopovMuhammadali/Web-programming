@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./site.css?v=orbit2">
-  <link rel="stylesheet" href="./cinematic.css?v=orbit2">
+  <link rel="stylesheet" href="./site.css?v=playground1">
+  <link rel="stylesheet" href="./cinematic.css?v=playground1">
   <script>
     (function () {
       try {
@@ -28,7 +28,7 @@
       }
     }());
   </script>
-    <script src="./site.js" defer></script>
+    <script src="./site.js?v=playground1" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -375,10 +375,47 @@
       </div>
     </section>
 
+    <section class="section section-wrap playground-section" id="playground" aria-labelledby="playground-title">
+      <div class="section-heading reveal">
+        <div><p class="section-index mono">04 / INTERACTION LAB</p><h2 id="playground-title">A small idea.<br><em>Your direction.</em></h2></div>
+        <p class="section-summary">Try a few visual choices and watch the profile card respond. A tiny front-end playground, built right into the page.</p>
+      </div>
+      <div class="playground-layout reveal" id="playground-demo" data-accent="violet" data-density="roomy">
+        <div class="playground-controls">
+          <div class="playground-control-group">
+            <p class="mono playground-label">01 / CHOOSE AN ACCENT</p>
+            <div class="accent-options" role="group" aria-label="Choose preview accent color">
+              <button class="accent-option is-selected" type="button" data-accent-choice="violet" aria-label="Violet accent" aria-pressed="true"><span class="accent-swatch swatch-violet"></span><span>Violet</span></button>
+              <button class="accent-option" type="button" data-accent-choice="citrus" aria-label="Citrus accent" aria-pressed="false"><span class="accent-swatch swatch-citrus"></span><span>Citrus</span></button>
+              <button class="accent-option" type="button" data-accent-choice="coral" aria-label="Coral accent" aria-pressed="false"><span class="accent-swatch swatch-coral"></span><span>Coral</span></button>
+            </div>
+          </div>
+          <div class="playground-control-group">
+            <p class="mono playground-label">02 / SET THE SPACING</p>
+            <div class="density-options" role="group" aria-label="Choose preview spacing">
+              <button class="density-option is-selected" type="button" data-density-choice="roomy" aria-pressed="true">Roomy</button>
+              <button class="density-option" type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
+            </div>
+          </div>
+          <p class="playground-hint"><span aria-hidden="true">↗</span> Every control updates the preview instantly.</p>
+        </div>
+        <div class="playground-stage" aria-label="Live profile card preview">
+          <div class="playground-card">
+            <div class="playground-card-top"><span class="playground-avatar" aria-hidden="true">M<span>.</span></span><span class="mono playground-status"><i></i> OPEN TO LEARNING</span></div>
+            <p class="mono playground-card-kicker">FRONT-END / GACHON UNIVERSITY</p>
+            <h3>Muhammadali<br><em>Manopov</em></h3>
+            <p class="playground-card-copy">Building useful interfaces, one thoughtful detail at a time.</p>
+            <div class="playground-card-bottom"><span>HTML · CSS · JAVASCRIPT</span><span class="playground-arrow" aria-hidden="true">↗</span></div>
+          </div>
+          <span class="playground-stage-note mono" id="playground-status" aria-live="polite">VIOLET / ROOMY</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-process" aria-labelledby="process-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
-          <div><p class="section-index mono">04 / HOW I APPROACH A BUILD</p><h2 id="process-title">Good work lives<br>in the <em>details.</em></h2></div>
+          <div><p class="section-index mono">05 / HOW I APPROACH A BUILD</p><h2 id="process-title">Good work lives<br>in the <em>details.</em></h2></div>
           <p class="section-summary">I try to make decisions that improve the whole experience, not just the screenshot.</p>
         </div>
         <div class="process-grid">
@@ -391,7 +428,7 @@
 
     <section class="section section-wrap" id="coursework" aria-labelledby="coursework-title">
       <div class="section-heading reveal">
-        <div><p class="section-index mono">05 / LEARNING ARCHIVE</p><h2 id="coursework-title">The work behind<br>the <em>progress.</em></h2></div>
+        <div><p class="section-index mono">06 / LEARNING ARCHIVE</p><h2 id="coursework-title">The work behind<br>the <em>progress.</em></h2></div>
         <p class="section-summary">A transparent record of the weekly exercises and topics that built the foundation for the projects above.</p>
       </div>
       <div class="coursework-grid">
@@ -420,7 +457,7 @@
     <div class="contact-copy reveal">
 
       <p class="section-index mono">
-        06 / START A CONVERSATION
+        07 / START A CONVERSATION
       </p>
 
       <h2 id="contact-title">
