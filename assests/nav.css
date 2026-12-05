@@ -65,3 +65,21 @@ body { padding-bottom: 78px !important; }
 @media (prefers-reduced-motion: reduce) {
   .site-dock a, .site-dock button { transition: none; }
 }
+/* ORBIT dock colors */
+
+:root {
+  --dock-accent: #a49cff;
+  --dock-secondary: #70d7e8;
+  --dock-border: rgba(164, 156, 255, .25);
+}
+
+.site-dock {
+  box-shadow:
+    0 12px 35px rgba(25, 20, 65, .3),
+    0 0 25px rgba(117, 105, 232, .12);
+}
+
+.site-dock a:hover,
+.site-dock button:hover {
+  transform: translateY(-2px);
+}
