@@ -136,6 +136,43 @@
     });
   });
 
+  /* A tiny live preview lets visitors compare color and spacing choices. */
+  var playground = document.getElementById('playground-demo');
+  if (playground) {
+    var playgroundStatus = document.getElementById('playground-status');
+    var accentNames = { violet: 'VIOLET', citrus: 'CITRUS', coral: 'CORAL' };
+
+    function updatePlaygroundStatus() {
+      if (!playgroundStatus) return;
+      playgroundStatus.textContent = accentNames[playground.dataset.accent] + ' / ' + playground.dataset.density.toUpperCase();
+    }
+
+    playground.addEventListener('click', function (event) {
+      var accentButton = event.target.closest('[data-accent-choice]');
+      var densityButton = event.target.closest('[data-density-choice]');
+
+      if (accentButton) {
+        playground.dataset.accent = accentButton.dataset.accentChoice;
+        playground.querySelectorAll('[data-accent-choice]').forEach(function (button) {
+          var selected = button === accentButton;
+          button.classList.toggle('is-selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+      }
+
+      if (densityButton) {
+        playground.dataset.density = densityButton.dataset.densityChoice;
+        playground.querySelectorAll('[data-density-choice]').forEach(function (button) {
+          var selected = button === densityButton;
+          button.classList.toggle('is-selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+      }
+
+      if (accentButton || densityButton) updatePlaygroundStatus();
+    });
+  }
+
   /* Reveal content only when it approaches the viewport. */
   var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
   if ('IntersectionObserver' in window && !reducedMotion) {
