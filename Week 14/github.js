@@ -22,9 +22,9 @@ export const githubUrls = {
   commits: (name, count = 3) =>
     `${API}/repos/${GITHUB_USER}/${encodeURIComponent(name)}/commits?per_page=${count}`,
 
-  // Repository Explorer: any GitHub username.
+  // Repository Explorer: search repositories by GitHub username.
   explorer: (username) =>
-    `${API}/users/${encodeURIComponent(username)}/repos?per_page=10&sort=updated`
+    `${API}/users/${encodeURIComponent(username)}/repos?type=owner&sort=updated&direction=desc&per_page=10`
 };
 
 
