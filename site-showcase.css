@@ -430,3 +430,15 @@ html[data-theme="light"] .orbit-node:focus-visible strong {
   color: #f5f4ed;
   text-shadow: 0 1px 10px rgb(7 13 14 / 24%);
 }
+
+
+/* Fine-line stroke keeps the rune beetle crisp across both palettes. */
+.pointer-follower.rune-companion .cursor-bug path,
+.companion-echo path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
