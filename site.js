@@ -22,7 +22,7 @@
       themeButton.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
     if (themeColor) {
-      themeColor.setAttribute('content', theme === 'dark' ? '#100e14' : '#f3ecdd');
+      themeColor.setAttribute('content', theme === 'dark' ? '#0d1214' : '#f0f1eb');
     }
     if (save) {
       try { localStorage.setItem('mm-portfolio-theme-v2', theme); } catch (error) { /* Storage is optional. */ }
@@ -438,4 +438,75 @@ if ('IntersectionObserver' in window && !reducedMotion) {
       });
     }
   }
+}());
+
+
+/* Storm and illusion modes: small, optional moments of theatre. */
+(function () {
+  var root = document.documentElement;
+  var consolePanel = document.querySelector('.mythic-console');
+  var choices = Array.prototype.slice.call(document.querySelectorAll('[data-power-choice]'));
+  var status = document.querySelector('.mythic-status');
+  var follower = document.querySelector('.pointer-follower');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var mode = '';
+  var lastEcho = 0;
+
+  if (consolePanel) consolePanel.hidden = false;
+  if (follower && fine && !reduced) {
+    follower.classList.add('rune-companion');
+    follower.innerHTML = '<svg class="cursor-bug" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 11c-6 0-10 5-10 12v7c0 5 4 9 10 9s10-4 10-9v-7c0-7-4-12-10-12Z"/><path d="M24 12V5m-2 1-7-4m9 4 7-4M14 22 7 19m7 7H5m9 3-7 5m27-12 7-3m-7 7h9m-9 3 7 5M20 19h.1m8 0h.1M21 29h6"/><path d="M18 35 15 42m15-7 3 7"/></svg>';
+  }
+
+  choices.forEach(function (button) {
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', function () {
+      var requested = button.getAttribute('data-power-choice');
+      mode = mode === requested ? '' : requested;
+      root.setAttribute('data-power', mode || 'idle');
+      choices.forEach(function (choice) {
+        choice.setAttribute('aria-pressed', String(choice.getAttribute('data-power-choice') === mode));
+      });
+      if (status) status.textContent = mode === 'storm'
+        ? 'Storm awakened. Click the canvas to call a spark.'
+        : mode === 'illusion'
+          ? 'Glamour active. Your companion leaves an echo.'
+          : 'Quiet magic. Choose a power.';
+    });
+  });
+
+  document.addEventListener('pointerdown', function (event) {
+    if (mode !== 'storm' || !fine || reduced) return;
+    if (event.target.closest('a, button, input, textarea, select, [contenteditable="true"]')) return;
+    var bolt = document.createElement('span');
+    bolt.className = 'storm-impact';
+    bolt.setAttribute('aria-hidden', 'true');
+    bolt.style.left = event.clientX + 'px';
+    bolt.style.top = event.clientY + 'px';
+    bolt.innerHTML = '<svg viewBox="0 0 70 110" focusable="false"><path d="M39 3 12 58h20l-8 49 34-62H37l2-42Z"/></svg>';
+    document.body.appendChild(bolt);
+    window.setTimeout(function () { bolt.remove(); }, 900);
+  }, true);
+
+  document.addEventListener('pointermove', function (event) {
+    if (!fine || reduced || (event.pointerType && event.pointerType !== 'mouse')) return;
+    if (follower) {
+      var dx = event.movementX || 0;
+      var dy = event.movementY || 0;
+      if (dx || dy) follower.style.setProperty('--beetle-bearing', (Math.atan2(dy, dx) * 180 / Math.PI + 90) + 'deg');
+    }
+    if (mode !== 'illusion' || !follower || !follower.classList.contains('is-visible')) return;
+    var now = performance.now();
+    if (now - lastEcho < 115) return;
+    lastEcho = now;
+    var echo = document.createElement('span');
+    echo.className = 'companion-echo';
+    echo.setAttribute('aria-hidden', 'true');
+    echo.style.left = event.clientX + 'px';
+    echo.style.top = event.clientY + 'px';
+    echo.innerHTML = '<svg viewBox="0 0 48 48"><path d="M24 11c-6 0-10 5-10 12v7c0 5 4 9 10 9s10-4 10-9v-7c0-7-4-12-10-12Z"/><path d="M24 12V5m-2 1-7-4m9 4 7-4M14 22 7 19m7 7H5m9 3-7 5m27-12 7-3m-7 7h9m-9 3 7 5"/></svg>';
+    document.body.appendChild(echo);
+    window.setTimeout(function () { echo.remove(); }, 680);
+  }, { passive: true });
 }());
