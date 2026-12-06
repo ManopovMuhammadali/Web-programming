@@ -441,7 +441,7 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 }());
 
 
-/* Storm and illusion modes: small, optional moments of theatre. */
+/* Thor's storm and Loki's glamour are playful, optional field modes. */
 (function () {
   var root = document.documentElement;
   var consolePanel = document.querySelector('.mythic-console');
@@ -452,61 +452,51 @@ if ('IntersectionObserver' in window && !reducedMotion) {
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var mode = '';
   var lastEcho = 0;
-
+  var wisp = '<svg class="cursor-wisp" viewBox="0 0 48 48" aria-hidden="true"><circle class="wisp-halo" cx="24" cy="24" r="16"/><path class="wisp-star" d="M24 3 29 18 45 24 29 29 24 45 19 29 3 24 19 18 24 3Z"/><circle class="wisp-heart" cx="24" cy="24" r="3"/><path class="wisp-trail" d="M10 37c5-1 8-4 10-8m18-18c-1 4-3 6-6 8"/></svg>';
   if (consolePanel) consolePanel.hidden = false;
   if (follower && fine && !reduced) {
     follower.classList.add('rune-companion');
-    follower.innerHTML = '<svg class="cursor-bug" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 11c-6 0-10 5-10 12v7c0 5 4 9 10 9s10-4 10-9v-7c0-7-4-12-10-12Z"/><path d="M24 12V5m-2 1-7-4m9 4 7-4M14 22 7 19m7 7H5m9 3-7 5m27-12 7-3m-7 7h9m-9 3 7 5M20 19h.1m8 0h.1M21 29h6"/><path d="M18 35 15 42m15-7 3 7"/></svg>';
+    follower.innerHTML = wisp;
   }
-
   choices.forEach(function (button) {
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', function () {
       var requested = button.getAttribute('data-power-choice');
       mode = mode === requested ? '' : requested;
       root.setAttribute('data-power', mode || 'idle');
-      choices.forEach(function (choice) {
-        choice.setAttribute('aria-pressed', String(choice.getAttribute('data-power-choice') === mode));
-      });
+      choices.forEach(function (choice) { choice.setAttribute('aria-pressed', String(choice.getAttribute('data-power-choice') === mode)); });
       if (status) status.textContent = mode === 'storm'
-        ? 'Storm awakened. Click the canvas to call a spark.'
-        : mode === 'illusion'
-          ? 'Glamour active. Your companion leaves an echo.'
-          : 'Quiet magic. Choose a power.';
+        ? 'Storm awakened. Click a control to send lightning to it.'
+        : mode === 'illusion' ? 'Glamour active. Follow the wisp; echoes reveal the hidden path.' : 'Quiet magic. Choose a power.';
     });
   });
-
+  function makeBoltPath(x1,y1,x2,y2,seed) {
+    var dx=x2-x1, dy=y2-y1, length=Math.hypot(dx,dy), segments=Math.max(5,Math.min(14,Math.round(length/45))), points=[[x1,y1]];
+    for(var i=1;i<segments;i++){var t=i/segments, offset=Math.sin(i*12.9898+seed)*Math.min(22,length*.06);points.push([x1+dx*t+(dy/Math.max(length,1))*offset,y1+dy*t-(dx/Math.max(length,1))*offset]);}
+    points.push([x2,y2]);
+    return points.map(function(p,i){return(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
+  }
   document.addEventListener('pointerdown', function (event) {
-    if (mode !== 'storm' || !fine || reduced) return;
-    if (event.target.closest('a, button, input, textarea, select, [contenteditable="true"]')) return;
-    var bolt = document.createElement('span');
-    bolt.className = 'storm-impact';
-    bolt.setAttribute('aria-hidden', 'true');
-    bolt.style.left = event.clientX + 'px';
-    bolt.style.top = event.clientY + 'px';
-    bolt.innerHTML = '<svg viewBox="0 0 70 110" focusable="false"><path d="M39 3 12 58h20l-8 49 34-62H37l2-42Z"/></svg>';
-    document.body.appendChild(bolt);
-    window.setTimeout(function () { bolt.remove(); }, 900);
+    if (mode !== 'storm' || !fine || reduced || event.button !== 0) return;
+    var hit=event.target.closest('a,button,input[type="submit"],input[type="button"],[role="button"]');
+    var controls=Array.prototype.slice.call(document.querySelectorAll('a[href],button:not(:disabled),input[type="submit"],input[type="button"],[role="button"]')).filter(function(el){return el!==document.querySelector('.motion-toggle')&&el.getClientRects().length;});
+    var target=hit || controls.sort(function(a,b){function d(el){var r=el.getBoundingClientRect();return Math.hypot(r.left+r.width/2-event.clientX,r.top+r.height/2-event.clientY)}return d(a)-d(b)})[0];
+    if(!target)return;
+    var r=target.getBoundingClientRect(), x1=event.clientX,y1=event.clientY,x2=r.left+r.width/2,y2=r.top+r.height/2;
+    var d=makeBoltPath(x1,y1,x2,y2,performance.now());
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 '+window.innerWidth+' '+window.innerHeight);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.classList.add('storm-impact');
+    var glow=document.createElementNS('http://www.w3.org/2000/svg','path');glow.setAttribute('d',d);glow.classList.add('bolt-glow');svg.appendChild(glow);
+    var core=document.createElementNS('http://www.w3.org/2000/svg','path');core.setAttribute('d',d);core.classList.add('bolt-core');svg.appendChild(core);
+    var branch=document.createElementNS('http://www.w3.org/2000/svg','path');branch.setAttribute('d',makeBoltPath(x1+(.52*(x2-x1)),y1+(.52*(y2-y1)),x1+(.43*(x2-x1))+18,y1+(.55*(y2-y1))+25,9));branch.classList.add('bolt-branch');svg.appendChild(branch);
+    document.body.appendChild(svg);target.classList.add('storm-charged');
+    window.setTimeout(function(){svg.remove();target.classList.remove('storm-charged')},760);
   }, true);
-
   document.addEventListener('pointermove', function (event) {
-    if (!fine || reduced || (event.pointerType && event.pointerType !== 'mouse')) return;
-    if (follower) {
-      var dx = event.movementX || 0;
-      var dy = event.movementY || 0;
-      if (dx || dy) follower.style.setProperty('--beetle-bearing', (Math.atan2(dy, dx) * 180 / Math.PI + 90) + 'deg');
-    }
-    if (mode !== 'illusion' || !follower || !follower.classList.contains('is-visible')) return;
-    var now = performance.now();
-    if (now - lastEcho < 115) return;
-    lastEcho = now;
-    var echo = document.createElement('span');
-    echo.className = 'companion-echo';
-    echo.setAttribute('aria-hidden', 'true');
-    echo.style.left = event.clientX + 'px';
-    echo.style.top = event.clientY + 'px';
-    echo.innerHTML = '<svg viewBox="0 0 48 48"><path d="M24 11c-6 0-10 5-10 12v7c0 5 4 9 10 9s10-4 10-9v-7c0-7-4-12-10-12Z"/><path d="M24 12V5m-2 1-7-4m9 4 7-4M14 22 7 19m7 7H5m9 3-7 5m27-12 7-3m-7 7h9m-9 3 7 5"/></svg>';
-    document.body.appendChild(echo);
-    window.setTimeout(function () { echo.remove(); }, 680);
-  }, { passive: true });
+    if(!fine||reduced||(event.pointerType&&event.pointerType!=='mouse'))return;
+    if(follower){var dx=event.movementX||0,dy=event.movementY||0;if(dx||dy)follower.style.setProperty('--wisp-bearing',(Math.atan2(dy,dx)*180/Math.PI+90)+'deg');}
+    if(mode!=='illusion'||!follower||!follower.classList.contains('is-visible'))return;
+    var now=performance.now();if(now-lastEcho<105)return;lastEcho=now;
+    var echo=document.createElement('span');echo.className='glamour-shard';echo.setAttribute('aria-hidden','true');echo.style.left=(event.clientX+(Math.random()*14-7))+'px';echo.style.top=(event.clientY+(Math.random()*14-7))+'px';echo.innerHTML=wisp;document.body.appendChild(echo);window.setTimeout(function(){echo.remove()},720);
+  }, {passive:true});
 }());
