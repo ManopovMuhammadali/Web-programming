@@ -442,3 +442,56 @@ html[data-theme="light"] .orbit-node:focus-visible strong {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+
+
+/* POLAR ATLAS / midnight, glacier glass and a precise amber bearing */
+:root { color-scheme:dark; --bg:#07141d; --bg-soft:#0c202b; --surface:#102a37; --surface-strong:#173846; --ink:#edf7f5; --muted:#a9bec5; --line:rgba(191,226,230,.17); --accent:#77e3d3; --accent-dark:#53c6bb; --accent-soft:rgba(119,227,211,.13); --orange:#efbd7d; --lime:#a9b7ff; --storm:#a6eaff; --glamour:#8ef0d4; --glamour-violet:#c4a9ff; --shadow:0 28px 90px rgba(0,8,15,.42); }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#07141d; --bg-soft:#0c202b; --surface:#102a37; --surface-strong:#173846; --ink:#edf7f5; --muted:#a9bec5; --line:rgba(191,226,230,.17); --accent:#77e3d3; --accent-dark:#53c6bb; --accent-soft:rgba(119,227,211,.13); --orange:#efbd7d; --lime:#a9b7ff; --shadow:0 28px 90px rgba(0,8,15,.42); }
+:root[data-theme="light"] { color-scheme:light; --bg:#e8f0ed; --bg-soft:#dce8e5; --surface:#f5faf7; --surface-strong:#ffffff; --ink:#14252d; --muted:#526a72; --line:rgba(21,54,61,.17); --accent:#087f79; --accent-dark:#06645f; --accent-soft:rgba(8,127,121,.12); --orange:#a55d27; --lime:#6679bb; --shadow:0 26px 75px rgba(27,60,62,.13); }
+:root[data-theme="dark"][data-power="storm"] { --accent:#a6eaff; --accent-dark:#6bd5f2; --accent-soft:rgba(166,234,255,.14); --orange:#efbd7d; --lime:#a6eaff; }
+:root[data-theme="dark"][data-power="illusion"] { --accent:#8ef0d4; --accent-dark:#62d6bf; --accent-soft:rgba(142,240,212,.14); --orange:#c4a9ff; --lime:#8ef0d4; }
+:root[data-theme="light"][data-power="storm"] { --accent:#176f91; --accent-dark:#125873; --accent-soft:rgba(23,111,145,.12); --orange:#a55d27; }
+:root[data-theme="light"][data-power="illusion"] { --accent:#317d67; --accent-dark:#25634f; --accent-soft:rgba(49,125,103,.12); --orange:#7652a4; }
+body { background:radial-gradient(ellipse at 86% 18%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 32rem),linear-gradient(150deg,var(--bg),color-mix(in srgb,var(--bg) 82%,#204459) 62%,var(--bg)); }
+.hero-visual::before { top:11%; right:8%; width:84%; aspect-ratio:1; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); border-radius:50%; background:repeating-conic-gradient(from -2deg,color-mix(in srgb,var(--accent) 36%,transparent) 0deg 0.45deg,transparent 0.45deg 15deg),radial-gradient(circle,transparent 0 27%,color-mix(in srgb,var(--accent) 28%,transparent) 27.2% 27.5%,transparent 27.8% 49%,color-mix(in srgb,var(--orange) 30%,transparent) 49.2% 49.5%,transparent 49.8% 69%,color-mix(in srgb,var(--accent) 22%,transparent) 69.2% 69.5%,transparent 69.8%),radial-gradient(circle at 34% 32%,color-mix(in srgb,var(--surface-strong) 80%,white),var(--surface) 68%,var(--bg)); box-shadow:inset 0 0 80px color-mix(in srgb,var(--accent) 10%,transparent),0 0 80px color-mix(in srgb,var(--accent) 12%,transparent); animation:none; }
+.hero-visual::after { background:radial-gradient(circle,color-mix(in srgb,var(--accent) 11%,transparent),color-mix(in srgb,var(--lime) 7%,transparent) 46%,transparent 72%); }
+.visual-orbit { border-color:color-mix(in srgb,var(--accent) 34%,transparent); border-radius:50%; transform:none !important; animation:compass-breath 9s ease-in-out infinite; }
+.orbit-one { inset:5% 5% 9%; }
+.orbit-two { inset:12% 0 2%; border-color:color-mix(in srgb,var(--orange) 38%,transparent); animation-delay:-4s; }
+.constellation-track { inset:10%; border:1px solid color-mix(in srgb,var(--accent) 22%,transparent); border-radius:50%; transform:none; animation:none; background:repeating-conic-gradient(from 0deg,transparent 0deg 44.7deg,color-mix(in srgb,var(--accent) 35%,transparent) 44.7deg 45deg,transparent 45deg 90deg); mask:radial-gradient(circle,transparent 0 52%,#000 52.3% 53%,transparent 53.3%); }
+.constellation-track::before,.constellation-track::after { width:9px;height:9px;border-radius:2px;background:var(--accent);box-shadow:0 0 20px var(--accent);transform:translate(-50%,-50%) translateX(0) translateY(-228px);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+.constellation-track::after { width:7px;height:7px;background:var(--orange);box-shadow:0 0 16px var(--orange);transform:translate(-50%,-50%) translateX(0) translateY(228px); }
+.constellation-core { color:var(--ink); border-color:color-mix(in srgb,var(--accent) 48%,var(--line)); background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--surface-strong) 84%,white),var(--surface) 70%,var(--bg)); box-shadow:inset 0 0 35px color-mix(in srgb,var(--accent) 12%,transparent),0 0 0 12px color-mix(in srgb,var(--accent) 6%,transparent),0 0 65px color-mix(in srgb,var(--accent) 20%,transparent); }
+.constellation-core::before { position:absolute; z-index:-0; top:50%; left:50%; width:42px;height:42px;content:"";background:linear-gradient(135deg,var(--accent),transparent 48%,var(--orange) 50%,transparent 53%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:.3;transform:translate(-50%,-50%) rotate(22deg); }
+.core-eyebrow,.core-caption { color:color-mix(in srgb,var(--ink) 66%,transparent); }
+.constellation-core strong { position:relative;z-index:1;color:var(--ink); }
+.orbit-node { border-color:var(--line); background:linear-gradient(145deg,color-mix(in srgb,var(--surface-strong) 92%,transparent),color-mix(in srgb,var(--bg) 92%,transparent)); box-shadow:0 18px 48px rgba(0,8,15,.34),inset 0 1px rgba(255,255,255,.045); }
+.orbit-node-api { --node-color:#77e3d3; }
+.orbit-node-findit { --node-color:#a9b7ff; }
+.orbit-node-books { --node-color:#efbd7d; }
+.orbit-node-form { --node-color:#ec92ad; }
+.orbit-node-index { color:var(--node-color); }
+.mythic-console { border-color:var(--line); background:color-mix(in srgb,var(--surface) 82%,transparent); box-shadow:0 18px 46px rgba(0,0,0,.18); backdrop-filter:blur(18px); }
+.pointer-follower.rune-companion { width:38px;height:38px; }
+.pointer-follower.rune-companion .cursor-wisp { display:block;width:100%;height:100%;overflow:visible;transform:rotate(var(--wisp-bearing,0deg));filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.cursor-wisp .wisp-halo { fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:color-mix(in srgb,var(--accent) 45%,transparent);stroke-width:.8;stroke-dasharray:2 3; }
+.cursor-wisp .wisp-star { fill:color-mix(in srgb,var(--surface) 22%,var(--accent));stroke:var(--accent);stroke-width:1.4;stroke-linejoin:round; }
+.cursor-wisp .wisp-heart { fill:var(--orange);stroke:var(--bg);stroke-width:1; }
+.cursor-wisp .wisp-trail { fill:none;stroke:var(--orange);stroke-width:1;stroke-linecap:round;opacity:.82; }
+.pointer-over-control .pointer-follower.rune-companion .cursor-wisp { filter:drop-shadow(0 0 10px var(--orange)); }
+.storm-impact { position:fixed;z-index:261;inset:0;width:100vw;height:100vh;overflow:visible;pointer-events:none;animation:none; }
+.storm-impact path { fill:none;stroke:var(--storm);stroke-linecap:round;stroke-linejoin:round;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:1800;stroke-dashoffset:1800;animation:bolt-draw .58s cubic-bezier(.18,.72,.22,1) forwards;filter:drop-shadow(0 0 5px var(--storm)); }
+.storm-impact .bolt-glow { stroke-width:8;opacity:.48;filter:blur(4px) drop-shadow(0 0 9px var(--storm)); }
+.storm-impact .bolt-core { stroke:#f1fdff;stroke-width:2.2;animation-delay:.015s; }
+.storm-impact .bolt-branch { stroke:var(--orange);stroke-width:1.5;opacity:.82;animation-delay:.12s; }
+.storm-charged { position:relative;z-index:3!important;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--storm) 65%,transparent)) brightness(1.18); }
+.glamour-shard { position:fixed;z-index:258;top:0;left:0;width:34px;height:34px;opacity:0;pointer-events:none;animation:glamour-shard-out .72s ease-out both; }
+.glamour-shard .cursor-wisp { width:100%;height:100%;filter:drop-shadow(0 0 9px var(--glamour)) hue-rotate(25deg); }
+:root[data-power="illusion"] .orbit-node { filter:hue-rotate(14deg); }
+:root[data-power="illusion"] .constellation-core { box-shadow:inset 0 0 35px color-mix(in srgb,var(--glamour) 13%,transparent),0 0 0 12px color-mix(in srgb,var(--glamour) 9%,transparent),0 0 82px color-mix(in srgb,var(--glamour-violet) 28%,transparent); }
+@keyframes compass-breath { 50%{filter:brightness(1.2);opacity:.72} }
+@keyframes bolt-draw { 0%{stroke-dashoffset:1800;opacity:.25} 55%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:-1800;opacity:0} }
+@keyframes glamour-shard-out { 0%{opacity:.72;transform:translate(-50%,-50%) scale(.6) rotate(0)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.65) rotate(50deg)} }
+html.motion-paused .visual-orbit,html.motion-paused .orbit-node { animation-play-state:paused!important; }
+@media(max-width:780px){.pointer-follower.rune-companion{display:none!important}.storm-impact{display:none!important}}
+@media(prefers-reduced-motion:reduce){.pointer-follower.rune-companion,.storm-impact,.glamour-shard{display:none!important}.visual-orbit{animation:none!important}}
