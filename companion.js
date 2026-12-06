@@ -1,94 +1,576 @@
-(function(){
-'use strict';
-if(document.getElementById('mm-companion'))return;
-var root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover: hover) and (pointer: fine)').matches,scriptBase=new URL('.',document.currentScript&&document.currentScript.src||location.href);
-var MODE='mm-asgard-companion-mode-v1',EQUIP='mm-companion-equipment-v1',mode=read(MODE)||'',finale=false,x=100,y=150,active='',selected=read('mm-companion-equipment-v1')||'reactor',timelineTimers=[],forgeTimer=0,stormCanvas=null,stormRAF=0;
-function read(k){try{return localStorage.getItem(k)}catch(e){return null}}function write(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function el(t,c,s){var n=document.createElement(t);if(c)n.className=c;if(s)n.textContent=s;return n}
-function svg(t,a){var n=document.createElementNS('http://www.w3.org/2000/svg',t);Object.keys(a||{}).forEach(function(k){n.setAttribute(k,a[k])});return n}
-function reactor(){return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="arcg"><stop stop-color="#fff"/><stop offset=".25" stop-color="#c8ffff"/><stop offset=".58" stop-color="#32c7e5"/><stop offset="1" stop-color="#173e59"/></radialGradient><linearGradient id="arcm" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#8ea9b6"/><stop offset="1" stop-color="#263e4d"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="#122733" stroke="url(#arcm)" stroke-width="5"/><circle cx="50" cy="50" r="30" fill="#263f4b" stroke="#a3edf5" stroke-width="2"/><path d="m50 19 8 17 18-8-8 18 18 5-18 7 8 18-18-8-8 18-8-18-18 8 8-18-18-7 18-5-8-18 18 8z" fill="#506d7b" stroke="#d7ffff" stroke-width="1.4"/><circle cx="50" cy="50" r="17" fill="url(#arcg)"/><circle cx="50" cy="50" r="7" fill="#fff"/></svg>'}
-function shield(){return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="shg" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9db9c8"/><stop offset="1" stop-color="#3c5c72"/></linearGradient></defs><path d="M50 7 87 21v24c0 23-15 39-37 48C28 84 13 68 13 45V21z" fill="#962e3a" stroke="#f0e7cf" stroke-width="3"/><path d="M50 17 77 27v18c0 17-10 29-27 39-17-10-27-22-27-39V27z" fill="url(#shg)" stroke="#eaffff" stroke-width="2"/><path d="m50 28 6 12 14 1-10 10 2 14-12-7-12 7 2-14-10-10 14-1z" fill="#446a86" stroke="#f4ffff" stroke-width="1.5"/></svg>'}
-function armor(){return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="armg" x2="1" y2="1"><stop stop-color="#ffc19b"/><stop offset=".4" stop-color="#ce413b"/><stop offset="1" stop-color="#692734"/></linearGradient><linearGradient id="armgold"><stop stop-color="#fff3bc"/><stop offset=".55" stop-color="#d8a548"/><stop offset="1" stop-color="#70502e"/></linearGradient></defs><path d="m38 13 12-6 12 6 16 10 10 20-12 7-8-12 3 36-21 13-21-13 3-36-8 12-12-7 10-20z" fill="url(#armg)" stroke="#f4d88f" stroke-width="2"/><path d="m38 14 12-5 12 5-6 15-6 4-6-4zm-8 24 16-8 4 20-17 12zm40 0-16-8-4 20 17 12zM35 62l15-7 15 7-4 24-11 7-11-7z" fill="url(#armgold)" stroke="#ffeab4" stroke-width="1.4"/><circle cx="50" cy="68" r="8" fill="#c6faff" stroke="#fff" stroke-width="2"/><circle cx="50" cy="68" r="3" fill="#fff"/></svg>'}
-function mjolnir(){return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mjg" x2="1" y2="1"><stop stop-color="#efffff"/><stop offset=".35" stop-color="#b1c5d0"/><stop offset=".7" stop-color="#617784"/><stop offset="1" stop-color="#283c49"/></linearGradient><linearGradient id="mjh"><stop stop-color="#ffe8ac"/><stop offset=".5" stop-color="#bf8d44"/><stop offset="1" stop-color="#644a31"/></linearGradient></defs><path d="m47 44 10 3-10 37q-2 7-9 5l-3-1q-5-3-3-8z" fill="url(#mjh)" stroke="#fff0c4" stroke-width="2"/><path d="m29 13 41 2 9 11-4 25-10 9-40-3-8-11 3-24z" fill="url(#mjg)" stroke="#f0ffff" stroke-width="2.5"/><path d="m27 20 47 2M23 46l50 3M37 16l-3 37m30-35-3 37" stroke="#405765" stroke-width="2"/><path d="M13 32q9-6 15-2m50 20q9-1 13 6m-45-48q-4 7 0 12" fill="none" stroke="#9cf5ff" stroke-width="2.5" stroke-linecap="round"/></svg>'}
-function loomArt(){return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg"><stop stop-color="#fff"/><stop offset=".22" stop-color="#baffd0"/><stop offset=".65" stop-color="#35c779" stop-opacity=".75"/><stop offset="1" stop-color="#073b30" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="#77efa5" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 4"/><circle cx="50" cy="50" r="28" fill="none" stroke="#d4ffe0" stroke-opacity=".7"/><path d="M50 50C26 43 30 22 12 14M50 50C39 29 50 19 44 5M50 50C70 42 78 24 90 17M50 50C67 60 77 76 92 86M50 50C35 68 25 80 16 92M50 50C49 68 54 82 50 96M50 50C30 56 18 52 5 62M50 50C62 33 72 13 68 4" fill="none" stroke="#aeffc5" stroke-width="1.5"/><circle cx="50" cy="50" r="15" fill="url(#lg)"/><circle cx="50" cy="50" r="5" fill="#f2fff4"/></svg>'}
-var items=[{id:'reactor',name:'Arc reactor',kind:'ENERGY CORE',note:'A clean pulse at the heart of the armor.',art:reactor()},{id:'shield',name:'Vibranium shield',kind:'DEFENSE RELIC',note:'A bright edge built to take the impact.',art:shield()},{id:'armor',name:'Iron suit',kind:'ASSEMBLY / 07',note:'Seven pieces finding their way home.',art:armor()},{id:'mjolnir',name:'Mjölnir',kind:'STORM FORGED',note:'The storm gathers around a worthy hand.',art:mjolnir()},{id:'loom',name:'Time loom',kind:'SACRED TIMELINE',note:'Many branches. One held moment.',art:loomArt()}];
-if(!items.some(function(item){return item.id===selected}))selected='reactor';
-var bot="<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"mm-companion-art\" viewBox=\"0 0 340 240\" aria-hidden=\"true\">\n  <defs>\n    <linearGradient id=\"botmetal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop stop-color=\"#f1f5f2\"/><stop offset=\".16\" stop-color=\"#a9b6b4\"/><stop offset=\".34\" stop-color=\"#53636a\"/><stop offset=\".58\" stop-color=\"#25343d\"/><stop offset=\".76\" stop-color=\"#87938e\"/><stop offset=\"1\" stop-color=\"#19252d\"/>\n    </linearGradient>\n    <linearGradient id=\"botfabric\" x1=\"0\" y1=\"0\" x2=\".2\" y2=\"1\">\n      <stop stop-color=\"#3a4b52\"/><stop offset=\".28\" stop-color=\"#1e2d35\"/><stop offset=\".65\" stop-color=\"#0d171e\"/><stop offset=\"1\" stop-color=\"#52636a\"/>\n    </linearGradient>\n    <linearGradient id=\"botgold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop stop-color=\"#fff0bd\"/><stop offset=\".22\" stop-color=\"#d0aa63\"/><stop offset=\".55\" stop-color=\"#76603b\"/><stop offset=\".78\" stop-color=\"#f0d38e\"/><stop offset=\"1\" stop-color=\"#55452f\"/>\n    </linearGradient>\n    <linearGradient id=\"botglass\" x1=\".15\" y1=\"0\" x2=\".8\" y2=\"1\">\n      <stop stop-color=\"#9bf6ed\"/><stop offset=\".12\" stop-color=\"#1f6370\"/><stop offset=\".48\" stop-color=\"#081820\"/><stop offset=\".83\" stop-color=\"#102d39\"/><stop offset=\"1\" stop-color=\"#73c5c2\"/>\n    </linearGradient>\n    <radialGradient id=\"botcore\" cx=\".35\" cy=\".28\" r=\".72\">\n      <stop stop-color=\"#fff\"/><stop offset=\".12\" stop-color=\"#d6fffb\"/><stop offset=\".3\" stop-color=\"#67d6d6\"/><stop offset=\".58\" stop-color=\"#176b7c\"/><stop offset=\".8\" stop-color=\"#173b4a\"/><stop offset=\"1\" stop-color=\"#101d27\"/>\n    </radialGradient>\n    <radialGradient id=\"botlight\"><stop stop-color=\"#8deee7\" stop-opacity=\".44\"/><stop offset=\".38\" stop-color=\"#48aec1\" stop-opacity=\".16\"/><stop offset=\"1\" stop-color=\"#50cddc\" stop-opacity=\"0\"/></radialGradient>\n    <filter id=\"botglow\" x=\"-120%\" y=\"-120%\" width=\"340%\" height=\"340%\"><feGaussianBlur stdDeviation=\"3.2\" result=\"blur\"/><feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>\n    <filter id=\"botshadow\"><feGaussianBlur stdDeviation=\"6\"/></filter>\n    <linearGradient id=\"dronecape\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#713c42\"/><stop offset=\".45\" stop-color=\"#39282d\"/><stop offset=\"1\" stop-color=\"#17232a\"/></linearGradient>\n  </defs>\n  <ellipse class=\"pet-shadow\" cx=\"170\" cy=\"214\" rx=\"112\" ry=\"12\" fill=\"#02060a\" filter=\"url(#botshadow)\"/>\n  <ellipse class=\"drone-aura\" cx=\"170\" cy=\"123\" rx=\"158\" ry=\"105\" fill=\"url(#botlight)\"/>\n\n  <g class=\"drone-cape\">\n    <path class=\"cape-cloth\" d=\"M91 96Q72 106 71 129L53 181Q72 193 118 184L146 142 130 103Z\" fill=\"url(#dronecape)\" stroke=\"#d5b09a\" stroke-width=\"2\"/>\n    <path class=\"cape-fold\" d=\"M82 119Q92 143 71 178M103 115Q115 144 93 184M124 119Q135 145 117 178\" fill=\"none\" stroke=\"#d8ba9c\" stroke-opacity=\".48\" stroke-width=\"2\"/>\n    <path d=\"M72 174Q99 184 128 173\" fill=\"none\" stroke=\"#f0d8b2\" stroke-opacity=\".35\" stroke-width=\"1\"/>\n  </g>\n\n  <g class=\"mech-leg rear-far\">\n    <path class=\"leg-shell\" d=\"M105 130L91 156 99 174 88 199 100 204 117 178 113 160 131 143Z\"/>\n    <path class=\"leg-inset\" d=\"M101 151L95 167 107 173 113 158Z\"/>\n    <path class=\"piston\" d=\"M108 160L102 193\" />\n    <circle class=\"joint\" cx=\"104\" cy=\"174\" r=\"8\"/>\n    <path class=\"paw\" d=\"M88 197L104 198 114 207 110 212 82 211 77 207Z\"/>\n    <path class=\"toe-seam\" d=\"M84 207L108 208\"/>\n  </g>\n  <g class=\"mech-leg front-far\">\n    <path class=\"leg-shell\" d=\"M225 127L239 153 234 171 250 197 240 205 220 178 219 159 205 141Z\"/>\n    <path class=\"leg-inset\" d=\"M229 151L238 166 226 173 220 157Z\"/>\n    <path class=\"piston\" d=\"M223 159L237 193\" />\n    <circle class=\"joint\" cx=\"232\" cy=\"173\" r=\"8\"/>\n    <path class=\"paw\" d=\"M238 196L254 194 265 202 262 208 234 212 228 207Z\"/>\n    <path class=\"toe-seam\" d=\"M235 207L259 203\"/>\n  </g>\n  <g class=\"mech-leg rear-near\">\n    <path class=\"leg-shell\" d=\"M134 137L128 164 138 179 125 203 139 208 158 180 152 160 163 143Z\"/>\n    <path class=\"leg-inset\" d=\"M136 160L132 176 145 181 152 165Z\"/>\n    <path class=\"piston\" d=\"M146 167L134 197\" />\n    <circle class=\"joint\" cx=\"139\" cy=\"181\" r=\"8\"/>\n    <path class=\"paw\" d=\"M125 201L141 202 151 211 148 217 118 215 114 210Z\"/>\n    <path class=\"toe-seam\" d=\"M120 211L146 213\"/>\n  </g>\n  <g class=\"mech-leg front-near\">\n    <path class=\"leg-shell\" d=\"M234 135L251 160 250 179 270 197 262 208 235 184 230 164 215 146Z\"/>\n    <path class=\"leg-inset\" d=\"M237 157L247 172 235 181 226 164Z\"/>\n    <path class=\"piston\" d=\"M235 164L260 195\"/>\n    <circle class=\"joint\" cx=\"249\" cy=\"180\" r=\"8\"/>\n    <path class=\"paw\" d=\"M260 196L277 196 288 205 285 211 256 214 250 208Z\"/>\n    <path class=\"toe-seam\" d=\"M258 208L282 207\"/>\n  </g>\n\n  <g class=\"mech-body\">\n    <path class=\"body-shadow\" d=\"M74 105Q91 77 151 72L226 75Q253 79 269 101L262 149Q224 169 166 168Q111 167 77 146Z\"/>\n    <path class=\"body-shell\" d=\"M72 101Q89 79 145 71L224 76Q253 82 268 102L261 146Q226 163 169 164Q113 162 77 143Z\"/>\n    <path class=\"belly-plate\" d=\"M82 130Q116 151 170 152Q220 153 256 134L258 147Q224 164 170 163Q111 161 78 144Z\"/>\n    <path class=\"body-plate rear\" d=\"M91 103Q113 82 154 81L166 111 148 143Q111 142 85 125Z\"/>\n    <path class=\"body-plate center\" d=\"M155 81Q194 76 229 85L240 115 222 145Q187 151 156 143L168 111Z\"/>\n    <path class=\"body-plate front\" d=\"M231 87Q251 91 263 106L256 132 229 144 238 114Z\"/>\n    <path class=\"panel-line\" d=\"M91 111Q124 94 154 94M91 120Q119 105 157 105M180 84L173 99M194 83L188 98M209 85L202 102M105 137Q130 145 150 142M194 149Q222 147 245 136\"/>\n    <path class=\"body-edge\" d=\"M78 103Q109 73 157 72M162 72Q221 69 258 96M84 142Q117 160 168 160Q224 160 258 141\"/>\n    <path class=\"vent\" d=\"M97 91l13-7m-8 12 13-7m90-9 13 5m-10 1 13 5\"/>\n    <g class=\"body-bolts\" fill=\"#cfd8d5\" stroke=\"#18262d\" stroke-width=\"1\">\n      <circle cx=\"94\" cy=\"105\" r=\"2.2\"/><circle cx=\"147\" cy=\"84\" r=\"2.2\"/><circle cx=\"225\" cy=\"90\" r=\"2.2\"/><circle cx=\"249\" cy=\"108\" r=\"2.2\"/><circle cx=\"93\" cy=\"131\" r=\"2.2\"/><circle cx=\"222\" cy=\"145\" r=\"2.2\"/>\n    </g>\n    <path class=\"sensor-rail\" d=\"M115 76Q166 58 220 76L216 83Q166 70 120 86Z\"/>\n  </g>\n\n  <g class=\"drone-head\">\n    <path class=\"neck\" d=\"M220 93L237 82 249 88 248 107 230 119 216 109Z\"/>\n    <path class=\"head-shell\" d=\"M222 88Q230 65 253 57L279 61Q297 69 301 91L293 115Q277 130 253 126L232 114Z\"/>\n    <path class=\"head-armor\" d=\"M232 87Q239 69 256 64L267 67 266 121Q247 122 235 110Z\"/>\n    <path class=\"head-brow\" d=\"M246 71Q265 62 284 74L292 89 273 86 255 92 235 89Z\"/>\n    <path class=\"visor-frame\" d=\"M236 91Q258 79 290 84L289 101Q269 114 238 105Z\"/>\n    <path class=\"visor-glass\" d=\"M241 93Q261 84 284 87L283 98Q264 108 242 102Z\"/>\n    <circle class=\"optic\" cx=\"269\" cy=\"95\" r=\"8.5\"/>\n    <circle class=\"optic-core\" cx=\"269\" cy=\"95\" r=\"4.2\"/>\n    <circle class=\"optic-glint\" cx=\"266\" cy=\"92\" r=\"1.7\"/>\n    <circle class=\"range-lens\" cx=\"289\" cy=\"103\" r=\"2.4\"/>\n    <path class=\"head-seam\" d=\"M237 84Q244 72 253 69M278 66Q291 72 295 84M239 107L251 117M284 112L292 102\"/>\n    <path class=\"gimbal-ring\" d=\"M224 93Q239 86 244 94L243 110Q234 117 225 108Z\"/>\n    <path class=\"gimbal-mark\" d=\"M229 97l8-4m-7 9 9-4\"/>\n  </g>\n\n  <g class=\"mech-armor\">\n    <path class=\"saddle\" d=\"M91 96Q115 75 151 77L163 88 156 101Q122 104 94 118Z\"/>\n    <path class=\"breast\" d=\"M145 84Q163 76 185 79L201 91 195 112 175 125 153 113 160 97Z\"/>\n    <path class=\"collar\" d=\"M159 84Q171 76 183 80L191 88 174 95 157 93Z\"/>\n    <path class=\"rib\" d=\"M116 104Q127 97 139 99M111 111Q127 105 139 107M204 94l10 4m-12 3 12 4\"/>\n    <path class=\"armour-etch\" d=\"M171 84l-5 10 7 4-5 10m12-22-5 9 7 4-6 12\"/>\n  </g>\n  <g class=\"drone-accents\">\n    <path class=\"shoulder-mark\" d=\"M218 84L229 74 240 80 234 93 222 98Z\"/>\n    <path class=\"shoulder-mark\" d=\"M91 93L83 101 86 113 98 110 102 100Z\"/>\n    <path class=\"cable\" d=\"M116 81Q128 69 145 74M200 78Q214 74 226 82\"/>\n  </g>\n\n  <g class=\"equipment equip-reactor\">\n    <circle class=\"equip-halo\" cx=\"174\" cy=\"101\" r=\"18\"/>\n    <circle class=\"equip-disc\" cx=\"174\" cy=\"101\" r=\"11\"/>\n    <path class=\"equip-star\" d=\"M174 87l4 9 10-2-6 8 6 8-10-2-4 10-4-10-10 2 6-8-6-8 10 2Z\"/>\n  </g>\n  <g class=\"equipment equip-shield\">\n    <path class=\"shield-strap\" d=\"M271 142q13 3 20 11l-9 34q-17 9-34-1l-5-32q11-10 28-12Z\"/>\n    <path class=\"shield-shell\" d=\"M269 145l24 9-4 26q-11 14-26 16-17-11-18-29l2-19Z\"/>\n    <path class=\"shield-face\" d=\"M269 151l17 7-3 20q-9 10-19 12-11-8-12-23l1-10Z\"/>\n    <path class=\"shield-star\" d=\"M269 158l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z\"/>\n  </g>\n  <g class=\"equipment equip-armor\">\n    <path class=\"armor-shell\" d=\"M82 99Q119 73 164 77L174 87 190 78Q220 78 247 92L242 121 220 145Q177 157 133 146L97 129Z\"/>\n    <path class=\"armor-shoulder\" d=\"M92 100L111 83 130 86 120 110 99 120Z\"/>\n    <path class=\"armor-shoulder\" d=\"M216 85L235 91 245 103 235 119 218 110Z\"/>\n    <circle class=\"armor-core\" cx=\"174\" cy=\"105\" r=\"8\"/>\n    <path class=\"armor-seam\" d=\"M130 87L145 105l-13 35m51-53 3 26-12 29m36-50-8 24 24 15\"/>\n  </g>\n  <g class=\"forge-shards\">\n    <path class=\"forge-shard shard-a\" d=\"M157 80l14-9 9 8-15 12Z\"/>\n    <path class=\"forge-shard shard-b\" d=\"M188 78l15 8-4 12-15-7Z\"/>\n    <path class=\"forge-shard shard-c\" d=\"M150 117l14-10 9 10-14 12Z\"/>\n    <path class=\"forge-shard shard-d\" d=\"M188 114l15-7 8 10-15 11Z\"/>\n    <path class=\"forge-shard shard-e\" d=\"M169 68l9-12 10 11-9 12Z\"/>\n  </g>\n  <g class=\"equipment equip-mjolnir\">\n    <path class=\"hammer-handle\" d=\"M290 125l7 4-29 58q-4 8-12 4l-4-3q-5-5 0-12Z\"/>\n    <path class=\"hammer-head\" d=\"M270 83l30 2 9 9-2 22-10 9-30-3-7-9 2-21Z\"/>\n    <path class=\"hammer-band\" d=\"M265 94l41 3m-42 15 42 3\"/>\n  </g>\n  <g class=\"equipment equip-loom\">\n    <circle class=\"loom-ring\" cx=\"174\" cy=\"101\" r=\"38\"/>\n    <circle class=\"loom-ring inner\" cx=\"174\" cy=\"101\" r=\"27\"/>\n    <path class=\"loom-rays\" d=\"M174 101l-29-23m29 23 3-34m-3 34 31-21m-31 21 35 16m-35-16-25 28m25-28-1 38m1-38-33 8m33-8 35-7\"/>\n    <circle class=\"loom-core\" cx=\"174\" cy=\"101\" r=\"8\"/>\n  </g>\n\n  <g class=\"pet-costume storm-helm\">\n    <path class=\"helmet-cap\" d=\"M232 72Q240 51 263 48Q285 50 293 71L281 68 270 60 262 72 252 59 242 75Z\"/>\n    <path class=\"helmet-wings\" d=\"M240 66Q221 44 207 49L226 77M287 65Q308 42 321 51L300 79\"/>\n    <path class=\"helmet-rivet\" d=\"M244 66l7-10m31 10-7-9\"/>\n  </g>\n  <g class=\"pet-costume loki-crown\">\n    <path class=\"helmet-cap\" d=\"M232 72Q239 51 263 48Q284 50 293 71L282 68 269 61 262 73 252 60 242 76Z\"/>\n    <path class=\"crown-antlers\" d=\"M245 61Q228 37 218 32Q219 51 239 72M280 62Q299 37 310 31Q309 51 288 74\"/>\n    <circle class=\"crown-gem\" cx=\"263\" cy=\"59\" r=\"4.2\"/>\n  </g>\n\n  <g class=\"forge-glints\">\n    <circle cx=\"164\" cy=\"62\" r=\"1.7\"/><circle cx=\"203\" cy=\"67\" r=\"1.4\"/><circle cx=\"115\" cy=\"74\" r=\"1.4\"/><circle cx=\"278\" cy=\"133\" r=\"1.4\"/>\n  </g>\n</svg>";
+/*
+ * Asgardian field summons
+ * Three optional field controls: Thor's storm, Loki's one-time timeline weave,
+ * and a page-wide convergence. Character footage and audio stay in Marvel's
+ * official YouTube clips; nothing is downloaded or imitated here.
+ */
+(function () {
+  "use strict";
 
-var css=[
-'#mm-companion{position:fixed;z-index:9988;left:0;top:0;width:132px;height:106px;opacity:0;pointer-events:none;will-change:transform;transition:opacity .4s,transform 6s cubic-bezier(.18,.68,.22,1),filter .6s}#mm-companion.is-visible{opacity:1}#mm-companion.is-docked{left:auto!important;top:auto!important;right:18px;bottom:180px;transform:none!important}',
-'#mm-companion button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer}.mm-companion-art{width:100%;height:100%;overflow:visible;animation:mm-bob 3.4s ease-in-out infinite}.pet-shadow{fill:#0004}.pet-body path,.pet-legs path{fill:url(#botfabric);stroke:#c8e7e7;stroke-opacity:.4}.pet-armor .pauldrons,.pet-armor .chest,.pet-armor .collar{fill:url(#botmetal);stroke:#efffff;stroke-opacity:.8;stroke-width:1.2}.pet-armor .rib{stroke:#344d57;stroke-width:1.3}.pet-armor .core{fill:#b1faff;filter:drop-shadow(0 0 4px #78f4ff)}.pet-face .plate{fill:#263d49;stroke:#a9c8ca;stroke-width:1.5}.pet-face .visor{fill:#112630;stroke:#6dded5}.pet-face .eye,.antenna-light{fill:#c4fffb;filter:drop-shadow(0 0 4px #78f4e4)}.pet-face .mouth{fill:none;stroke:#8ce9df;stroke-width:1.5;stroke-linecap:round}.pet-helm .cap{fill:url(#botmetal);stroke:#fff;stroke-opacity:.8}.pet-wing{fill:#e7f6f4;stroke:#67767a}.pet-horns{fill:#d3b368;stroke:#735a36;stroke-width:1.8}.pet-hammer path:first-child{stroke:#d2f8ff;stroke-width:3}.pet-hammer path:last-child{fill:url(#botmetal);stroke:#fff}.pet-cape path{fill:#314750;stroke:#d6f4ef;stroke-opacity:.4}',
-'#mm-companion[data-costume=idle] .pet-cape,#mm-companion[data-costume=idle] .pet-helm,#mm-companion[data-costume=idle] .pet-hammer{display:none}#mm-companion[data-costume=storm]{filter:drop-shadow(0 4px 12px #51cbea88)}#mm-companion[data-costume=storm] .pet-cape path{fill:#743c48;stroke:#ffdfd1}#mm-companion[data-costume=storm] .pet-horns{display:none}#mm-companion[data-costume=storm] .pet-armor .pauldrons,#mm-companion[data-costume=storm] .pet-armor .chest,#mm-companion[data-costume=storm] .pet-armor .collar{fill:#aabfc9}#mm-companion[data-costume=storm] .pet-armor .core{fill:#c7fbff}',
-'#mm-companion[data-costume=illusion]{filter:drop-shadow(0 4px 12px #46e99388)}#mm-companion[data-costume=illusion] .pet-cape path{fill:#174c3a;stroke:#a2efb1}#mm-companion[data-costume=illusion] .pet-hammer,#mm-companion[data-costume=illusion] .pet-helm .wing{display:none}#mm-companion[data-costume=illusion] .pet-helm .cap{fill:#c5a74f}#mm-companion[data-costume=illusion] .pet-horns{stroke:#e9d68b;stroke-width:2.5}#mm-companion[data-costume=illusion] .pet-armor .pauldrons,#mm-companion[data-costume=illusion] .pet-armor .chest,#mm-companion[data-costume=illusion] .pet-armor .collar{fill:#286249;stroke:#b8ffc8}',
-'.mm-companion-speech{position:absolute;left:50%;bottom:calc(100% + 5px);max-width:230px;min-width:max-content;padding:8px 11px;border:1px solid #ffffff44;border-radius:12px;background:#0b1d26ed;color:white;font:600 11px/1.4 system-ui;opacity:0;transform:translate(-50%,5px);transition:.2s;pointer-events:none}.mm-companion-speech.is-speaking{opacity:1;transform:translate(-50%,0)}#mm-relic-dock{position:fixed;z-index:9990;right:15px;top:50%;width:194px;padding:12px;border:1px solid #c3e0db44;border-radius:19px;background:linear-gradient(145deg,#0d202df5,#0b151eea);color:#eff6f1;box-shadow:0 18px 55px #0004,inset 0 1px #ffffff12;backdrop-filter:blur(16px);transform:translateY(-50%);font-family:system-ui}#mm-relic-dock *{box-sizing:border-box}',
-'.mm-dock-kicker{display:block;margin-bottom:8px;color:#b8d5d3;font:700 8px ui-monospace;letter-spacing:.14em}.mm-dock-modes{display:flex;gap:5px;margin-bottom:7px}.mm-dock-mode{flex:1;min-height:27px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff0a;color:#d9e2dd;font:700 8px ui-monospace;cursor:pointer}.mm-dock-mode[aria-pressed=true]{border-color:#8ceaff;background:#68ccef22;color:white;box-shadow:0 0 13px #6fdfff35}.mm-dock-mode[data-companion-mode=illusion][aria-pressed=true]{border-color:#91d5a2;background:#57dc7822;box-shadow:0 0 13px #77ff9635}.mm-magic-row{display:grid;grid-template-columns:1fr 58px;gap:5px}.mm-magic-button,.mm-voice{min-height:37px;border:1px solid #b9fbe966;border-radius:10px;background:linear-gradient(110deg,#315b61,#467e75);color:white;font:800 9px ui-monospace;letter-spacing:.12em;cursor:pointer}.mm-voice{background:#ffffff09;border-color:#ffffff2b;font-size:7px;letter-spacing:.03em}.mm-relic-list{display:grid;gap:5px;margin-top:8px}.mm-relic{display:grid;grid-template-columns:39px 1fr auto;align-items:center;gap:6px;width:100%;min-height:44px;padding:3px 6px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff06;color:white;text-align:left;cursor:pointer;transition:.2s}.mm-relic:hover,.mm-relic[aria-pressed=true]{transform:translateX(-2px);border-color:#87e7ff72;background:#6ebab21a}.mm-relic-art{width:38px;height:38px}.mm-relic-art svg{width:100%;height:100%;filter:drop-shadow(0 2px 4px #0005)}.mm-relic-copy{min-width:0}.mm-relic-name{display:block;font-size:9px;font-weight:700}.mm-relic-kind{display:block;margin-top:3px;color:#9aafae;font:600 6px ui-monospace;letter-spacing:.07em}.mm-relic-mark{color:#a8c3bd;font:700 6px ui-monospace}.mm-relic.is-in-play .mm-relic-mark{color:#a2ffbd;text-shadow:0 0 9px #56ff9e}',
-'.mm-artifact-stage{position:fixed;z-index:10035;left:50%;top:50%;width:min(300px,75vw);padding:20px;border:1px solid #bcecff66;border-radius:23px;background:linear-gradient(145deg,#0d202df5,#0b151ef0);box-shadow:0 24px 90px #0006,0 0 45px #6ddfff29;backdrop-filter:blur(20px);text-align:center;color:white;opacity:0;visibility:hidden;transform:translate(-50%,-45%) scale(.84);transition:.4s;pointer-events:none}.mm-artifact-stage.is-visible{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}.mm-artifact-close{position:absolute;top:8px;right:9px;width:27px;height:27px;border:1px solid #ffffff33;border-radius:50%;background:#ffffff0a;color:white;pointer-events:auto}.mm-artifact-kicker{color:#a5e8ed;font:700 8px ui-monospace;letter-spacing:.2em}.mm-artifact-art{width:132px;height:132px;margin:8px auto;position:relative}.mm-artifact-art:before{content:\"\";position:absolute;inset:9px;border:1px solid #9ef2ff44;border-radius:50%;box-shadow:0 0 27px #7fe7ff22;animation:mm-turn 12s linear infinite}.mm-artifact-art svg{width:100%;height:100%;filter:drop-shadow(0 9px 12px #0007);animation:mm-arrive .7s ease both}.mm-artifact-title{margin:4px;font:700 20px system-ui}.mm-artifact-note{margin:0;color:#b8caca;font:500 11px/1.5 system-ui}.mm-forge-status{min-height:12px;margin-top:9px;color:#91f4c2;font:700 8px ui-monospace;letter-spacing:.12em}',
-'.mm-storm-flash,.mm-storm-vignette,.mm-magic-wash{position:fixed;z-index:10000;inset:0;pointer-events:none;opacity:0}.mm-storm-vignette{background:radial-gradient(ellipse at 50% 10%,#80dfff35,#174d7924 48%,#030e1c66);mix-blend-mode:screen;transition:.25s}.mm-storm-vignette.is-active{opacity:1}.mm-storm-flash{background:radial-gradient(ellipse at 50% 4%,#efffffbb,transparent 62%);transition:opacity .15s}.mm-storm-flash.is-flashing{opacity:1}.mm-storm-cloud{position:fixed;z-index:10012;top:-8px;left:0;width:100vw;height:150px;pointer-events:none;filter:drop-shadow(0 5px 22px #249ed066);animation:mm-cloud .5s ease-out both}.mm-storm-cloud path{fill:url(#cloudg);stroke:#cef4ff70}.mm-storm-bolt{position:fixed;inset:0;width:100vw;height:100vh;z-index:10015;pointer-events:none}.mm-storm-bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mm-bolt .7s ease-out forwards}.mm-storm-bolt .glow{stroke:#50caff;stroke-width:7;opacity:.43;filter:blur(2px) drop-shadow(0 0 12px #44c9ff)}.mm-storm-bolt .core{stroke:#f4ffff;stroke-width:1.4;filter:drop-shadow(0 0 7px #8eeaff)}.mm-storm-bolt .branch{stroke:#b8f4ff;stroke-width:1.8;filter:drop-shadow(0 0 5px #8eeaff)}.mm-storm-target{animation:mm-strike .55s ease!important;filter:drop-shadow(0 0 13px #9beaff)!important}.mm-storm-shake{animation:mm-quake .5s ease both}',
-'.mm-magic-wash{background:radial-gradient(ellipse at center,#69ffa426,#2d9f571c 42%,#0e281f44);mix-blend-mode:screen;backdrop-filter:saturate(1.5) hue-rotate(24deg);transition:.7s}.mm-magic-wash.is-active{opacity:1}.mm-magic-wash:after{content:\"\";position:absolute;inset:-30%;background:conic-gradient(transparent 0 17%,#8bffb82b 19%,transparent 22% 41%,#8bffb824 43%,transparent 46%);animation:mm-turn 20s linear infinite}',
-'.mm-time-loom{position:fixed;z-index:10020;inset:0;width:100vw;height:100vh;pointer-events:none;opacity:0;overflow:visible;transition:.45s;mix-blend-mode:screen}.mm-time-loom.is-opening{opacity:1}.mm-time-loom.is-held{opacity:.64}.loom-vortex{fill:#39ff8909;stroke:#a1ffc13b;stroke-width:1;filter:drop-shadow(0 0 22px #42ff8c3d);animation:mm-core-breathe 3s ease-in-out infinite alternate}.loom-vortex-core{fill:none;stroke:#e4ffed;stroke-opacity:.62;stroke-width:1;filter:drop-shadow(0 0 12px #7effae)}@keyframes mm-core-breathe{to{filter:drop-shadow(0 0 42px #6bff9b99);opacity:.74}}.loom-ring{fill:none;stroke:#a9ffca4d;stroke-width:1;stroke-dasharray:2 9;transform-origin:center}.is-opening .loom-ring{animation:mm-turn 15s linear infinite}.loom-thread{fill:none;stroke:url(#timelineGlow);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px #78ffae99)}.loom-thread.branch{stroke:#9bf5b4;stroke-width:.82;opacity:.72}.is-opening .loom-thread{animation:mm-thread 3s cubic-bezier(.2,.7,.16,1) forwards}.is-held .loom-thread{stroke-dashoffset:0;animation:none;opacity:.58}.loom-node{fill:#dcffe3;opacity:0;filter:drop-shadow(0 0 6px #8affb3)}.is-opening .loom-node{animation:mm-node 1.1s ease-out forwards}.mm-temporal-shake{animation:mm-softshake .6s ease}.mm-finale-quote{position:fixed;z-index:10040;left:50%;top:calc(50% + 86px);max-width:90vw;padding:14px 22px;border:1px solid #b0ffc088;border-radius:999px;background:#071c11e8;color:#effff0;font:600 15px Georgia;text-align:center;opacity:0;transform:translate(-50%,8px);transition:.45s;pointer-events:none;box-shadow:0 0 30px #68ff9e38}.mm-finale-quote.is-visible{opacity:1;transform:translate(-50%,0)}.mm-finale-kicker{display:block;margin-bottom:5px;color:#a5e8b8;font:700 7px ui-monospace;letter-spacing:.2em}',
-'@keyframes mm-bob{50%{transform:translateY(-4px) rotate(1deg)}}@keyframes mm-arrive{from{transform:translateY(18px) scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes mm-turn{to{transform:rotate(360deg)}}@keyframes mm-quake{20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}@keyframes mm-softshake{20%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}}@keyframes mm-bolt{0%{stroke-dashoffset:1;opacity:.2}42%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-.16;opacity:0}}@keyframes mm-thread{0%{stroke-dashoffset:1;opacity:.12}60%{stroke-dashoffset:0;opacity:.9}100%{stroke-dashoffset:0;opacity:.65}}@keyframes mm-node{0%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.4)}100%{opacity:.8;transform:scale(1)}}@keyframes mm-cloud{from{opacity:0;transform:translateY(-30px)}to{opacity:.84;transform:none}}@keyframes mm-strike{36%{filter:drop-shadow(0 0 14px #9beaff)}}',
-'@media(max-width:850px){#mm-relic-dock{right:8px;width:170px;padding:9px}.mm-relic{grid-template-columns:32px 1fr auto;min-height:40px}.mm-relic-art{width:32px;height:32px}}@media(max-width:700px){#mm-companion{width:56px;height:76px}#mm-companion.is-docked{right:10px;bottom:210px}#mm-relic-dock{right:7px;bottom:7px;left:7px;top:auto;width:auto;padding:8px;transform:none}.mm-dock-modes{display:inline-flex;width:39%;vertical-align:middle;margin:0 3% 0 0}.mm-magic-row{display:inline-grid;width:57%;vertical-align:middle;grid-template-columns:1fr 45px}.mm-magic-button,.mm-voice{min-height:30px;font-size:7px}.mm-relic-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.mm-relic{display:flex;flex-direction:column;min-height:53px;justify-content:center;text-align:center;padding:2px}.mm-relic-art{width:32px;height:32px}.mm-relic-kind,.mm-relic-mark{display:none}.mm-artifact-stage{width:min(270px,84vw);padding:15px}.mm-artifact-art{width:112px;height:112px}}@media(prefers-reduced-motion:reduce){.mm-storm-bolt path,.mm-storm-cloud,.mm-time-loom,.mm-time-loom .loom-thread,.mm-magic-wash,.mm-artifact-art:before{animation:none!important;transition:none!important}.mm-time-loom.is-opening,.mm-time-loom.is-held{opacity:.55}.loom-thread{stroke-dashoffset:0}}'
-].join('');
-css += '#mm-companion.is-ascendant{left:calc(50% - 43px)!important;top:calc(50% - 75px)!important;right:auto!important;bottom:auto!important;z-index:10031;width:86px;height:118px;transform:none!important;filter:drop-shadow(0 0 22px #88ffae88)}#mm-companion.is-ascendant .pet-arms path:first-child{transform:rotate(-72deg) translateY(-5px)}#mm-companion.is-ascendant .pet-arms path:last-child{transform:rotate(72deg) translateY(-5px)}#mm-companion.is-ascendant .mm-companion-art{animation:mm-ascend 1.4s cubic-bezier(.2,.7,.1,1) both}.mm-companion.is-transforming{filter:drop-shadow(0 0 18px #9ef3ff)}#mm-companion.is-excited .mm-companion-art{animation:mm-bob .38s ease-in-out 3}.mm-artifact-art.is-forging svg{overflow:visible}.forge-handle,.forge-head-left,.forge-head-right,.forge-core{transform-box:fill-box;transform-origin:center}.mm-artifact-art.is-forging .forge-handle{animation:forge-handle .82s .65s cubic-bezier(.2,.8,.2,1) both}.mm-artifact-art.is-forging .forge-head-left{animation:forge-left .78s .32s cubic-bezier(.2,.8,.2,1) both}.mm-artifact-art.is-forging .forge-head-right{animation:forge-right .78s .48s cubic-bezier(.2,.8,.2,1) both}.mm-artifact-art.is-forging .forge-core{animation:forge-core .6s 1.18s ease-out both}@keyframes forge-handle{from{transform:translate(-45px,35px) rotate(-28deg);opacity:0}to{transform:none;opacity:1}}@keyframes forge-left{from{transform:translate(-50px,-24px) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}@keyframes forge-right{from{transform:translate(49px,-24px) rotate(18deg);opacity:0}to{transform:none;opacity:1}}@keyframes forge-core{from{transform:scale(.1);opacity:0;filter:brightness(3)}to{transform:scale(1);opacity:1;filter:brightness(1)}}@keyframes mm-ascend{from{transform:translateY(32px) scale(.76)}70%{transform:translateY(-5px) scale(1.08)}to{transform:none}}';
-css += '#mm-companion{width:132px;height:106px;transition:opacity .4s,transform 6s cubic-bezier(.18,.68,.22,1),filter .6s}#mm-companion .mm-companion-art{animation:mm-bob 4.8s ease-in-out infinite;transform-origin:50% 82%}#mm-companion .pet-shadow{fill:#0006;filter:blur(1.5px)}#mm-companion .body-shell,#mm-companion .side-plate,#mm-companion .leg-upper,#mm-companion .paw{fill:url(#botfabric);stroke:#c7e1e3;stroke-width:1.2;stroke-opacity:.62}#mm-companion .side-plate{fill:url(#botmetal);stroke:#efffff;stroke-opacity:.55}#mm-companion .seam{fill:none;stroke:#e1faff;stroke-width:.8;opacity:.44}#mm-companion .saddle,#mm-companion .breast,#mm-companion .collar{fill:url(#botmetal);stroke:#efffff;stroke-width:1.2;stroke-opacity:.82}#mm-companion .ribs{fill:none;stroke:#314b58;stroke-width:1.35}#mm-companion .core{fill:url(#botcore);stroke:white;stroke-width:1;filter:url(#botglow)}#mm-companion .neck,#mm-companion .head-shell,#mm-companion .cheek{fill:url(#botmetal);stroke:#efffff;stroke-width:1.2;stroke-opacity:.7}#mm-companion .muzzle{fill:url(#botfabric);stroke:#d6edf0;stroke-width:1}#mm-companion .nose{fill:#142933;stroke:#8cabb2;stroke-width:.8}#mm-companion .ear{fill:url(#botmetal);stroke:#efffff;stroke-width:1.3}#mm-companion .visor{fill:#0c2735;stroke:#55dce7;stroke-width:1}#mm-companion .eye{fill:none;stroke:#56edf2;stroke-width:3.4;stroke-linecap:round;filter:url(#botglow)}#mm-companion .eye-glint{fill:white;filter:url(#botglow)}#mm-companion .joint{fill:#abc3cc;stroke:#efffff;stroke-width:1}#mm-companion .pet-tail{transform-box:fill-box;transform-origin:100% 70%;animation:mm-tail 5.2s ease-in-out infinite}#mm-companion .tail-metal{fill:none;stroke:url(#botmetal);stroke-width:7;stroke-linecap:round}#mm-companion .tail-light{fill:none;stroke:#78edf2;stroke-width:2;filter:url(#botglow)}#mm-companion .pet-head{transform-box:fill-box;transform-origin:35% 80%;animation:mm-look 8s ease-in-out infinite}#mm-companion .leg-upper{transform-box:fill-box;transform-origin:top center}#mm-companion.is-moving .fore-a .leg-upper,#mm-companion.is-moving .hind-b .leg-upper{animation:mm-step .72s ease-in-out 8}#mm-companion.is-moving .fore-b .leg-upper,#mm-companion.is-moving .hind-a .leg-upper{animation:mm-step .72s .18s ease-in-out 8}#mm-companion.is-moving .mm-companion-art{animation:mm-walk-bob .72s ease-in-out 8}#mm-companion.is-turning .mm-companion-art{animation:mm-turn-look .55s ease both}#mm-companion .equipment,#mm-companion .pet-costume,#mm-companion .pet-cape{display:none}#mm-companion[data-equipment=reactor] .equip-reactor,#mm-companion[data-equipment=shield] .equip-shield,#mm-companion[data-equipment=armor] .equip-armor,#mm-companion[data-equipment=mjolnir] .equip-mjolnir,#mm-companion[data-equipment=loom] .equip-loom{display:block}#mm-companion .equip-disc{fill:url(#botcore);stroke:white;stroke-width:1}#mm-companion .equip-halo,#mm-companion .loom-ring{fill:none;stroke:#a4f7ff;stroke-width:1;filter:url(#botglow)}#mm-companion .equip-star{fill:#edfaff}#mm-companion .shield-shell{fill:#9a303a;stroke:#fff0db;stroke-width:1.4}#mm-companion .shield-face{fill:url(#botmetal);stroke:white;stroke-width:1}#mm-companion .shield-star{fill:#547a96;stroke:white;stroke-width:.7}#mm-companion .armor-shell{fill:url(#botmetal);stroke:#fff0b3;stroke-width:1.2}#mm-companion .armor-core{fill:url(#botcore);stroke:white}#mm-companion .hammer-handle{fill:#b78850;stroke:#ffe6ae;stroke-width:1.5}#mm-companion .hammer-head{fill:url(#botmetal);stroke:#f6ffff;stroke-width:1.8}#mm-companion .hammer-band{fill:none;stroke:#405969;stroke-width:1.2}#mm-companion .loom-rays{fill:none;stroke:#caffd4;stroke-width:1}#mm-companion .loom-core{fill:#edfff1;filter:url(#botglow)}#mm-companion .storm-helm,#mm-companion .loki-crown{display:none}#mm-companion[data-costume=storm] .storm-helm,#mm-companion[data-costume=illusion] .loki-crown{display:block}#mm-companion .helmet-cap{fill:url(#botmetal);stroke:#f5ffff;stroke-width:1.2}#mm-companion .helmet-wings{fill:none;stroke:#e7f6f4;stroke-width:3;stroke-linecap:round}#mm-companion .crown-antlers{fill:none;stroke:#e0c57d;stroke-width:3;stroke-linecap:round}#mm-companion .crown-gem{fill:#87ffb1;filter:url(#botglow)}#mm-companion[data-costume=storm] .pet-cape{display:block;fill:#9d4245;stroke:#f3c9a3;stroke-width:1}#mm-companion[data-costume=illusion] .pet-cape{display:block;fill:#236547;stroke:#b9ef9e;stroke-width:1}#mm-companion.is-ascendant{left:calc(50% - 66px)!important;top:calc(50% - 52px)!important;width:132px;height:106px;transform:none!important}@keyframes mm-step{0%,100%{transform:rotate(0)}50%{transform:rotate(-15deg)}}@keyframes mm-tail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(9deg)}}@keyframes mm-look{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-5deg)}86%{transform:rotate(3deg)}}@keyframes mm-turn-look{to{transform:scaleX(-1)}}@keyframes mm-walk-bob{50%{transform:translateY(-2px)}}@media(max-width:700px){#mm-companion{width:96px;height:78px}#mm-companion.is-docked{bottom:210px}}@media(prefers-reduced-motion:reduce){#mm-companion.is-moving .mm-companion-art,#mm-companion.is-moving .pet-leg .leg-upper{animation:none!important}}';
-css += '#mm-companion.is-curious .pet-head{transform:translate(calc(var(--pet-look-x,1)*2px),calc(var(--pet-look-y,1)*1px)) rotate(calc(var(--pet-look-x,1)*-3deg));transition:transform .35s ease}#mm-companion.is-curious .pet-tail{animation:mm-tail-curious .55s ease-in-out 2}#mm-companion.is-equipping{filter:drop-shadow(0 0 13px #b5fbff)}#mm-companion.is-forging{filter:drop-shadow(0 0 22px #9df5ff)}#mm-companion.is-forging .mm-companion-art{animation:mm-forge-shake .18s ease-in-out 4}#mm-companion.is-forging .equip-armor{display:block;transform-box:fill-box;transform-origin:center;animation:armor-to-hammer .95s .18s cubic-bezier(.3,.75,.2,1) both}#mm-companion.is-forging .equip-mjolnir{display:block;opacity:1}#mm-companion.is-forging .hammer-handle{transform-box:fill-box;transform-origin:center;animation:forge-handle .72s .42s cubic-bezier(.2,.8,.2,1) both}#mm-companion.is-forging .hammer-head{transform-box:fill-box;transform-origin:center;animation:forge-head .72s .72s cubic-bezier(.2,.8,.2,1) both}#mm-companion.is-forging .hammer-band{animation:forge-core .58s 1.05s ease-out both}#mm-companion .forge-shards{display:none;fill:url(#botmetal);stroke:#d8fbff;stroke-width:1;filter:url(#botglow)}#mm-companion.is-forging .forge-shards{display:block}#mm-companion.is-forging .forge-shard{transform-box:fill-box;transform-origin:center;animation:forge-shard .72s cubic-bezier(.2,.8,.2,1) both}#mm-companion.is-forging .shard-a{--sx:-36px;--sy:-15px;animation-delay:0s}#mm-companion.is-forging .shard-b{--sx:35px;--sy:-17px;animation-delay:.12s}#mm-companion.is-forging .shard-c{--sx:-32px;--sy:20px;animation-delay:.22s}#mm-companion.is-forging .shard-d{--sx:33px;--sy:18px;animation-delay:.32s}#mm-companion.is-forging .shard-e{--sx:0px;--sy:-30px;animation-delay:.42s}@keyframes forge-handle{from{transform:translate(-40px,36px) rotate(-32deg);opacity:0}to{transform:none;opacity:1}}@keyframes forge-head{from{transform:translate(30px,-28px) scale(.55);opacity:0}to{transform:none;opacity:1}}@keyframes forge-core{from{opacity:0;filter:brightness(3)}to{opacity:1;filter:brightness(1)}}@keyframes forge-shard{0%{transform:translate(var(--sx),var(--sy)) rotate(-36deg) scale(.6);opacity:0}55%{opacity:1}100%{transform:translate(0,0) rotate(0) scale(.35);opacity:0}}@keyframes armor-to-hammer{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(5px,-7px) scale(.55)}}@keyframes mm-forge-shake{50%{transform:translate3d(0,-3px,0) rotate(-2deg)}}@keyframes mm-tail-curious{50%{transform:rotate(-14deg)}}.mm-storm-bolt,.mm-storm-cloud,.mm-time-loom,.mm-magic-wash,.mm-storm-flash,.mm-storm-vignette,#mm-relic-dock{contain:layout style}@media(max-width:500px){#mm-companion{width:82px;height:66px}#mm-companion.is-docked{right:8px;bottom:154px}#mm-relic-dock{max-height:44vh;overflow:auto}.mm-relic{min-width:0}.mm-dock-kicker{font-size:6px}}@media(prefers-reduced-motion:reduce){#mm-companion.is-forging,#mm-companion.is-forging .forge-shard,#mm-companion.is-forging .hammer-handle,#mm-companion.is-forging .hammer-head,#mm-companion.is-forging .equip-armor{animation:none!important;transition:none!important}}';
-css += '.mm-storm-film{position:fixed;inset:0;z-index:10013;pointer-events:none;mix-blend-mode:screen;opacity:.98}.mm-storm-vignette.is-active{opacity:.92;background:radial-gradient(ellipse at 52% 6%,#b8eaff55,transparent 58%),linear-gradient(180deg,#3b83ad24,transparent 46%,#0713233d)}.mm-storm-flash.is-flashing{opacity:.9;background:radial-gradient(ellipse at 52% 8%,#f7ffffee,transparent 66%)}@media(prefers-reduced-motion:reduce){.mm-storm-film{opacity:.55}}';
-css += '#mm-companion .pet-shadow{fill:#02070bad;filter:blur(2px)}#mm-companion .pet-body .body-shell{fill:url(#botfabric);stroke:#c8e4e6;stroke-width:2;stroke-opacity:.8;filter:drop-shadow(0 5px 3px #0009)}#mm-companion .pet-body .side-plate{fill:url(#botmetal);stroke:#f0ffff;stroke-width:1.3;stroke-opacity:.85}#mm-companion .pet-body .seam{fill:none;stroke:#203944;stroke-width:2;stroke-linecap:round}#mm-companion .pet-leg .leg-upper{fill:url(#botmetal);stroke:#d9f5f4;stroke-width:1.7;stroke-linejoin:round}#mm-companion .pet-leg .joint{fill:#233b47;stroke:#9dc2c8;stroke-width:1.5}#mm-companion .pet-leg .paw{fill:#294451;stroke:#d8f2f0;stroke-width:1.5;stroke-linejoin:round}#mm-companion .pet-tail .tail-metal{fill:none;stroke:url(#botmetal);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 2px 3px #0008)}#mm-companion .pet-tail .tail-light{fill:none;stroke:#a9f8fa;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 4px #79efff)}#mm-companion .pet-armor .saddle{fill:#3d6575;stroke:#d7f7ff;stroke-width:1.4}#mm-companion .pet-armor .breast{fill:url(#botmetal);stroke:#f4ffff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #001018)}#mm-companion .pet-armor .collar{fill:#547887;stroke:#e8ffff;stroke-width:1.2}#mm-companion .pet-armor .ribs{fill:none;stroke:#315260;stroke-width:1.6;stroke-linecap:round}#mm-companion .pet-armor .core{fill:url(#botcore);stroke:white;stroke-width:1.5;filter:url(#botglow)}#mm-companion .pet-head .neck{fill:#34525f;stroke:#cdebed;stroke-width:1.6}#mm-companion .pet-head .head-shell{fill:url(#botmetal);stroke:#f1ffff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #001018)}#mm-companion .pet-head .cheek{fill:#79939b;stroke:#e7ffff;stroke-width:1}#mm-companion .pet-head .muzzle{fill:#c5d7d8;stroke:#f4ffff;stroke-width:1.2}#mm-companion .pet-head .nose{fill:#172e39;stroke:#a2e5eb;stroke-width:1}#mm-companion .pet-head .ear{fill:#557987;stroke:#dffbff;stroke-width:1.7;stroke-linejoin:round}#mm-companion .pet-head .visor{fill:#112b39;stroke:#a1f3f4;stroke-width:1.2;filter:drop-shadow(0 0 4px #5deaff88)}#mm-companion .pet-head .eye{fill:none;stroke:#c5ffff;stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 4px #57efff)}#mm-companion .pet-head .eye-glint{fill:white;filter:drop-shadow(0 0 3px white)}#mm-companion .pet-cape{fill:#315d69;stroke:#bceeff;stroke-opacity:.75;stroke-width:1.2;filter:drop-shadow(0 3px 3px #0008)}@media(max-width:700px){#mm-companion{width:100px;height:82px}}';
-var style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
-var design=document.createElement('style');design.textContent='#mm-companion{width:132px;height:112px;transition:opacity .4s,transform 6s cubic-bezier(.18,.68,.22,1),filter .6s}#mm-companion .mm-companion-art{animation:mm-bob 5.8s cubic-bezier(.45,0,.55,1) infinite;transform-origin:50% 68%}#mm-companion .pet-shadow{fill:#02070b99;filter:blur(2px)}#mm-companion .drone-orbit{transform-box:fill-box;transform-origin:center;animation:mm-turn 18s linear infinite}#mm-companion .body-shell,#mm-companion .head-shell,#mm-companion .neck{fill:url(#botfabric);stroke:#d9f7f6;stroke-width:1.35;stroke-opacity:.78;filter:drop-shadow(0 5px 5px #0009)}#mm-companion .body-plate,#mm-companion .head-side{fill:url(#botmetal);stroke:#efffff;stroke-width:1;stroke-opacity:.72}#mm-companion .body-plate.far,#mm-companion .head-side.far{fill:#304d58}#mm-companion .body-seam,#mm-companion .face-engraving{fill:none;stroke:#d6f8f1;stroke-width:.8;stroke-linecap:round;opacity:.45}#mm-companion .body-rim{fill:none;stroke:#c5e6e4;stroke-width:1.2;opacity:.5}#mm-companion .wing{fill:url(#botmetal);stroke:#f2ffff;stroke-width:1.2;filter:drop-shadow(0 3px 3px #0008)}#mm-companion .wing-inlay{fill:none;stroke:#334f5d;stroke-width:1.3;stroke-linecap:round}#mm-companion .limb{fill:none;stroke:url(#botmetal);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}#mm-companion .joint{fill:#162e3a;stroke:#d4eff0;stroke-width:1.3}#mm-companion .foot{fill:url(#botmetal);stroke:#c5e6e6;stroke-width:1}#mm-companion .head-crest{fill:none;stroke:url(#botgold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#mm-companion .visor-frame{fill:#aec4c9;stroke:#f3ffff;stroke-width:.8}#mm-companion .visor-glass{fill:url(#botglass);stroke:#a8f0ea;stroke-width:.8}#mm-companion .eye-line{fill:none;stroke:#74f7eb;stroke-width:2.2;stroke-linecap:round;filter:url(#botglow)}#mm-companion .eye-glint{fill:#fff;filter:url(#botglow)}#mm-companion .shoulder,#mm-companion .chest-plate{fill:url(#botmetal);stroke:#edffff;stroke-width:1.1;stroke-opacity:.85}#mm-companion .chest-inlay{fill:#263e4a;stroke:#bde9e6;stroke-width:.8}#mm-companion .engraving{fill:none;stroke:#506d78;stroke-width:1;stroke-linecap:round}#mm-companion .equipment,#mm-companion .pet-costume,#mm-companion .drone-cape{display:none}#mm-companion[data-equipment=reactor] .equip-reactor,#mm-companion[data-equipment=shield] .equip-shield,#mm-companion[data-equipment=armor] .equip-armor,#mm-companion[data-equipment=mjolnir] .equip-mjolnir,#mm-companion[data-equipment=loom] .equip-loom{display:block}#mm-companion .equip-disc{fill:url(#botcore);stroke:#ecffff;stroke-width:1.5;filter:url(#botglow)}#mm-companion .equip-halo,#mm-companion .loom-ring{fill:none;stroke:#b9fbff;stroke-width:1.2;filter:url(#botglow)}#mm-companion .equip-star{fill:#f2ffff}#mm-companion .shield-shell{fill:#9a303a;stroke:#fff0db;stroke-width:1.4}#mm-companion .shield-face{fill:url(#botmetal);stroke:#fff;stroke-width:1}#mm-companion .shield-star{fill:#547a96;stroke:#fff;stroke-width:.7}#mm-companion .armor-shell{fill:url(#botmetal);stroke:#fff0b3;stroke-width:1.2}#mm-companion .armor-core{fill:url(#botcore);stroke:#fff;filter:url(#botglow)}#mm-companion .hammer-handle{fill:url(#botgold);stroke:#fff0c4;stroke-width:1.5}#mm-companion .hammer-head{fill:url(#botmetal);stroke:#f6ffff;stroke-width:1.8}#mm-companion .hammer-band{fill:none;stroke:#405969;stroke-width:1.2}#mm-companion .loom-rays{fill:none;stroke:#caffd4;stroke-width:1}#mm-companion .loom-core{fill:#edfff1;filter:url(#botglow)}#mm-companion .helmet-cap{fill:url(#botmetal);stroke:#f5ffff;stroke-width:1.1}#mm-companion .helmet-wings{fill:none;stroke:#f4ffff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 1px 3px #dffaff)}#mm-companion .crown-antlers{fill:none;stroke:url(#botgold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #e4c473)}#mm-companion .crown-gem{fill:#87ffb1;filter:url(#botglow)}#mm-companion .cape-cloth{fill:#803e45;stroke:#f4ddbd;stroke-width:1}#mm-companion .cape-fold{fill:none;stroke:#dbab89;stroke-width:.8;opacity:.7}#mm-companion[data-costume=storm]{filter:drop-shadow(0 5px 15px #68cafa99)}#mm-companion[data-costume=storm] .storm-helm,#mm-companion[data-costume=storm] .drone-cape{display:block}#mm-companion[data-costume=illusion]{filter:drop-shadow(0 5px 17px #61eb9a99)}#mm-companion[data-costume=illusion] .loki-crown,#mm-companion[data-costume=illusion] .drone-cape{display:block}#mm-companion[data-costume=illusion] .cape-cloth{fill:#15553d;stroke:#baffc9}#mm-companion[data-costume=illusion] .cape-fold{stroke:#8ae7ad}#mm-companion.is-ascendant{left:calc(50% - 66px)!important;top:calc(50% - 59px)!important;right:auto!important;bottom:auto!important;z-index:10031;width:132px;height:118px;transform:none!important;filter:drop-shadow(0 0 24px #88ffae99)}#mm-companion.is-ascendant .drone-wings{animation:mm-wings 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}#mm-companion.is-transforming{filter:drop-shadow(0 0 18px #9ef3ff)}#mm-companion.is-excited .mm-companion-art{animation:mm-bob .45s ease-in-out 3}#mm-companion.is-curious .drone-head{transform:translateY(-2px) rotate(3deg);transform-box:fill-box;transform-origin:center;transition:transform .35s ease}#mm-companion.is-equipping{filter:drop-shadow(0 0 14px #b5fbff)}#mm-companion.is-forging{filter:drop-shadow(0 0 22px #9df5ff)}#mm-companion.is-forging .mm-companion-art{animation:mm-forge-shake .18s ease-in-out 4}#mm-companion.is-forging .equip-armor{display:block;transform-box:fill-box;transform-origin:center;animation:armor-to-hammer .95s .18s cubic-bezier(.3,.75,.2,1) both}#mm-companion.is-forging .equip-mjolnir{display:block;opacity:1}#mm-companion.is-forging .hammer-handle{transform-box:fill-box;transform-origin:center;animation:forge-handle .72s .42s cubic-bezier(.2,.8,.2,1) both}#mm-companion.is-forging .hammer-head{transform-box:fill-box;transform-origin:center;animation:forge-head .72s .72s cubic-bezier(.2,.8,.2,1) both}#mm-companion.is-forging .hammer-band{animation:forge-core .58s 1.05s ease-out both}#mm-companion .forge-shards{display:none;fill:url(#botmetal);stroke:#d8fbff;stroke-width:1;filter:drop-shadow(0 0 4px #94eaff)}#mm-companion.is-forging .forge-shards{display:block}#mm-companion .shard-a{animation:shard-a .7s .15s ease-out both}#mm-companion .shard-b{animation:shard-b .7s .22s ease-out both}#mm-companion .shard-c{animation:shard-c .7s .29s ease-out both}#mm-companion .shard-d{animation:shard-d .7s .36s ease-out both}#mm-companion .shard-e{animation:shard-e .7s .43s ease-out both}.mm-storm-film{position:fixed;inset:0;z-index:10013;pointer-events:none;mix-blend-mode:screen;opacity:.9}.mm-storm-vignette.is-active{opacity:.48;background:radial-gradient(ellipse at 50% 3%,#95dcff24,transparent 60%);mix-blend-mode:screen}.mm-storm-flash.is-flashing{opacity:.6;background:radial-gradient(ellipse at 50% 8%,#f7ffffc7,transparent 60%)}.loom-vortex{fill:#39ff8908;stroke:#a1ffc13b;stroke-width:1;filter:drop-shadow(0 0 28px #42ff8c45)}.loom-ring{stroke-dasharray:2 7;filter:drop-shadow(0 0 5px #78ffae66)}.loom-thread{stroke-width:1.05;filter:drop-shadow(0 0 7px #78ffaecc)}.loom-thread.branch{stroke-width:.62;opacity:.54}.mm-time-loom.is-held{opacity:.72}.mm-time-loom.is-held .loom-thread{opacity:.7}.mm-finale-quote{letter-spacing:.04em;text-shadow:0 2px 18px #02150b,0 0 35px #72ffab66}@keyframes mm-wings{to{transform:scale(1.13) translateY(-3px)}}@media(max-width:700px){#mm-companion{width:82px;height:82px}#mm-companion.is-docked{right:10px;bottom:210px}#mm-companion.is-ascendant{width:100px;height:100px;left:calc(50% - 50px)!important;top:calc(50% - 50px)!important}}@media(prefers-reduced-motion:reduce){#mm-companion .mm-companion-art,#mm-companion .drone-orbit{animation:none!important;transition:none!important}}';design.textContent += '.mm-storm-film{mix-blend-mode:normal;opacity:1}.mm-storm-vignette.is-active{opacity:.7!important;mix-blend-mode:normal!important;background:radial-gradient(ellipse at 52% 4%,rgba(142,219,255,.14),transparent 58%),linear-gradient(180deg,rgba(7,20,36,.32),rgba(16,45,66,.1) 46%,transparent 85%)}.mm-magic-wash.is-active{opacity:1;backdrop-filter:saturate(1.8) hue-rotate(34deg) brightness(.9)}@media(prefers-reduced-motion:reduce){body.mm-storm-shake{animation:none!important}}@media(max-width:700px){#mm-relic-dock{display:grid;grid-template-columns:.9fr 1.1fr;row-gap:5px;bottom:calc(7px + env(safe-area-inset-bottom,0px))}.mm-dock-kicker,#mm-relic-dock>.mm-relic-list{grid-column:1/-1}.mm-dock-modes{display:grid;width:auto;grid-template-columns:1fr 1fr;gap:6px;margin:0}.mm-magic-row{display:grid;width:auto;grid-template-columns:1fr 68px;gap:6px}.mm-dock-mode,.mm-magic-button,.mm-voice{min-height:44px}}';design.textContent+="#mm-companion{width:176px!important;height:130px!important;filter:drop-shadow(0 9px 12px #0008)}#mm-companion .mm-companion-art{width:100%;height:100%;overflow:visible;animation:sentinel-idle 6.2s ease-in-out infinite;transform-origin:52% 72%}#mm-companion.is-moving .mm-companion-art{animation:sentinel-travel 1.2s ease-in-out infinite}#mm-companion.is-turning .mm-companion-art{transform:scaleX(-1)}#mm-companion .pet-shadow{fill:#02050b;opacity:.7;filter:blur(5px)}#mm-companion .drone-aura{opacity:.5}#mm-companion .mech-body .body-shell{fill:url(#botfabric);stroke:#becbc9;stroke-width:2;filter:drop-shadow(0 8px 6px #000b)}#mm-companion .mech-body .body-shadow{fill:#070e13;opacity:.62;filter:blur(5px)}#mm-companion .mech-body .belly-plate{fill:#26353c;stroke:#71848a;stroke-width:1.2}#mm-companion .mech-body .body-plate{fill:url(#botmetal);stroke:#d3dcda;stroke-width:1.2;stroke-opacity:.85;filter:drop-shadow(0 3px 3px #0008)}#mm-companion .mech-body .body-plate.rear{fill:#697b7d}#mm-companion .mech-body .body-plate.front{fill:#8e9891}#mm-companion .mech-body .panel-line,#mm-companion .mech-body .body-edge{fill:none;stroke:#d9e2dd;stroke-opacity:.38;stroke-width:1.1;stroke-linecap:round}#mm-companion .mech-body .vent{fill:none;stroke:#17262d;stroke-width:2;stroke-linecap:round}#mm-companion .sensor-rail{fill:#1a2830;stroke:#d5e0d9;stroke-width:1.2}#mm-companion .mech-leg .leg-shell{fill:url(#botmetal);stroke:#dce4df;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #0009)}#mm-companion .mech-leg .leg-inset{fill:#40535b;stroke:#bac8c5;stroke-width:1}#mm-companion .mech-leg .piston{fill:none;stroke:#d7e0d9;stroke-width:2.8;stroke-linecap:round;filter:drop-shadow(0 0 1px #fff)}#mm-companion .mech-leg .joint{fill:#111b22;stroke:#a8b9b7;stroke-width:2;filter:drop-shadow(0 2px 3px #000)}#mm-companion .mech-leg .paw{fill:url(#botfabric);stroke:#c4cfca;stroke-width:1.4;stroke-linejoin:round}#mm-companion .mech-leg .toe-seam{fill:none;stroke:#c6d2ce;stroke-opacity:.5;stroke-width:1}#mm-companion .drone-head .neck{fill:#33454d;stroke:#c0cfca;stroke-width:1.6}#mm-companion .drone-head .head-shell{fill:url(#botmetal);stroke:#edf2ed;stroke-width:1.6;filter:drop-shadow(0 4px 4px #000a)}#mm-companion .drone-head .head-armor{fill:#33454b;stroke:#d0d9d3;stroke-width:1}#mm-companion .drone-head .head-brow{fill:#131f26;stroke:#a8b7b5;stroke-width:1.1}#mm-companion .drone-head .visor-frame{fill:#9caaa6;stroke:#eff5ef;stroke-width:1}#mm-companion .drone-head .visor-glass{fill:url(#botglass);stroke:#83deda;stroke-width:1;filter:drop-shadow(0 0 6px #64e5db77)}#mm-companion .drone-head .optic{fill:#11232b;stroke:#c0dad4;stroke-width:1.3}#mm-companion .drone-head .optic-core{fill:url(#botcore);stroke:#eafffc;stroke-width:1;filter:url(#botglow)}#mm-companion .drone-head .optic-glint{fill:#fff;filter:url(#botglow)}#mm-companion .drone-head .range-lens{fill:#a7fff2;filter:url(#botglow)}#mm-companion .drone-head .head-seam{fill:none;stroke:#26373e;stroke-width:1.2}#mm-companion .drone-head .gimbal-ring{fill:#4d5c61;stroke:#e0e8e1;stroke-width:1.2}#mm-companion .drone-head .gimbal-mark{fill:none;stroke:#b3cbc5;stroke-width:1}#mm-companion .mech-armor .saddle{fill:#33484e;stroke:#b7cbc5;stroke-width:1.2}#mm-companion .mech-armor .breast{fill:url(#botmetal);stroke:#edf4ee;stroke-width:1.4}#mm-companion .mech-armor .collar{fill:#87948e;stroke:#f2f5ed;stroke-width:1.2}#mm-companion .mech-armor .rib,#mm-companion .mech-armor .armour-etch{fill:none;stroke:#23353d;stroke-width:1.4;stroke-linecap:round;opacity:.8}#mm-companion .drone-accents .shoulder-mark{fill:url(#botgold);stroke:#f5e4b8;stroke-width:1}#mm-companion .drone-accents .cable{fill:none;stroke:#101d24;stroke-width:3;stroke-linecap:round}#mm-companion .body-bolts circle{filter:drop-shadow(0 1px 1px #000)}#mm-companion .drone-cape .cape-cloth{fill:url(#dronecape);stroke:#d9c09d;stroke-width:1.3}#mm-companion .drone-cape .cape-fold{stroke:#eccd9f;stroke-width:1.1;opacity:.62}#mm-companion[data-costume=storm] .drone-cape .cape-cloth{fill:#8b303b;stroke:#e6c9a9}#mm-companion[data-costume=illusion] .drone-cape .cape-cloth{fill:#14523d;stroke:#b0df91}#mm-companion[data-costume=storm] .mech-armor .breast{fill:#d2d8d0}#mm-companion[data-costume=illusion] .mech-armor .breast{fill:#3d7259}#mm-companion[data-costume=storm] .drone-head .optic-core{fill:#cefcff}#mm-companion[data-costume=illusion] .drone-head .optic-core{fill:#b8ff99}#mm-companion .pet-costume .helmet-cap{fill:url(#botgold);stroke:#fff0c8;stroke-width:1.6}#mm-companion .storm-helm .helmet-wings{stroke:url(#botmetal);stroke-width:5;filter:drop-shadow(0 2px 2px #0009)}#mm-companion .loki-crown .crown-antlers{stroke:url(#botgold);stroke-width:4;filter:drop-shadow(0 2px 3px #0009)}#mm-companion .crown-gem{filter:url(#botglow)}#mm-companion .equipment .equip-halo,#mm-companion .equipment .loom-ring{stroke:#bffefa;stroke-width:1.4;filter:url(#botglow)}#mm-companion .equipment .equip-disc{fill:url(#botcore);stroke:#efffff;stroke-width:1.7;filter:url(#botglow)}#mm-companion .equipment .shield-strap{fill:#2c1c1d;stroke:#e2d2b2;stroke-width:1.4}#mm-companion .equipment .shield-shell{fill:#8b2933;stroke:#f6e4ca;stroke-width:2;filter:drop-shadow(0 4px 4px #0009)}#mm-companion .equipment .shield-face{fill:url(#botmetal);stroke:#fbf8ea;stroke-width:1.3}#mm-companion .equipment .shield-star{fill:#48708b;stroke:#fff;stroke-width:1.1}#mm-companion .equipment .armor-shell{fill:url(#botmetal);stroke:#f6d98c;stroke-width:1.5;filter:drop-shadow(0 5px 5px #0009)}#mm-companion .equipment .armor-shoulder{fill:#c9a351;stroke:#fff0b4;stroke-width:1}#mm-companion .equipment .armor-core{fill:url(#botcore);stroke:#fff;stroke-width:1.3;filter:url(#botglow)}#mm-companion .equipment .hammer-head{fill:url(#botmetal);stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 4px 5px #0009)}#mm-companion .equipment .hammer-band{stroke:#49585e;stroke-width:2}#mm-companion .equipment .hammer-handle{fill:url(#botgold);stroke:#fff2ce;stroke-width:1.5}#mm-companion .equipment .loom-rays{stroke:#caffd4;stroke-width:1.2;filter:url(#botglow)}@keyframes sentinel-idle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(.25deg)}}@keyframes sentinel-travel{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.8px) rotate(-.4deg)}}@keyframes sentinel-leg{to{transform:translateY(-2px) rotate(-4deg)}}#mm-companion .mech-leg{transform-box:fill-box;transform-origin:50% 8%}#mm-companion.is-moving .rear-far,#mm-companion.is-moving .front-near{animation:sentinel-leg .68s ease-in-out infinite alternate}#mm-companion.is-moving .front-far,#mm-companion.is-moving .rear-near{animation:sentinel-leg .68s -.34s ease-in-out infinite alternate}#mm-companion .drone-head{transform-box:fill-box;transform-origin:38% 92%;animation:sentinel-scan 8s ease-in-out infinite}#mm-companion.is-moving .drone-head{animation:none}#mm-companion.is-turning .drone-head{transform:scaleX(-1)}@keyframes sentinel-scan{0%,84%,100%{transform:rotate(0)}90%{transform:rotate(-2deg)}96%{transform:rotate(2deg)}}.mm-clip-layer{position:fixed;z-index:10060;inset:0;display:grid;place-items:center;padding:18px;background:#02060bbd;backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s;pointer-events:none}.mm-clip-layer.is-visible{opacity:1;visibility:visible;pointer-events:auto}.mm-clip-panel{width:min(640px,100%);padding:16px;border:1px solid #c9e7e65e;border-radius:22px;background:linear-gradient(145deg,#11232cf7,#071218f5);color:#edf4ef;box-shadow:0 30px 100px #0009,0 0 50px #52d9df24}.mm-clip-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.mm-clip-title{margin:0;color:#bdece5;font:700 10px ui-monospace;letter-spacing:.16em}.mm-clip-close{width:34px;height:34px;border:1px solid #c9e7e655;border-radius:50%;background:#ffffff08;color:#f1f8f5;font-size:22px;line-height:1;cursor:pointer}.mm-clip-frame{overflow:hidden;aspect-ratio:16/9;border:1px solid #d3e9e633;border-radius:13px;background:#02060a}.mm-clip-frame iframe{display:block;width:100%;height:100%;border:0}.mm-clip-quote{margin:12px 0 4px;color:#f4f6ef;font:500 18px Georgia,serif}.mm-clip-info{margin:0 0 10px;color:#9bb5b3;font:600 9px ui-monospace;letter-spacing:.04em}.mm-clip-source{color:#86e4dc;font:700 9px ui-monospace;text-decoration:none}.mm-clip-source:hover{text-decoration:underline}.mm-clip-layer[aria-hidden=true]{display:none}@media(max-width:600px){.mm-clip-layer{padding:12px}.mm-clip-panel{padding:12px;border-radius:18px}.mm-clip-quote{font-size:16px}#mm-companion{width:108px!important;height:82px!important}}@media(prefers-reduced-motion:reduce){#mm-companion .mm-companion-art,#mm-companion .drone-head,#mm-companion .mech-leg{animation:none!important;transition:none!important}}";document.head.appendChild(design);var gait=document.createElement('style');gait.textContent='#mm-companion{transition:opacity .4s,transform 7.5s cubic-bezier(.18,.68,.22,1),filter .6s}#mm-relic-dock button:focus-visible{outline:2px solid #b6f4ff;outline-offset:2px;box-shadow:0 0 0 3px #69dfff2b}#mm-companion button:focus-visible{outline:2px solid #9deeff;outline-offset:2px;border-radius:44%}#mm-companion.is-moving .limb-left,#mm-companion.is-moving .foot-left{transform-box:fill-box;transform-origin:50% 0%;animation:mm-stride-left .94s ease-in-out 8}#mm-companion.is-moving .limb-right,#mm-companion.is-moving .foot-right{transform-box:fill-box;transform-origin:50% 0%;animation:mm-stride-right .94s .24s ease-in-out 8}#mm-companion.is-moving .drone-body{transform-box:fill-box;transform-origin:50% 85%;animation:mm-body-step .47s ease-in-out 16 alternate}#mm-companion.is-moving .drone-head{transform-box:fill-box;transform-origin:50% 55px;animation:mm-head-step .94s ease-in-out 8}#mm-companion.is-moving .drone-cape{transform-box:fill-box;transform-origin:15% 0;animation:mm-cape-step .58s ease-in-out 12 alternate}#mm-companion.is-moving .drone-wings{transform-box:fill-box;transform-origin:50% 50%;animation:mm-wing-step .94s ease-in-out 8}@keyframes mm-stride-left{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(9deg) translateY(-1px)}}@keyframes mm-stride-right{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-9deg) translateY(-1px)}}@keyframes mm-body-step{to{transform:translateY(-2px) rotate(.8deg)}}@keyframes mm-head-step{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg) translateY(-1px)}}@keyframes mm-cape-step{from{transform:skewY(-2deg) translateX(-1px)}to{transform:skewY(3deg) translateX(2px)}}@keyframes mm-wing-step{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}@media(prefers-reduced-motion:reduce){#mm-companion.is-moving .limb-left,#mm-companion.is-moving .limb-right,#mm-companion.is-moving .foot-left,#mm-companion.is-moving .foot-right,#mm-companion.is-moving .drone-body,#mm-companion.is-moving .drone-head,#mm-companion.is-moving .drone-cape,#mm-companion.is-moving .drone-wings{animation:none!important}}';document.head.appendChild(gait);
-var modelStyles=document.createElement('style');modelStyles.textContent="#mm-companion{width:154px!important;height:128px!important;isolation:isolate}\n#mm-companion button{overflow:visible;touch-action:manipulation}\n#mm-companion .mm-pet-render{position:absolute;inset:0;display:block;transform-origin:50% 68%;pointer-events:none}\n#mm-companion .mm-pet-model{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;background:transparent;--poster-color:transparent;filter:drop-shadow(0 8px 10px #0a142455);transition:opacity .65s,filter .6s}\n#mm-companion .mm-companion-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .5s}\n#mm-companion.has-3d-model .mm-pet-render{transform:scaleX(-1);animation:mm-scout-idle 5.6s ease-in-out infinite}\n#mm-companion.has-3d-model .mm-pet-model{opacity:1}\n#mm-companion.has-3d-model .mm-companion-art .pet-shadow,#mm-companion.has-3d-model .mm-companion-art .drone-aura,#mm-companion.has-3d-model .mm-companion-art .mech-leg,#mm-companion.has-3d-model .mm-companion-art .mech-body,#mm-companion.has-3d-model .mm-companion-art .drone-head,#mm-companion.has-3d-model .mm-companion-art .drone-accents{opacity:0}\n#mm-companion.has-3d-model .mm-companion-art .mech-armor{opacity:0}\n#mm-companion.has-3d-model[data-costume=storm] .mm-companion-art .mech-armor,#mm-companion.has-3d-model[data-costume=illusion] .mm-companion-art .mech-armor{opacity:.92}\n#mm-companion.has-3d-model[data-costume=storm] .mm-pet-model{filter:drop-shadow(0 0 13px #5ed7ffb5) drop-shadow(0 8px 10px #0a142455)}\n#mm-companion.has-3d-model[data-costume=illusion] .mm-pet-model{filter:hue-rotate(58deg) saturate(1.24) drop-shadow(0 0 14px #48ed8eb5) drop-shadow(0 8px 10px #0a142455)}\n#mm-companion.has-3d-model[data-equipment=reactor] .mm-pet-model{filter:drop-shadow(0 0 7px #7ceaff66) drop-shadow(0 8px 10px #0a142455)}\n#mm-companion.has-3d-model[data-costume=storm][data-equipment=reactor] .mm-pet-model{filter:drop-shadow(0 0 13px #5ed7ffb5) drop-shadow(0 8px 10px #0a142455)}\n#mm-companion.has-3d-model[data-costume=illusion][data-equipment=reactor] .mm-pet-model{filter:hue-rotate(58deg) saturate(1.24) drop-shadow(0 0 14px #48ed8eb5) drop-shadow(0 8px 10px #0a142455)}\n#mm-companion.has-3d-model .mm-companion-art .forge-glints{opacity:0}\n#mm-companion.has-3d-model.is-forging .mm-pet-render{animation:mm-forge-shake .18s ease-in-out 4}\n#mm-companion.has-3d-model.is-forging .mm-pet-model{animation:mm-forge-shake .18s ease-in-out 4}\n#mm-companion.is-docked{right:18px;bottom:180px}\n@keyframes mm-scout-idle{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -3px;rotate:-1deg}}\n@media(max-width:700px){#mm-companion{width:112px!important;height:94px!important}#mm-companion.is-docked{right:10px;bottom:210px}}\n@media(prefers-reduced-motion:reduce){#mm-companion.has-3d-model .mm-pet-render{animation:none!important}#mm-companion.has-3d-model .mm-pet-model{transition:none!important}}";document.head.appendChild(modelStyles);
-var clipStyles=document.createElement('style');clipStyles.textContent=".mm-clip-layer{position:fixed;inset:auto auto 18px 18px;display:block;width:min(340px,calc(100vw - 36px));padding:0;background:transparent;backdrop-filter:none;pointer-events:none;z-index:10040}.mm-clip-layer[aria-hidden=true]{display:none}.mm-clip-panel{width:100%;max-height:min(340px,calc(100vh - 36px));padding:10px;border-radius:16px;pointer-events:auto;transform:none;box-shadow:0 14px 42px #07111ea8,0 0 24px #72dfff24}.mm-clip-frame{aspect-ratio:16/9;height:auto;max-height:none}.mm-clip-panel iframe{display:block;width:100%;height:100%;border:0;border-radius:9px}.mm-clip-head{margin-bottom:6px}.mm-clip-title{font-size:9px}.mm-clip-close{width:26px;height:26px}@media(max-width:700px){.mm-clip-layer{left:8px;bottom:calc(210px + env(safe-area-inset-bottom));width:min(250px,calc(100vw - 16px))}.mm-clip-panel{padding:8px;border-radius:13px}.mm-clip-frame{aspect-ratio:16/9}}";document.head.appendChild(clipStyles);
-var modelScript=document.createElement('script');modelScript.type='module';modelScript.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js';document.head.appendChild(modelScript);
-var pet=el('div');pet.id='mm-companion';pet.dataset.costume=mode||'idle';
-var petButton=el('button');petButton.type='button';petButton.setAttribute('aria-label','Meet your three-dimensional robotic companion');petButton.title='Your companion wanders slowly along the page edges.';petButton.innerHTML='<span class="mm-pet-render">'+bot+'</span>';
-var modelView=el('model-viewer','mm-pet-model');modelView.setAttribute('alt','A metallic four-legged scout companion in a three-quarter pose');modelView.setAttribute('aria-hidden','true');modelView.setAttribute('camera-orbit','-42deg 72deg 2.85m');modelView.setAttribute('field-of-view','40deg');modelView.setAttribute('environment-image','neutral');modelView.setAttribute('exposure','1.12');modelView.setAttribute('shadow-intensity','1');modelView.setAttribute('shadow-softness','.72');modelView.setAttribute('interaction-prompt','none');modelView.setAttribute('disable-zoom','');modelView.setAttribute('loading','eager');modelView.addEventListener('load',function(){pet.classList.add('has-3d-model')});modelView.addEventListener('error',function(){pet.classList.remove('has-3d-model')});modelView.setAttribute('src',new URL('companion-assets/robot-dog.glb?v=1',scriptBase).href);petButton.firstChild.insertBefore(modelView,petButton.firstChild.firstChild);pet.appendChild(petButton);
-var petBubble=el('div','mm-companion-speech');petBubble.setAttribute('aria-live','polite');pet.appendChild(petBubble);document.body.appendChild(pet);
-var dock=el('aside');dock.id='mm-relic-dock';dock.setAttribute('aria-label','Companion powers and artifact collection');dock.appendChild(el('span','mm-dock-kicker','COMPANION / ARMORY'));var modes=el('div','mm-dock-modes');var thor=el('button','mm-dock-mode','THOR'),loki=el('button','mm-dock-mode','LOKI');thor.type=loki.type='button';thor.dataset.companionMode='storm';loki.dataset.companionMode='illusion';thor.setAttribute('aria-pressed','false');loki.setAttribute('aria-pressed','false');thor.setAttribute('aria-label','Choose Thor storm mode');loki.setAttribute('aria-label','Choose Loki time mode');modes.append(thor,loki);dock.appendChild(modes);var action=el('div','mm-magic-row'),magic=el('button','mm-magic-button','✦  MAGIC'),clipButton=el('button','mm-voice','▶ CLIP');magic.type=clipButton.type='button';magic.setAttribute('aria-label','Release the selected magic');clipButton.setAttribute('aria-label','Play official Marvel clip with original actor audio for the selected mode');action.append(magic,clipButton);dock.appendChild(action);dock.appendChild(el('div','mm-dock-kicker','PET LOADOUT / TAP TO EQUIP'));var list=el('div','mm-relic-list');list.setAttribute('aria-label','Artifact collection');dock.appendChild(list);document.body.appendChild(dock);
-var wash=el('div','mm-magic-wash'),flash=el('div','mm-storm-flash'),vignette=el('div','mm-storm-vignette');[wash,flash,vignette].forEach(function(n){n.setAttribute('aria-hidden','true');document.body.appendChild(n)});
-var loom=svg('svg',{class:'mm-time-loom',viewBox:'0 0 '+innerWidth+' '+innerHeight,preserveAspectRatio:'none','aria-hidden':'true'}),defs=svg('defs',{}),grad=svg('linearGradient',{id:'timelineGlow',x1:'0',y1:'1',x2:'1',y2:'0'});grad.append(svg('stop',{offset:'0%','stop-color':'#38bf74','stop-opacity':'.35'}),svg('stop',{offset:'48%','stop-color':'#e3ffe8'}),svg('stop',{offset:'100%','stop-color':'#76ffae','stop-opacity':'.4'}));defs.appendChild(grad);loom.appendChild(defs);document.body.appendChild(loom);
-var quote=el('div','mm-finale-quote');quote.append(el('span','mm-finale-kicker','THE LAST ACT / TIMELINE HELD'),document.createTextNode('For you, for all of us.'));quote.setAttribute('aria-live','polite');document.body.appendChild(quote);
-var clipLayer=el("div","mm-clip-layer");clipLayer.setAttribute("role","dialog");clipLayer.setAttribute("aria-modal","false");clipLayer.setAttribute("aria-hidden","true");clipLayer.setAttribute("aria-labelledby","mm-clip-title");
-var clipPanel=el("section","mm-clip-panel"),clipHead=el("div","mm-clip-head"),clipTitle=el("h2","mm-clip-title","OFFICIAL MARVEL CLIP"),clipClose=el("button","mm-clip-close","×");clipTitle.id="mm-clip-title";clipClose.type="button";clipClose.setAttribute("aria-label","Close movie clip");clipHead.append(clipTitle,clipClose);
-var clipFrame=el("div","mm-clip-frame"),clipQuote=el("p","mm-clip-quote"),clipInfo=el("p","mm-clip-info"),clipSource=el("a","mm-clip-source","Open original on YouTube");clipSource.target="_blank";clipSource.rel="noopener noreferrer";clipPanel.append(clipHead,clipFrame,clipQuote,clipInfo,clipSource);clipLayer.appendChild(clipPanel);document.body.appendChild(clipLayer);
-function closeMovieClip(){clipLayer.classList.remove("is-visible");clipLayer.setAttribute("aria-hidden","true");clipFrame.replaceChildren();clipButton.focus()}
-function playMovieClip(which){var isLoki=which==="illusion",id=isLoki?"T-MUZP_rtzE":"GlKbCEJrJwY";clipTitle.textContent=isLoki?"LOKI / ORIGINAL SERIES AUDIO":"THOR / ORIGINAL FILM AUDIO";clipQuote.textContent=isLoki?"“For you, for all of us.”":"“He’s a friend from work!”";clipInfo.textContent=isLoki?"Loki Season 2 · Official clip from Marvel Entertainment":"Thor: Ragnarok · Official clip from Marvel Entertainment";clipSource.href="https://www.youtube.com/watch?v="+id;var frame=document.createElement("iframe");frame.title=isLoki?"Official Loki clip with original actor audio":"Official Thor: Ragnarok clip with original actor audio";frame.allow="autoplay; encrypted-media; picture-in-picture; web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0";clipFrame.replaceChildren(frame);clipLayer.classList.add("is-visible");clipLayer.setAttribute("aria-hidden","false");clipClose.focus()}
-clipClose.addEventListener("click",closeMovieClip);clipLayer.addEventListener("click",function(event){if(event.target===clipLayer)closeMovieClip()});document.addEventListener("keydown",function(event){if(event.key==="Escape"&&clipLayer.classList.contains("is-visible"))closeMovieClip()});clipButton.addEventListener("click",function(){playMovieClip(mode==="illusion"?"illusion":"storm")});
-function showCaption(text,duration){petBubble.textContent=text;petBubble.classList.add("is-speaking");setTimeout(function(){petBubble.classList.remove("is-speaking")},duration||3000)}
-function render(){list.replaceChildren();items.forEach(function(item){var b=el('button','mm-relic'+(selected===item.id?' is-in-play':''));b.type='button';b.setAttribute('aria-pressed',String(selected===item.id));b.setAttribute('aria-label','Equip '+item.name+' on companion');var a=el('span','mm-relic-art');a.innerHTML=item.art;var c=el('span','mm-relic-copy');c.append(el('span','mm-relic-name',item.name),el('span','mm-relic-kind',item.kind));b.append(a,c,el('span','mm-relic-mark',selected===item.id?'EQUIPPED':'EQUIP'));b.addEventListener('click',function(){equip(item.id,true)});list.appendChild(b)})}pet.dataset.equipment=selected;render();
-function equip(id,animate){if(forgeTimer){clearTimeout(forgeTimer);forgeTimer=0}selected=items.some(function(item){return item.id===id})?id:'reactor';write(EQUIP,selected);pet.classList.remove('is-forging','is-equipping');if(selected==='mjolnir'&&animate){pet.dataset.equipment='armor';render();pet.classList.add('is-forging');forgeTimer=setTimeout(function(){pet.dataset.equipment='mjolnir';pet.classList.remove('is-forging');forgeTimer=0},1480);return}pet.dataset.equipment=selected;if(animate){pet.classList.add('is-equipping');setTimeout(function(){pet.classList.remove('is-equipping')},950)}render()}
+  if (window.__asgardSummonsReady) return;
+  window.__asgardSummonsReady = true;
 
-function setMode(next,speak){mode=next||'';pet.dataset.costume=mode||'idle';root.dataset.companion=mode||'idle';root.dataset.power=mode||'idle';write(MODE,mode);[thor,loki].forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.companionMode===mode))});document.querySelectorAll('[data-power-choice]').forEach(function(b){var on=b.dataset.powerChoice===mode;b.setAttribute('aria-pressed',String(on));if(on)b.setAttribute('data-companion-active','true');else b.removeAttribute('data-companion-active')});pet.classList.add('is-transforming');setTimeout(function(){pet.classList.remove('is-transforming')},1100)}
-thor.addEventListener('click',function(){clearMagic();setMode(mode==='storm'?'':'storm',true)});loki.addEventListener('click',function(){clearMagic();setMode(mode==='illusion'?'':'illusion',true)});document.querySelectorAll('[data-power-choice]').forEach(function(b){b.addEventListener('click',function(){clearMagic();setTimeout(function(){setMode(root.dataset.power==='storm'||root.dataset.power==='illusion'?root.dataset.power:'',true)},0)})});
+  const SUMMONS = {
+    storm: {
+      name: "Thor",
+      epithet: "THE GOD OF THUNDER",
+      quote: "“He’s a friend from work!”",
+      clip: "GlKbCEJrJwY",
+      source: "https://www.youtube.com/watch?v=GlKbCEJrJwY",
+      duration: 6200,
+      theme: "storm"
+    },
+    illusion: {
+      name: "Loki",
+      epithet: "THE GOD OF STORIES",
+      quote: "“For you, for all of us.”",
+      clip: "T-MUZP_rtzE",
+      source: "https://www.youtube.com/watch?v=T-MUZP_rtzE",
+      duration: 11200,
+      theme: "illusion"
+    },
+    magic: {
+      name: "Magic",
+      duration: 8400,
+      theme: "magic"
+    }
+  };
 
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function overlaps(a,b,p){return a.left<b.right+p&&a.right>b.left-p&&a.top<b.bottom+p&&a.bottom>b.top-p}
-function safe(p){var box={left:p.x,top:p.y,right:p.x+176,bottom:p.y+130};if(overlaps(box,dock.getBoundingClientRect(),12))return false;var nodes=document.querySelectorAll('a[href],button,input,select,textarea,[role=button],h1,h2,h3,p,nav,header,footer,.project-card,.rc-card,.orbit-card,.project-orbit');for(var i=0;i<nodes.length;i++){var n=nodes[i];if(n.closest('#mm-companion,#mm-relic-dock'))continue;var r=n.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&overlaps(box,r,9))return false}return true}
-function randomPoint(){var w=innerWidth,h=innerHeight,opts=[];for(var i=0;i<20;i++){if(Math.random()<.72)opts.push({x:18+Math.random()*Math.max(10,w-194),y:120+Math.random()*Math.max(12,h-235)});else{var edge=Math.floor(Math.random()*4);opts.push(edge===0?{x:18+Math.random()*Math.max(10,w-194),y:122+Math.random()*20}:edge===1?{x:18+Math.random()*Math.max(10,w-194),y:Math.max(120,h-126)+Math.random()*18}:edge===2?{x:18+Math.random()*24,y:130+Math.random()*Math.max(12,h-250)}:{x:Math.max(18,w-194)+Math.random()*24,y:130+Math.random()*Math.max(12,h-250)})}}for(var j=0;j<opts.length;j++){var p=opts[Math.floor(Math.random()*opts.length)];p.x=clamp(p.x,8,Math.max(8,w-184));p.y=clamp(p.y,8,Math.max(8,h-145));if(safe(p))return p}return{x:clamp(18,8,w-80),y:clamp(h-130,8,h-135)}}
-function wander(){if(finale||document.hidden||!fine||reduced)return;var p=randomPoint(),old=x;pet.classList.remove('is-curious');pet.classList.add('is-moving');pet.classList.toggle('is-turning',p.x<old);setTimeout(function(){x=p.x;y=p.y;pet.style.transform='translate3d('+x+'px,'+y+'px,0)'},180);setTimeout(function(){pet.classList.remove('is-moving')},7800)}
-var initialPoint=randomPoint();x=initialPoint.x;y=initialPoint.y;pet.style.transform='translate3d('+x+'px,'+y+'px,0)';if(fine&&!reduced&&innerWidth>700){pet.classList.add('is-visible');setTimeout(wander,5000);setInterval(wander,15000+Math.random()*5000)}else pet.classList.add('is-visible','is-docked');document.addEventListener('visibilitychange',function(){if(!document.hidden)wander()});
-window.addEventListener('resize',function(){x=clamp(x,8,innerWidth-164);y=clamp(y,8,innerHeight-136);loom.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);if(!finale&&fine&&innerWidth>700)pet.style.transform='translate3d('+x+'px,'+y+'px,0)'});
-function clearMagic(){if(stormRAF)cancelAnimationFrame(stormRAF);stormRAF=0;if(stormCanvas){stormCanvas.remove();stormCanvas=null}timelineTimers.forEach(clearTimeout);timelineTimers=[];finale=false;pet.classList.remove('is-ascendant');quote.classList.remove('is-visible');wash.classList.remove('is-active');loom.classList.remove('is-opening','is-held');flash.classList.remove('is-flashing');vignette.classList.remove('is-active');document.body.classList.remove('mm-storm-shake','mm-temporal-shake');document.querySelectorAll('.mm-storm-bolt,.mm-storm-cloud').forEach(function(n){n.remove()})}
-function later(fn,ms){timelineTimers.push(setTimeout(fn,ms))}
-function lightningPoints(ax,ay,bx,by,seed){var dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),count=Math.max(8,Math.min(24,Math.round(len/32))),s=(seed|0)||1,pts=[{x:ax,y:ay}];function rand(){s=(s*1664525+1013904223)>>>0;return s/4294967296}for(var i=1;i<count;i++){var t=i/count,o=(rand()-.5)*Math.min(86,len*.16);pts.push({x:ax+dx*t+dy/Math.max(1,len)*o,y:ay+dy*t-dx/Math.max(1,len)*o})}pts.push({x:bx,y:by});return pts}
-function pathOf(pts){return pts.map(function(p,i){return(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ')}
-function bolt(ax,ay,bx,by,delay,seed){var layer=svg('svg',{class:'mm-storm-bolt',viewBox:'0 0 '+innerWidth+' '+innerHeight,preserveAspectRatio:'none','aria-hidden':'true'}),pts=lightningPoints(ax,ay,bx,by,seed||Date.now());layer.append(svg('path',{class:'glow',d:pathOf(pts),pathLength:'1',style:'animation-delay:'+delay+'ms'}),svg('path',{class:'core',d:pathOf(pts),pathLength:'1',style:'animation-delay:'+delay+'ms'}));for(var j=0;j<3;j++){var at=pts[Math.floor(pts.length*(.3+j*.17))],angle=Math.atan2(by-ay,bx-ax)+(j%2?1:-1)*(.45+Math.random()*.45),len=45+Math.random()*80,end={x:clamp(at.x+Math.cos(angle)*len,0,innerWidth),y:clamp(at.y+Math.sin(angle)*len,0,innerHeight)};layer.appendChild(svg('path',{class:'branch',d:pathOf(lightningPoints(at.x,at.y,end.x,end.y,(seed||1)+j*61)),pathLength:'1',style:'animation-delay:'+(delay+55+j*25)+'ms'}))}document.body.appendChild(layer);setTimeout(function(){layer.remove()},1350+delay)}
-function cloud(){var s=svg('svg',{class:'mm-storm-cloud',viewBox:'0 0 1000 160',preserveAspectRatio:'none','aria-hidden':'true'}),d=svg('defs',{}),g=svg('linearGradient',{id:'cloudg',x1:'0',x2:'0',y1:'0',y2:'1'});g.append(svg('stop',{offset:'0%','stop-color':'#456f89','stop-opacity':'.9'}),svg('stop',{offset:'100%','stop-color':'#10283d','stop-opacity':'.12'}));d.appendChild(g);s.appendChild(d);for(var i=0;i<7;i++){var c=65+i*145,cy=20+(i%3)*10,r=70+(i%2)*18;s.appendChild(svg('path',{d:'M'+(c-r)+' 150Q'+(c-r-12)+' '+(cy+42)+' '+(c-20)+' '+(cy+40)+'Q'+(c-7)+' '+(cy-20)+' '+c+' '+(cy+8)+'Q'+(c+30)+' '+(cy-35)+' '+(c+48)+' '+(cy+36)+'Q'+(c+r+20)+' '+(cy+27)+' '+(c+r)+' 150Z'}))}document.body.appendChild(s);return s}
-function thunder(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{var c=new C(),len=Math.floor(c.sampleRate*2.8),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++){var t=i/len,env=Math.pow(Math.sin(Math.PI*t),.55);d[i]=(Math.random()*2-1)*env*(.45+.55*Math.sin(t*18));}var src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();src.buffer=buf;filter.type='lowpass';filter.frequency.setValueAtTime(180,c.currentTime);filter.frequency.exponentialRampToValueAtTime(58,c.currentTime+2.5);gain.gain.setValueAtTime(.62,c.currentTime);gain.gain.exponentialRampToValueAtTime(.001,c.currentTime+2.8);src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start();src.onended=function(){c.close()}}catch(e){}}
-function cinematicStorm(targets){
-var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true}),dpr=Math.min(window.devicePixelRatio||1,1.45),w=0,h=0,start=performance.now(),bolts=[],rain=[],strike=0,nextStrike=90,limit=reduced?1:3,duration=reduced?1100:4700;
-canvas.className='mm-storm-film';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);stormCanvas=canvas;
-function resize(){w=innerWidth;h=innerHeight;canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);rain=Array.from({length:reduced?0:112},function(){return{x:Math.random()*w,y:Math.random()*h,v:5+Math.random()*13,l:12+Math.random()*34,a:.14+Math.random()*.42}})}
-function pathPoints(x1,y1,x2,y2,amount){var dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),n=Math.max(9,Math.min(28,Math.round(len/24))),pts=[{x:x1,y:y1}];for(var i=1;i<n;i++){var t=i/n,j=(Math.random()-.5)*Math.min(amount||76,len*.17);pts.push({x:x1+dx*t+dy/Math.max(len,1)*j,y:y1+dy*t-dx/Math.max(len,1)*j})}pts.push({x:x2,y:y2});return pts}
-function stroke(points,width,color,glow){ctx.beginPath();points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.shadowColor=glow||color;ctx.shadowBlur=width>3?28:12;ctx.stroke();ctx.shadowBlur=0}
-function makeStrike(p){var sx=w*(.12+Math.random()*.76),sy=22+Math.random()*88,pts=pathPoints(sx,sy,p.x,p.y,Math.max(22,Math.min(110,w*.065))),branches=[];for(var j=0;j<3;j++){var at=pts[Math.floor(pts.length*(.2+Math.random()*.65))],angle=Math.atan2(p.y-sy,p.x-sx)+(Math.random()-.5)*2.1,len=42+Math.random()*Math.min(170,h*.22);branches.push(pathPoints(at.x,at.y,Math.max(0,Math.min(w,at.x+Math.cos(angle)*len)),Math.max(0,Math.min(h,at.y+Math.sin(angle)*len)),28))}bolts.push({pts:pts,branches:branches,born:performance.now(),life:1050,x:p.x,y:p.y});if(p.n){p.n.classList.add('mm-storm-target');setTimeout(function(){p.n.classList.remove('mm-storm-target')},700)}}
-var cloudCanvas=null;function cloudGrid(cols,rows,seed){var s=seed>>>0,data=new Float32Array(cols*rows);for(var i=0;i<data.length;i++){s=(s*1664525+1013904223)>>>0;data[i]=s/4294967296}return{cols:cols,rows:rows,data:data}}function cloudSample(g,u,v){var x=Math.max(0,Math.min(g.cols-1,u*(g.cols-1))),y=Math.max(0,Math.min(g.rows-1,v*(g.rows-1))),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(g.cols-1,x0+1),y1=Math.min(g.rows-1,y0+1),tx=x-x0,ty=y-y0;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);var a=g.data[y0*g.cols+x0]*(1-tx)+g.data[y0*g.cols+x1]*tx,b=g.data[y1*g.cols+x0]*(1-tx)+g.data[y1*g.cols+x1]*tx;return a*(1-ty)+b*ty}function buildCloudTexture(){var cw=Math.max(512,Math.min(1440,Math.round(w*.86))),ch=300,cloud=document.createElement('canvas');cloud.width=cw;cloud.height=ch;var cc=cloud.getContext('2d'),im=cc.createImageData(cw,ch),d=im.data,grids=[cloudGrid(8,3,37),cloudGrid(16,6,79),cloudGrid(32,12,131),cloudGrid(64,24,197),cloudGrid(128,48,263)],weights=[.42,.27,.16,.1,.05];for(var py=0;py<ch;py++){var v=py/(ch-1),fade=1-Math.max(0,Math.min(1,(v-.48)/.48));for(var px=0;px<cw;px++){var u=px/(cw-1),n=0,fine=0;for(var o=0;o<grids.length;o++){var sample=cloudSample(grids[o],u,v);n+=sample*weights[o];if(o===grids.length-1)fine=sample}var cut=.435+v*.075,density=Math.max(0,Math.min(1,(n-cut)*5.2)),silver=Math.max(0,Math.min(1,(n*.95+fine*.16-.38)*1.6)),alpha=Math.round(density*fade*(82+silver*98)),k=(py*cw+px)*4;d[k]=Math.round(39+silver*51);d[k+1]=Math.round(62+silver*69);d[k+2]=Math.round(82+silver*82);d[k+3]=alpha}}cc.putImageData(im,0,0);cloudCanvas=cloud}function drawClouds(t){if(!cloudCanvas)buildCloudTexture();var height=Math.min(h*.52,450),drift=reduced?0:((t-start)*5.5)%(w||1);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.84;ctx.drawImage(cloudCanvas,-drift,0,w,height);ctx.drawImage(cloudCanvas,w-drift,0,w,height);var shade=ctx.createLinearGradient(0,0,0,height);shade.addColorStop(0,'rgba(5,13,25,.48)');shade.addColorStop(.28,'rgba(12,31,47,.34)');shade.addColorStop(.72,'rgba(22,61,82,.14)');shade.addColorStop(1,'rgba(24,67,88,0)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,height);ctx.restore()}
-function frame(now){if(!stormCanvas||stormCanvas!==canvas)return;var elapsed=now-start;ctx.clearRect(0,0,w,h);drawClouds(now);ctx.save();ctx.lineWidth=1;rain.forEach(function(drop){drop.y+=drop.v;drop.x+=drop.v*.16;if(drop.y>h+20){drop.y=-drop.l;drop.x=Math.random()*w}ctx.strokeStyle="rgba(170,220,255,"+drop.a+")";ctx.beginPath();ctx.moveTo(drop.x,drop.y);ctx.lineTo(drop.x-3,drop.y+drop.l);ctx.stroke()});ctx.restore();if(strike<limit&&now-start>nextStrike){var target=targets.length?targets[strike%targets.length]:{x:w*.5,y:h*.67};makeStrike(target);strike++;nextStrike=elapsed+520+Math.random()*360}bolts=bolts.filter(function(b){return now-b.born<b.life});bolts.forEach(function(b){var age=now-b.born,fade=Math.max(0,1-age/b.life);ctx.save();ctx.globalAlpha=fade;stroke(b.pts,13,'rgba(38,177,255,.88)','#35bfff');stroke(b.pts,6,'rgba(110,222,255,1)','#8ceaff');stroke(b.pts,2.7,'rgba(255,255,255,1)','#fff');b.branches.forEach(function(q){stroke(q,4,'rgba(77,205,255,.98)','#60deff');stroke(q,1.7,'rgba(240,253,255,1)','#fff')});var halo=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,90);halo.addColorStop(0,'rgba(185,245,255,.4)');halo.addColorStop(1,'rgba(88,201,255,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(b.x,b.y,90,0,Math.PI*2);ctx.fill();ctx.restore()});if(bolts.some(function(b){return now-b.born<100})){ctx.fillStyle='rgba(201,240,255,.15)';ctx.fillRect(0,0,w,h)}if(elapsed<duration)stormRAF=requestAnimationFrame(frame);else{canvas.remove();if(stormCanvas===canvas)stormCanvas=null;stormRAF=0}}
-resize();window.addEventListener('resize',resize,{passive:true});stormRAF=requestAnimationFrame(frame);setTimeout(function(){window.removeEventListener('resize',resize)},5100)
-}
-function storm(){clearMagic();thunder();active='mjolnir';equip('mjolnir',true);if(!reduced)document.body.classList.add('mm-storm-shake');vignette.classList.add('is-active');var targets=[],headline=document.querySelector('main h1');if(headline&&headline.getClientRects().length){var hr=headline.getBoundingClientRect();targets.push({x:hr.left+hr.width*.54,y:hr.top+hr.height*.48,n:headline})}document.querySelectorAll('a[href],button:not(:disabled),input,select,textarea,[role=button],.project-card,.rc-card,h1,h2').forEach(function(n){if(n.closest('#mm-relic-dock,#mm-companion,.mm-artifact-stage')||!n.getClientRects().length)return;var r=n.getBoundingClientRect();if(r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth)targets.push({x:r.left+r.width/2,y:r.top+r.height/2,n:n})});var featured=targets.shift();targets.sort(function(){return Math.random()-.5});if(featured)targets.unshift(featured);cinematicStorm(targets.slice(0,20));setTimeout(function(){document.body.classList.remove('mm-storm-shake');vignette.classList.remove('is-active')},1800);showCaption('He’s a friend from work!',3200);pet.classList.add('is-excited');setTimeout(function(){pet.classList.remove('is-excited')},1100)}
-function timeline(){clearMagic();finale=true;pet.classList.add('is-ascendant');wash.classList.add('is-active');loom.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);var cx=innerWidth/2,cy=innerHeight/2;loom.replaceChildren();var defs=svg('defs',{}),g=svg('linearGradient',{id:'timelineGlow',x1:'0',y1:'1',x2:'1',y2:'0'});g.append(svg('stop',{offset:'0%','stop-color':'#38bf74','stop-opacity':'.35'}),svg('stop',{offset:'48%','stop-color':'#e3ffe8'}),svg('stop',{offset:'100%','stop-color':'#76ffae','stop-opacity':'.45'}));var core=svg('radialGradient',{id:'timelineCore',cx:'50%',cy:'50%',r:'50%'});core.append(svg('stop',{offset:'0%','stop-color':'#eaffef','stop-opacity':'.52'}),svg('stop',{offset:'20%','stop-color':'#68ff9e','stop-opacity':'.28'}),svg('stop',{offset:'62%','stop-color':'#24b864','stop-opacity':'.08'}),svg('stop',{offset:'100%','stop-color':'#0b4b2a','stop-opacity':'0'}));defs.appendChild(core);loom.appendChild(defs);var coreRadius=Math.min(innerWidth,innerHeight)*.14;loom.append(svg('circle',{class:'loom-vortex',cx:cx,cy:cy,r:coreRadius,style:'fill:url(#timelineCore)'}),svg('circle',{class:'loom-vortex-core',cx:cx,cy:cy,r:coreRadius*.56}));var rings=svg('g',{});[.14,.23,.34,.45].forEach(function(s,i){var r=Math.min(innerWidth,innerHeight)*s;rings.appendChild(svg('ellipse',{class:'loom-ring',cx:cx,cy:cy,rx:r,ry:r*(.55+i*.08),transform:'rotate('+(i*39-35)+' '+cx+' '+cy+')',style:'animation-delay:'+(i*-.8)+'s'}))});loom.appendChild(rings);var group=svg('g',{}),nodes=Array.from(document.querySelectorAll('main h1,main h2,main a[href],main button:not(:disabled),.project-card,.project-orbit')).filter(function(n){return n.getClientRects().length}).slice(0,22).map(function(n){var r=n.getBoundingClientRect();return{x:clamp(r.left+r.width/2,12,innerWidth-12),y:clamp(r.top+r.height/2,12,innerHeight-12)}});for(var i=0;i<Math.max(18,nodes.length);i++){var a=Math.PI*2*i/Math.max(18,nodes.length),p=nodes[i]||{x:cx+Math.cos(a)*innerWidth*.42,y:cy+Math.sin(a)*innerHeight*.42},bend=(i%2?1:-1)*(60+i%5*21),c1x=cx+Math.cos(a+.55)*(Math.min(innerWidth,innerHeight)*.18+bend),c1y=cy+Math.sin(a+.55)*(Math.min(innerWidth,innerHeight)*.16-bend*.3),c2x=p.x+Math.cos(a-.8)*70,c2y=p.y+Math.sin(a-.8)*62;group.appendChild(svg('path',{class:'loom-thread',d:'M'+cx+' '+cy+' C'+c1x+' '+c1y+' '+c2x+' '+c2y+' '+p.x+' '+p.y,pathLength:'1',style:'animation-delay:'+(i*45)+'ms'}));if(i%2===0){var mx=(cx+p.x)/2,my=(cy+p.y)/2,ta=a+(i%4===0?.8:-.75),ex=clamp(mx+Math.cos(ta)*55,4,innerWidth-4),ey=clamp(my+Math.sin(ta)*50,4,innerHeight-4);group.appendChild(svg('path',{class:'loom-thread branch',d:'M'+mx+' '+my+' Q'+(mx+Math.cos(ta)*23)+' '+(my+Math.sin(ta)*23)+' '+ex+' '+ey,pathLength:'1',style:'animation-delay:'+(i*48+230)+'ms'}))}group.appendChild(svg('circle',{class:'loom-node',cx:p.x,cy:p.y,r:3,style:'animation-delay:'+(600+i*28)+'ms'}))}loom.appendChild(group);loom.classList.add('is-opening');quote.classList.add('is-visible');active='loom';equip('loom',true);document.body.classList.add('mm-temporal-shake');later(function(){document.body.classList.remove('mm-temporal-shake')},650);later(function(){loom.classList.add('is-held');loom.classList.remove('is-opening')},3600);later(function(){finale=false;pet.classList.remove('is-ascendant');quote.classList.remove('is-visible');later(function(){loom.classList.remove('is-held');wash.classList.remove('is-active')},1600);wander()},9800)}
-magic.addEventListener('click',function(){if(mode==='illusion'){timeline();playMovieClip('illusion')}else{if(!mode)setMode('storm',false);storm();playMovieClip('storm')}});
-petButton.addEventListener('click',function(){pet.classList.add('is-excited');setTimeout(function(){pet.classList.remove('is-excited')},900)});
-document.addEventListener('pointerdown',function(e){if(mode==='storm'&&e.button===0&&!e.target.closest('#mm-relic-dock,#mm-companion')&&e.target.closest('a[href],button:not(:disabled),input,select,textarea,[role=button]'))bolt(Math.random()*innerWidth,-8,e.clientX,e.clientY,0,Date.now())},true);
-if(mode==='storm')setMode('storm',false);if(mode==='illusion')setMode('illusion',false);
-document.addEventListener('pointermove',function(e){if(!fine||document.hidden)return;var r=pet.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),near=Math.hypot(dx,dy)<250&&!e.target.closest('#mm-companion,#mm-relic-dock');pet.classList.toggle('is-curious',near);if(near){pet.style.setProperty('--pet-look-x',dx<0?'-1':'1');pet.style.setProperty('--pet-look-y',dy<0?'-1':'1')}},{passive:true});
-}());
+  const MODE_KEY = "mm-asgard-active-character-v2";
+  let selectedCharacter = null;
+  try {
+    const storedMode = sessionStorage.getItem(MODE_KEY);
+    if (storedMode === "storm" || storedMode === "illusion") selectedCharacter = storedMode;
+  } catch (error) {
+    /* The buttons still work when session storage is unavailable. */
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const css = `
+    .mythic-console{width:min(100%,520px);margin-top:22px;padding:13px 14px 10px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 18px 46px rgba(0,0,0,.14);backdrop-filter:blur(16px)}
+    .mythic-console[hidden]{display:none!important}
+    .mythic-console-heading{display:flex;justify-content:space-between;gap:10px;margin:0 2px 9px;color:var(--muted);font:600 8px/1.4 var(--mono);letter-spacing:.15em}
+    .mythic-mode-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .mythic-mode,.mythic-dock-button{display:flex;min-height:49px;align-items:center;gap:10px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--mode-color) 32%,var(--line));border-radius:12px;color:var(--ink);background:linear-gradient(145deg,color-mix(in srgb,var(--surface-strong) 92%,transparent),color-mix(in srgb,var(--bg-soft) 86%,transparent));text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+    .mythic-mode:hover,.mythic-dock-button:hover{transform:translateY(-2px);border-color:var(--mode-color);box-shadow:0 9px 25px color-mix(in srgb,var(--mode-color) 16%,transparent)}
+    .mythic-mode:focus-visible,.mythic-dock-button:focus-visible,.mythic-close:focus-visible{outline:2px solid var(--mode-color,var(--accent));outline-offset:3px}
+    .mythic-mode svg,.mythic-dock-button svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:var(--mode-color);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+    .mythic-mode span,.mythic-dock-button span{display:grid;gap:3px;min-width:0}
+    .mythic-mode strong,.mythic-dock-button strong{font:700 9px/1.2 var(--mono);letter-spacing:.13em}
+    .mythic-mode small,.mythic-dock-button small{color:var(--muted);font:500 7px/1.2 var(--mono);letter-spacing:.08em}
+    .mythic-mode i{width:6px;height:6px;margin-left:auto;border-radius:50%;background:var(--mode-color);box-shadow:0 0 12px var(--mode-color)}
+    .mythic-mode[data-power-choice=storm],.mythic-dock-button[data-power-choice=storm]{--mode-color:#a6eaff}
+    .mythic-mode[data-power-choice=illusion],.mythic-dock-button[data-power-choice=illusion]{--mode-color:#8ef0c5}
+    .mythic-mode[data-power-choice=magic],.mythic-dock-button[data-power-choice=magic]{--mode-color:#d8b4ff}
+    .mythic-mode[aria-pressed=true],.mythic-dock-button[aria-pressed=true]{border-color:var(--mode-color);background:color-mix(in srgb,var(--mode-color) 13%,var(--surface));box-shadow:inset 0 0 24px color-mix(in srgb,var(--mode-color) 8%,transparent),0 0 20px color-mix(in srgb,var(--mode-color) 12%,transparent)}
+    .mythic-mode[aria-pressed=true] i{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--mode-color) 16%,transparent),0 0 12px var(--mode-color)}
+    .mythic-status{min-height:12px;margin:8px 2px 0;color:var(--muted);font:500 8px/1.5 var(--mono);letter-spacing:.025em}
+    .mythic-dock{pointer-events:none;--surface:#101c22;--surface-strong:#193039;--bg-soft:#0c171d;--ink:#f0f4ef;--muted:#aab8b6;--line:rgba(215,232,226,.19);--accent:#a8d9ca;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2050;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:min(246px,calc(100vw - 24px));padding:5px;border:1px solid color-mix(in srgb,var(--line) 90%,transparent);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+    .mythic-dock.is-temporary{display:none!important}
+    body.mythic-portal-open .mythic-dock.is-temporary{display:grid!important}
+    .mythic-dock-button{pointer-events:auto;min-width:0;min-height:38px;justify-content:center;gap:5px;padding:5px 6px;border-radius:10px}
+    .mythic-dock-button svg{width:15px;height:15px}
+    .mythic-dock-button strong{font-size:7px;letter-spacing:.08em}.mythic-dock-button small{display:none}
+    .mythic-canvas{position:fixed;z-index:1600;inset:0;width:100vw;height:100vh;pointer-events:none;contain:strict}
+    .mythic-portal{--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--display:"Cormorant Garamond",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif;position:fixed;z-index:1900;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 48px);width:min(340px,calc(100vw - 24px));max-height:calc(100svh - 84px);overflow:visible;pointer-events:none;animation:mythic-portal-in .32s ease-out both}
+    .mythic-portal[hidden]{display:none!important}
+    .mythic-portal-card{position:relative;width:100%;max-height:calc(100svh - 84px);padding:12px;overflow:auto;border:1px solid rgba(207,226,226,.22);border-radius:17px;color:#f2f6f3;background:linear-gradient(140deg,rgba(15,27,32,.97),rgba(12,20,25,.94));box-shadow:0 20px 60px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);isolation:isolate;pointer-events:auto;overscroll-behavior:contain}
+    .mythic-portal-card::before{position:absolute;z-index:-1;inset:0;content:"";opacity:.8;background:radial-gradient(ellipse at 90% 4%,color-mix(in srgb,var(--portal-color) 24%,transparent),transparent 36%),linear-gradient(120deg,transparent 28%,color-mix(in srgb,var(--portal-color) 6%,transparent),transparent 72%)}
+    .mythic-portal[data-mode=storm]{--portal-color:#82ddff}.mythic-portal[data-mode=illusion]{--portal-color:#75e3a7}
+    .mythic-portal-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:9px;color:#a9b8b7;font:600 7px/1.4 var(--mono);letter-spacing:.13em}
+    .mythic-portal-signal{display:inline-flex;align-items:center;gap:9px}.mythic-portal-signal::before{width:7px;height:7px;border-radius:50%;content:"";background:var(--portal-color);box-shadow:0 0 14px var(--portal-color)}
+    .mythic-close{display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border:1px solid rgba(255,255,255,.18);border-radius:50%;color:#eef5f3;background:rgba(255,255,255,.055);font:400 18px/1 var(--sans);cursor:pointer;transition:background .2s ease,transform .2s ease}
+    .mythic-close:hover{transform:rotate(90deg);background:rgba(255,255,255,.14)}
+    .mythic-portal-layout{display:grid;grid-template-columns:1fr;align-items:start;gap:9px}
+    .mythic-player-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid color-mix(in srgb,var(--portal-color) 38%,rgba(255,255,255,.15));border-radius:10px;background:#020507;box-shadow:0 10px 28px rgba(0,0,0,.3),0 0 22px color-mix(in srgb,var(--portal-color) 12%,transparent)}
+    .mythic-player-frame iframe{display:block;width:100%;height:100%;border:0}
+    .mythic-portal-copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}.mythic-portal-kicker{grid-column:1/-1;margin:0;color:var(--portal-color);font:600 6px/1.3 var(--mono);letter-spacing:.12em}
+    .mythic-portal-copy h2{margin:0;color:#f4f5ee;font:600 29px/.92 var(--display,Georgia,serif);letter-spacing:-.055em}
+    .mythic-portal-copy h2 span{display:block;margin-top:4px;color:var(--portal-color);font:500 6px/1.3 var(--mono);letter-spacing:.11em}
+    .mythic-quote{grid-column:1;margin:3px 0 0;padding-left:7px;border-left:1px solid var(--portal-color);color:#f1f1e9;font:italic 500 12px/1.2 var(--display,Georgia,serif)}
+    .mythic-portal-note{display:none}
+    .mythic-source{grid-column:2;grid-row:2/4;display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--portal-color);font:600 6px/1.4 var(--mono);letter-spacing:.04em;text-decoration:none}
+    .mythic-source:hover{text-decoration:underline;text-underline-offset:4px}
+    .mythic-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+    .mythic-portal-foot{display:none}
+    .mythic-portal-foot span:last-child{color:var(--portal-color)}
+    html[data-power=storm] .mythic-console,html[data-power=storm] .mythic-dock{border-color:color-mix(in srgb,#82ddff 48%,var(--line))}
+    html[data-power=illusion] .mythic-console,html[data-power=illusion] .mythic-dock{border-color:color-mix(in srgb,#75e3a7 48%,var(--line))}
+    html[data-power=magic] .mythic-console,html[data-power=magic] .mythic-dock{border-color:color-mix(in srgb,#d8b4ff 52%,var(--line))}
+    html[data-power=storm] .site-header,html[data-power=storm] .site-nav{box-shadow:0 1px 0 color-mix(in srgb,#a6eaff 25%,transparent)}
+    html[data-power=illusion] body{background-color:color-mix(in srgb,var(--bg,#10151a) 82%,#17432f);transition:background-color 1.2s ease}
+    html[data-power=illusion] .project-card,html[data-power=illusion] .course-card,html[data-power=illusion] .skill-group{border-color:color-mix(in srgb,var(--line,rgba(255,255,255,.14)) 78%,#62dda0);transition:border-color .7s ease,box-shadow .7s ease}
+    html[data-power=storm] .project-card,html[data-power=storm] .course-card,html[data-power=storm] .skill-group{border-color:color-mix(in srgb,var(--line,rgba(255,255,255,.14)) 74%,#7bddfa);transition:border-color .25s ease,box-shadow .25s ease}
+    html[data-power=magic] body{background-color:color-mix(in srgb,var(--bg,#10151a) 83%,#34224f);transition:background-color 1s ease}
+    .mythic-thunder-shake{animation:mythic-thunder-shake .38s cubic-bezier(.36,.07,.19,.97) both}
+    @keyframes mythic-portal-in{from{opacity:0}to{opacity:1}}
+    @keyframes mythic-thunder-shake{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-2px,1px,0)}38%{transform:translate3d(2px,-1px,0)}59%{transform:translate3d(-1px,1px,0)}78%{transform:translate3d(1px,0,0)}}
+    @media(max-width:780px){body.mythic-dock-page{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
+    @media(max-width:430px){.mythic-console{margin-top:18px;padding:10px}.mythic-console-heading{font-size:6px}.mythic-mode{min-height:43px;gap:5px;padding:6px}.mythic-mode svg{width:15px;height:15px}.mythic-mode strong{font-size:7px}.mythic-mode small{font-size:5px;letter-spacing:.025em}.mythic-dock{right:9px;bottom:max(9px,env(safe-area-inset-bottom));width:min(192px,calc(100vw - 18px));padding:4px}.mythic-dock-button{min-height:34px;gap:3px;padding-inline:3px}.mythic-dock-button svg{width:13px;height:13px}.mythic-dock-button strong{font-size:6px}.mythic-portal{right:10px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 45px);width:min(232px,calc(100vw - 20px));max-height:calc(100svh - 70px)}.mythic-portal-card{max-height:calc(100svh - 70px);padding:9px;border-radius:13px}.mythic-portal-copy h2{font-size:25px}}
+    @media(prefers-reduced-motion:reduce){.mythic-mode,.mythic-dock-button,.mythic-close,.mythic-portal{transition:none;animation:none}.mythic-thunder-shake{animation:none}}
+  `;
+
+  const style = document.createElement("style");
+  style.id = "asgard-summons-styles";
+  style.textContent = css;
+  document.head.append(style);
+
+  const icon = {
+    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 5.8 13h5.1l-.7 8.5L18.2 11h-5.1l.1-8.5Z"/></svg>',
+    illusion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1 14 8l5.2 1-3.8 3.7.9 5.3-4.3-2.5-4.5 2.4.9-5.1-3.7-3.8 5.2-.8L12 3.1Z"/><path d="m18.8 2.6 1.2 2.5 2.4.5-1.8 1.8.4 2.4-2.2-1.2-2.2 1.2.4-2.4-1.8-1.8 2.5-.4 1.1-2.6Z"/></svg>',
+    magic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.65 6.35L20 5l-3.35 6.35L23 13l-6.35 1.65L20 21l-6.35-3.35L12 24l-1.65-6.35L4 21l3.35-6.35L1 13l6.35-1.65L4 5l6.35 3.35L12 2Z" transform="translate(0 -1)"/></svg>'
+  };
+
+  let dock = null;
+  const consolePanel = document.getElementById("mythic-console");
+  if (consolePanel) consolePanel.hidden = false;
+  else document.body.classList.add("mythic-dock-page");
+  dock = document.createElement("aside");
+  dock.className = "mythic-dock" + (consolePanel ? " is-temporary" : "");
+  dock.setAttribute("aria-label", "Thor, Loki and page magic controls");
+  dock.innerHTML = `
+    <button class="mythic-dock-button" type="button" data-power-choice="storm" aria-label="Summon or dismiss Thor's storm" aria-pressed="false">${icon.storm}<span><strong>THOR</strong></span></button>
+    <button class="mythic-dock-button" type="button" data-power-choice="illusion" aria-label="Summon or dismiss Loki's timelines" aria-pressed="false">${icon.illusion}<span><strong>LOKI</strong></span></button>
+    <button class="mythic-dock-button" type="button" data-power-choice="magic" aria-label="Trigger full-page magic" aria-pressed="false">${icon.magic}<span><strong>MAGIC</strong></span></button>
+    <span id="mythic-global-status" class="mythic-sr-only" role="status" aria-live="polite"></span>`;
+  document.body.append(dock);
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "mythic-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.hidden = true;
+  document.body.append(canvas);
+  const ctx = canvas.getContext("2d", { alpha: true });
+
+  const portal = document.createElement("section");
+  portal.className = "mythic-portal";
+  portal.hidden = true;
+  portal.setAttribute("role", "region");
+  portal.setAttribute("aria-labelledby", "mythic-title");
+  portal.innerHTML = `
+    <div class="mythic-portal-card">
+      <div class="mythic-portal-top"><span class="mythic-portal-signal">FIELD OPEN / ASGARDIAN ARCHIVE</span><button class="mythic-close" type="button" aria-label="Close summon">×</button></div>
+      <div class="mythic-portal-layout">
+        <div class="mythic-player-frame"><iframe title="Official Marvel movie scene" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="origin" allowfullscreen></iframe></div>
+        <div class="mythic-portal-copy"><p class="mythic-portal-kicker">SUMMONED INTO THE FIELD</p><h2 id="mythic-title">Thor<span>THE GOD OF THUNDER</span></h2><blockquote class="mythic-quote">“He’s a friend from work!”</blockquote><p class="mythic-portal-note">The original scene and actor’s voice play from Marvel’s official YouTube channel. If playback does not start, press play in the video.</p><a class="mythic-source" href="#" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL CLIP <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <div class="mythic-portal-foot"><span>VISUAL EFFECT ACTIVE ACROSS THE PAGE</span><span>ESC OR CLOSE TO RETURN</span></div>
+    </div>`;
+  document.body.append(portal);
+
+  const iframe = portal.querySelector("iframe");
+  const title = portal.querySelector("#mythic-title");
+  const quote = portal.querySelector(".mythic-quote");
+  const epithet = portal.querySelector(".mythic-portal-copy h2 span");
+  const source = portal.querySelector(".mythic-source");
+  const status = document.getElementById("mythic-status");
+  const closeButton = portal.querySelector(".mythic-close");
+  let restoreFocus = null;
+  let activePower = null;
+  let frameId = 0;
+  let effectTimer = 0;
+  let strikeTimer = 0;
+  let effectStarted = 0;
+  let effectEnds = 0;
+  let dpr = 1;
+  let width = 0;
+  let height = 0;
+  let bolts = [];
+  let timelines = [];
+  let particles = [];
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas, { passive: true });
+  resizeCanvas();
+
+  function random(min, max) { return min + Math.random() * (max - min); }
+  function setStatus(message) {
+    if (status) status.textContent = message;
+    const announcement = document.getElementById("mythic-global-status");
+    if (announcement) announcement.textContent = message;
+  }
+
+  function createBolt(startX, startY, endX, endY, segments, widthScale) {
+    const points = [{ x: startX, y: startY }];
+    for (let i = 1; i < segments; i++) {
+      const t = i / segments;
+      const baseX = startX + (endX - startX) * t;
+      const baseY = startY + (endY - startY) * t;
+      const envelope = Math.sin(Math.PI * t) * width * .105;
+      points.push({ x: baseX + random(-envelope, envelope), y: baseY + random(-13, 13) });
+    }
+    points.push({ x: endX, y: endY });
+    bolts.push({ points, born: performance.now(), life: random(420, 620), weight: widthScale || 1, branch: false });
+
+    for (let i = 2; i < points.length - 2; i += Math.floor(random(2, 4))) {
+      const origin = points[i];
+      const direction = Math.random() < .5 ? -1 : 1;
+      const length = random(width * .055, width * .18);
+      const branchEnd = { x: origin.x + direction * length, y: origin.y + length * random(.22, .72) };
+      const branch = [origin];
+      for (let j = 1; j <= 3; j++) {
+        const t = j / 3;
+        branch.push({ x: origin.x + (branchEnd.x - origin.x) * t + random(-10, 10), y: origin.y + (branchEnd.y - origin.y) * t });
+      }
+      bolts.push({ points: branch, born: performance.now(), life: random(260, 410), weight: widthScale * .37, branch: true });
+    }
+  }
+
+  function stormStrike(target) {
+    const x = target ? Math.max(0, Math.min(width, target.x + random(-width * .1, width * .1))) : random(width * .08, width * .92);
+    const endX = target ? target.x : Math.max(width * .025, Math.min(width * .975, x + random(-width * .22, width * .22)));
+    const endY = target ? target.y : random(height * .48, height * .97);
+    createBolt(x, -10, endX, endY, 15, random(1.7, 3.2));
+    if (!target && Math.random() > .4) {
+      const x2 = random(width * .02, width * .98);
+      createBolt(x2, -8, x2 + random(-width * .09, width * .09), random(height * .26, height * .7), 11, .85);
+    }
+    if (!reduceMotion.matches) {
+      document.documentElement.classList.remove("mythic-thunder-shake");
+      void document.documentElement.offsetWidth;
+      document.documentElement.classList.add("mythic-thunder-shake");
+      window.setTimeout(() => document.documentElement.classList.remove("mythic-thunder-shake"), 420);
+    }
+  }
+
+  function edgeAnchors() {
+    const pts = [];
+    const count = Math.max(34, Math.min(72, Math.round((width + height) / 20)));
+    const perimeter = 2 * (width + height);
+    for (let i = 0; i < count; i++) {
+      let n = ((i + random(-.22, .22)) / count) * perimeter;
+      let x, y;
+      if (n < width) { x = n; y = random(-8, 12); }
+      else if ((n -= width) < height) { x = width + random(-12, 8); y = n; }
+      else if ((n -= height) < width) { x = width - n; y = height + random(-8, 12); }
+      else { n -= width; x = random(-12, 8); y = height - n; }
+      pts.push({ x, y });
+    }
+    document.querySelectorAll("a,button,[role=button],input,select,textarea").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width) {
+        pts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }
+    });
+    return pts;
+  }
+
+  function setupTimelines(origin) {
+    const cx = width / 2;
+    const cy = height * .49;
+    const anchors = edgeAnchors();
+    if (origin) anchors.push({ x: origin.x, y: origin.y });
+    timelines = anchors.map((point, i) => {
+      const bend = random(-.27, .27);
+      const dx = cx - point.x;
+      const dy = cy - point.y;
+      const control1 = { x: point.x + dx * random(.25, .48) + bend * height, y: point.y + dy * .28 - bend * width * .22 };
+      const control2 = { x: cx - dx * random(.1, .3) - bend * height * .5, y: cy - dy * random(.1, .25) + bend * width * .13 };
+      return { from: point, c1: control1, c2: control2, to: { x: cx, y: cy }, delay: random(0, 950), width: random(.6, 1.75), phase: random(0, Math.PI * 2), hue: Math.random() };
+    });
+    particles = Array.from({ length: 62 }, () => ({ angle: random(0, Math.PI * 2), radius: random(12, Math.max(width, height) * .48), speed: random(.00018, .00065), size: random(.5, 2.1), alpha: random(.2, .72) }));
+  }
+
+  function cubic(a, b, c, d, t) {
+    const mt = 1 - t;
+    return { x: mt * mt * mt * a.x + 3 * mt * mt * t * b.x + 3 * mt * t * t * c.x + t * t * t * d.x,
+      y: mt * mt * mt * a.y + 3 * mt * mt * t * b.y + 3 * mt * t * t * c.y + t * t * t * d.y };
+  }
+
+  function drawThunder(now, progress) {
+    const wash = ctx.createRadialGradient(width * .53, height * .4, 0, width * .53, height * .4, Math.max(width, height) * .82);
+    wash.addColorStop(0, `rgba(100, 192, 222, ${.035 + progress * .035})`);
+    wash.addColorStop(.68, "rgba(24, 86, 120, .025)");
+    wash.addColorStop(1, "rgba(2, 9, 18, .11)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, width, height);
+
+    bolts = bolts.filter((bolt) => now - bolt.born < bolt.life);
+    bolts.forEach((bolt) => {
+      const age = (now - bolt.born) / bolt.life;
+      const alpha = Math.sin(Math.PI * age) * (bolt.branch ? .6 : .95);
+      if (alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(bolt.points[0].x, bolt.points[0].y);
+      bolt.points.slice(1).forEach((point) => ctx.lineTo(point.x, point.y));
+      ctx.strokeStyle = "#85dfff";
+      ctx.lineWidth = bolt.weight * (bolt.branch ? 3.2 : 5.3);
+      ctx.shadowBlur = bolt.branch ? 12 : 25;
+      ctx.shadowColor = "#57c9ff";
+      ctx.stroke();
+      ctx.strokeStyle = "#eefcff";
+      ctx.lineWidth = bolt.weight * (bolt.branch ? 1.15 : 1.65);
+      ctx.shadowBlur = 11;
+      ctx.shadowColor = "#fff";
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawTimeline(now, progress) {
+    ctx.fillStyle = `rgba(13, 68, 37, ${.10 + progress * .14})`;
+    ctx.fillRect(0, 0, width, height);
+    const washOpacity = .12 + Math.min(progress, .8) * .22;
+    const wash = ctx.createRadialGradient(width * .5, height * .49, 0, width * .5, height * .49, Math.max(width, height) * .76);
+    wash.addColorStop(0, `rgba(33, 168, 96, ${washOpacity})`);
+    wash.addColorStop(.48, `rgba(11, 86, 49, ${washOpacity * .42})`);
+    wash.addColorStop(1, "rgba(5, 28, 20, .12)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, width, height);
+
+    const convergence = Math.min(1, progress * 1.4);
+    timelines.forEach((line) => {
+      const duration = Math.max(1, effectEnds - effectStarted);
+      const travelTime = Math.max(800, Math.min(4300, duration * .72));
+      const local = Math.max(0, Math.min(1, (progress * duration - line.delay) / travelTime));
+      if (local < .015) return;
+      const eased = local < 1 ? 1 - Math.pow(1 - local, 2.35) : 1;
+      ctx.beginPath();
+      const start = cubic(line.from, line.c1, line.c2, line.to, 0);
+      ctx.moveTo(start.x, start.y);
+      const steps = Math.max(2, Math.ceil(36 * eased));
+      for (let i = 1; i <= steps; i++) {
+        const t = eased * i / steps;
+        const p = cubic(line.from, line.c1, line.c2, line.to, t);
+        ctx.lineTo(p.x, p.y);
+      }
+      const gradient = ctx.createLinearGradient(line.from.x, line.from.y, line.to.x, line.to.y);
+      gradient.addColorStop(0, "rgba(69, 229, 133, .14)");
+      gradient.addColorStop(.62, line.hue > .83 ? "rgba(188, 255, 171, .75)" : "rgba(68, 222, 135, .8)");
+      gradient.addColorStop(1, "rgba(210, 255, 179, .92)");
+      ctx.save();
+      ctx.globalAlpha = .34 + .55 * Math.min(1, progress * 2);
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = line.width;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "#3ffb98";
+      ctx.shadowBlur = line.width > 1.3 ? 12 : 6;
+      ctx.stroke();
+
+      // A fine parallel branch gives each strand a living, braided edge.
+      if (line.width > 1.08 && local > .34) {
+        ctx.beginPath();
+        const branchStart = cubic(line.from, line.c1, line.c2, line.to, .38);
+        const branchEnd = cubic(line.from, line.c1, line.c2, line.to, Math.min(eased, .83));
+        ctx.moveTo(branchStart.x, branchStart.y);
+        ctx.quadraticCurveTo((branchStart.x + branchEnd.x) / 2 + Math.sin(line.phase) * 24,
+          (branchStart.y + branchEnd.y) / 2 + Math.cos(line.phase) * 24, branchEnd.x, branchEnd.y);
+        ctx.globalAlpha *= .45;
+        ctx.lineWidth = .65;
+        ctx.strokeStyle = "#c7ffb0";
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    const cx = width / 2;
+    const cy = height * .49;
+    const settle = Math.max(0, Math.min(1, (progress - .68) / .2));
+    const ringBase = Math.max(width, height) * (.16 + .14 * Math.sin(now / 720));
+    ctx.save();
+    ctx.translate(cx, cy);
+    [1, .78, .55].forEach((ratio, index) => {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ringBase * ratio, ringBase * ratio * .43, -.24 + index * .12, 0, Math.PI * 2);
+      ctx.strokeStyle = index === 0 ? "rgba(124, 248, 166, .35)" : "rgba(173, 247, 168, .22)";
+      ctx.lineWidth = index === 0 ? 1.1 : .7;
+      ctx.shadowColor = "#54fb9d";
+      ctx.shadowBlur = 15;
+      ctx.stroke();
+    });
+    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, 33 + settle * 14);
+    core.addColorStop(0, `rgba(239,255,213,${.34 + settle * .5})`);
+    core.addColorStop(.34, `rgba(90,255,151,${.21 + settle * .25})`);
+    core.addColorStop(1, "rgba(39,191,111,0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(0, 0, 48 + settle * 15, 0, Math.PI * 2);
+    ctx.fill();
+    particles.forEach((particle) => {
+      const r = particle.radius * (1 - convergence * .89) + 6;
+      const angle = particle.angle + now * particle.speed;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r * .48;
+      ctx.globalAlpha = particle.alpha * (.45 + settle * .4);
+      ctx.fillStyle = particle.alpha > .55 ? "#edffcc" : "#66ffad";
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = "#72ffad";
+      ctx.beginPath();
+      ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function animate(now) {
+    if (!activePower) return;
+    ctx.clearRect(0, 0, width, height);
+    const elapsed = now - effectStarted;
+    const progress = Math.min(1, elapsed / Math.max(1, effectEnds - effectStarted));
+    if (activePower === "storm") drawThunder(now, progress);
+    else if (activePower === "magic") {
+      drawThunder(now, progress);
+      drawTimeline(now, progress);
+    } else drawTimeline(now, progress);
+    if (now < effectEnds) frameId = requestAnimationFrame(animate);
+    else finishEffect();
+  }
+
+  function finishEffect() {
+    cancelAnimationFrame(frameId);
+    window.clearInterval(strikeTimer);
+    window.clearTimeout(effectTimer);
+    ctx.clearRect(0, 0, width, height);
+    canvas.hidden = true;
+    document.documentElement.removeAttribute("data-power");
+    if (selectedCharacter) document.documentElement.dataset.power = selectedCharacter;
+    else document.documentElement.removeAttribute("data-power");
+    document.documentElement.classList.remove("mythic-mode-active", "mythic-thunder-shake");
+    activePower = null;
+    bolts = [];
+    timelines = [];
+    particles = [];
+  }
+
+  function startEffect(mode, durationOverride, origin) {
+    finishEffect();
+    activePower = mode;
+    const spec = SUMMONS[mode];
+    effectStarted = performance.now();
+    const duration = durationOverride || spec.duration;
+    effectEnds = effectStarted + duration;
+    canvas.hidden = false;
+    document.documentElement.dataset.power = spec.theme;
+    document.documentElement.classList.add("mythic-mode-active");
+    if (mode === "storm" || mode === "magic") {
+      bolts = [];
+      stormStrike(origin);
+      if (!origin) {
+        strikeTimer = window.setInterval(() => {
+          if ((activePower === "storm" || activePower === "magic") && performance.now() < effectEnds) stormStrike();
+        }, mode === "magic" ? 780 : 620);
+      }
+    }
+    if (mode === "illusion" || mode === "magic") setupTimelines(origin);
+    frameId = requestAnimationFrame(animate);
+    effectTimer = window.setTimeout(finishEffect, duration + 150);
+  }
+
+  function showPortal(mode) {
+    const spec = SUMMONS[mode];
+    restoreFocus = document.activeElement;
+    portal.dataset.mode = mode;
+    title.firstChild.textContent = spec.name;
+    epithet.textContent = spec.epithet;
+    quote.textContent = spec.quote;
+    source.href = spec.source;
+    source.setAttribute("aria-label", `Open the official Marvel ${spec.name} clip on YouTube`);
+    iframe.title = `Official Marvel ${spec.name} scene with original actor audio`;
+    const embedOrigin = /^https?:$/.test(location.protocol) ? `&origin=${encodeURIComponent(location.origin)}` : "";
+    iframe.src = `https://www.youtube-nocookie.com/embed/${spec.clip}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1${embedOrigin}`;
+    portal.hidden = false;
+    document.body.classList.add("mythic-portal-open");
+  }
+
+  function closePortal() {
+    if (portal.hidden) return;
+    portal.hidden = true;
+    iframe.src = "about:blank";
+    document.body.classList.remove("mythic-portal-open");
+    if (restoreFocus && typeof restoreFocus.focus === "function") restoreFocus.focus({ preventScroll: true });
+  }
+
+  function updateButtons() {
+    document.querySelectorAll("[data-power-choice]").forEach((button) => {
+      const equipped = button.dataset.powerChoice === selectedCharacter;
+      button.setAttribute("aria-pressed", String(equipped));
+      if (equipped) button.dataset.equipped = "true";
+      else delete button.dataset.equipped;
+    });
+  }
+
+  function storeCharacter(mode) {
+    selectedCharacter = mode;
+    try {
+      if (mode) sessionStorage.setItem(MODE_KEY, mode);
+      else sessionStorage.removeItem(MODE_KEY);
+    } catch (error) {
+      /* Keep the current page interactive when storage is unavailable. */
+    }
+    updateButtons();
+    if (mode) document.documentElement.dataset.power = mode;
+    else document.documentElement.removeAttribute("data-power");
+  }
+
+  function toggleCharacter(mode) {
+    if (selectedCharacter === mode) {
+      restoreFocus = document.activeElement;
+      storeCharacter(null);
+      closePortal();
+      finishEffect();
+      setStatus(mode === "storm" ? "Thor dismissed · the storm has passed." : "Loki dismissed · the timelines are quiet.");
+      return;
+    }
+    storeCharacter(mode);
+    startEffect(mode);
+    showPortal(mode);
+    setStatus(mode === "storm"
+      ? "Thor summoned · every tap now calls lightning. Tap Thor again to dismiss."
+      : "Loki summoned · timelines converge once, then settle into a green field. Tap Loki again to dismiss.");
+  }
+
+  function triggerMagic() {
+    restoreFocus = document.activeElement;
+    closePortal();
+    startEffect("magic");
+    setStatus("Magic convergence · storm and timelines are crossing the whole field.");
+  }
+
+  function effectAtPointer(event) {
+    if (selectedCharacter !== "storm" || event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
+    const target = event.target && event.target.closest ? event.target : null;
+    if (!target || target.closest("[data-power-choice],.mythic-dock,.mythic-portal,.mythic-close")) return;
+    const origin = { x: event.clientX, y: event.clientY };
+    startEffect("storm", 1450, origin);
+  }
+
+  updateButtons();
+  if (selectedCharacter) document.documentElement.dataset.power = selectedCharacter;
+  if (selectedCharacter) setStatus(selectedCharacter === "storm"
+    ? "Thor remains summoned · every page tap calls lightning. Tap Thor again to dismiss."
+    : "Loki remains summoned · the timeline convergence was a one-time summon. Tap Loki again to dismiss.");
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-power-choice]");
+    if (!button) return;
+    if (button.dataset.powerChoice === "magic") triggerMagic();
+    else toggleCharacter(button.dataset.powerChoice);
+  });
+  document.addEventListener("pointerdown", effectAtPointer, true);
+  closeButton.addEventListener("click", closePortal);
+  portal.addEventListener("click", (event) => { if (event.target === portal) closePortal(); });
+  document.addEventListener("keydown", (event) => {
+    if (portal.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePortal();
+    }
+  });
+
+  if (reduceMotion.matches) {
+    canvas.style.opacity = ".86";
+  }
+  document.documentElement.classList.add("asgard-summons-ready");
+})();

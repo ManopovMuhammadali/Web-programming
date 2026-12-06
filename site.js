@@ -323,31 +323,30 @@ if ('IntersectionObserver' in window && !reducedMotion) {
   if (year) year.textContent = String(new Date().getFullYear());
 
   /*
-   * Pointer feel: deliberately subtle and desktop-only.
-   * A soft follower, warm page glow, project-card spotlight/tilt and magnetic
-   * buttons give movement a little weight without hiding the native cursor.
+   * Pointer feel: restrained card depth and a small magnetic pull.
+   * Character effects are handled by companion.js when the visitor summons them.
    */
   if (finePointer && !reducedMotion) {
-    var follower = document.createElement('div');
-    follower.className = 'pointer-follower';
-    follower.setAttribute('aria-hidden', 'true');
-    follower.innerHTML = '<span></span>';
-    document.body.appendChild(follower);
+    /* A small, non-interactive signal ring keeps the desktop pointer detail. */
+    var pointerSignal = document.createElement('div');
+    pointerSignal.className = 'pointer-follower';
+    pointerSignal.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(pointerSignal);
 
     var pointerX = -100;
     var pointerY = -100;
-    var followerX = -100;
-    var followerY = -100;
-    var followerFrame = 0;
+    var signalX = -100;
+    var signalY = -100;
+    var signalFrame = 0;
 
-    function animateFollower() {
-      followerX += (pointerX - followerX) * 0.19;
-      followerY += (pointerY - followerY) * 0.19;
-      follower.style.transform = 'translate3d(' + followerX + 'px,' + followerY + 'px,0) translate(-50%,-50%)';
-      if (Math.abs(pointerX - followerX) + Math.abs(pointerY - followerY) > 0.35) {
-        followerFrame = window.requestAnimationFrame(animateFollower);
+    function animatePointerSignal() {
+      signalX += (pointerX - signalX) * 0.2;
+      signalY += (pointerY - signalY) * 0.2;
+      pointerSignal.style.transform = 'translate3d(' + signalX + 'px,' + signalY + 'px,0) translate(-50%,-50%)';
+      if (Math.abs(pointerX - signalX) + Math.abs(pointerY - signalY) > 0.3) {
+        signalFrame = window.requestAnimationFrame(animatePointerSignal);
       } else {
-        followerFrame = 0;
+        signalFrame = 0;
       }
     }
 
@@ -355,26 +354,22 @@ if ('IntersectionObserver' in window && !reducedMotion) {
       if (event.pointerType && event.pointerType !== 'mouse') return;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      root.style.setProperty('--pointer-x', pointerX + 'px');
-      root.style.setProperty('--pointer-y', pointerY + 'px');
-      follower.classList.add('is-visible');
-      if (!followerFrame) followerFrame = window.requestAnimationFrame(animateFollower);
+      pointerSignal.classList.add('is-visible');
+      if (!signalFrame) signalFrame = window.requestAnimationFrame(animatePointerSignal);
     }, { passive: true });
 
     document.addEventListener('pointerover', function (event) {
-      if (event.target.closest('a, button, [role="button"]')) root.classList.add('pointer-over-control');
+      if (event.target.closest && event.target.closest('a, button, [role="button"]')) root.classList.add('pointer-over-control');
     });
     document.addEventListener('pointerout', function (event) {
-      if (event.target.closest('a, button, [role="button"]') &&
-          (!event.relatedTarget || !event.relatedTarget.closest ||
-           !event.relatedTarget.closest('a, button, [role="button"]'))) {
-        root.classList.remove('pointer-over-control');
-      }
-      if (!event.relatedTarget) follower.classList.remove('is-visible');
+      var wasControl = event.target.closest && event.target.closest('a, button, [role="button"]');
+      var nextControl = event.relatedTarget && event.relatedTarget.closest && event.relatedTarget.closest('a, button, [role="button"]');
+      if (wasControl && !nextControl) root.classList.remove('pointer-over-control');
+      if (!event.relatedTarget) pointerSignal.classList.remove('is-visible');
     });
     document.addEventListener('pointerdown', function () { root.classList.add('pointer-pressed'); });
-    document.addEventListener('pointerup', function () { root.classList.remove('pointer-pressed'); });
-    document.addEventListener('pointercancel', function () { root.classList.remove('pointer-pressed'); });
+    window.addEventListener('pointerup', function () { root.classList.remove('pointer-pressed'); });
+    window.addEventListener('pointercancel', function () { root.classList.remove('pointer-pressed'); });
 
     /* Magnetic pull is capped at a few pixels so controls never wander. */
     var magneticItems = Array.prototype.slice.call(document.querySelectorAll('.button, .nav-cta, .theme-toggle'));
@@ -438,65 +433,4 @@ if ('IntersectionObserver' in window && !reducedMotion) {
       });
     }
   }
-}());
-
-
-/* Thor's storm and Loki's glamour are playful, optional field modes. */
-(function () {
-  var root = document.documentElement;
-  var consolePanel = document.querySelector('.mythic-console');
-  var choices = Array.prototype.slice.call(document.querySelectorAll('[data-power-choice]'));
-  var status = document.querySelector('.mythic-status');
-  var follower = document.querySelector('.pointer-follower');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var mode = '';
-  var lastEcho = 0;
-  var wisp = '<svg class="cursor-wisp" viewBox="0 0 48 48" aria-hidden="true"><circle class="wisp-halo" cx="24" cy="24" r="16"/><path class="wisp-star" d="M24 3 29 18 45 24 29 29 24 45 19 29 3 24 19 18 24 3Z"/><circle class="wisp-heart" cx="24" cy="24" r="3"/><path class="wisp-trail" d="M10 37c5-1 8-4 10-8m18-18c-1 4-3 6-6 8"/></svg>';
-  if (consolePanel) consolePanel.hidden = false;
-  if (follower && fine && !reduced) {
-    follower.classList.add('rune-companion');
-    follower.innerHTML = wisp;
-  }
-  choices.forEach(function (button) {
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', function () {
-      var requested = button.getAttribute('data-power-choice');
-      mode = mode === requested ? '' : requested;
-      root.setAttribute('data-power', mode || 'idle');
-      choices.forEach(function (choice) { choice.setAttribute('aria-pressed', String(choice.getAttribute('data-power-choice') === mode)); });
-      if (status) status.textContent = mode === 'storm'
-        ? 'Storm awakened. Click a control to send lightning to it.'
-        : mode === 'illusion' ? 'Glamour active. Follow the wisp; echoes reveal the hidden path.' : 'Quiet magic. Choose a power.';
-    });
-  });
-  function makeBoltPath(x1,y1,x2,y2,seed) {
-    var dx=x2-x1, dy=y2-y1, length=Math.hypot(dx,dy), segments=Math.max(5,Math.min(14,Math.round(length/45))), points=[[x1,y1]];
-    for(var i=1;i<segments;i++){var t=i/segments, offset=Math.sin(i*12.9898+seed)*Math.min(22,length*.06);points.push([x1+dx*t+(dy/Math.max(length,1))*offset,y1+dy*t-(dx/Math.max(length,1))*offset]);}
-    points.push([x2,y2]);
-    return points.map(function(p,i){return(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
-  }
-  document.addEventListener('pointerdown', function (event) {
-    if (mode !== 'storm' || !fine || reduced || event.button !== 0) return;
-    var hit=event.target.closest('a,button,input[type="submit"],input[type="button"],[role="button"]');
-    var controls=Array.prototype.slice.call(document.querySelectorAll('a[href],button:not(:disabled),input[type="submit"],input[type="button"],[role="button"]')).filter(function(el){return el!==document.querySelector('.motion-toggle')&&el.getClientRects().length;});
-    var target=hit || controls.sort(function(a,b){function d(el){var r=el.getBoundingClientRect();return Math.hypot(r.left+r.width/2-event.clientX,r.top+r.height/2-event.clientY)}return d(a)-d(b)})[0];
-    if(!target)return;
-    var r=target.getBoundingClientRect(), x1=event.clientX,y1=event.clientY,x2=r.left+r.width/2,y2=r.top+r.height/2;
-    var d=makeBoltPath(x1,y1,x2,y2,performance.now());
-    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 '+window.innerWidth+' '+window.innerHeight);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.classList.add('storm-impact');
-    var glow=document.createElementNS('http://www.w3.org/2000/svg','path');glow.setAttribute('d',d);glow.classList.add('bolt-glow');svg.appendChild(glow);
-    var core=document.createElementNS('http://www.w3.org/2000/svg','path');core.setAttribute('d',d);core.classList.add('bolt-core');svg.appendChild(core);
-    var branch=document.createElementNS('http://www.w3.org/2000/svg','path');branch.setAttribute('d',makeBoltPath(x1+(.52*(x2-x1)),y1+(.52*(y2-y1)),x1+(.43*(x2-x1))+18,y1+(.55*(y2-y1))+25,9));branch.classList.add('bolt-branch');svg.appendChild(branch);
-    document.body.appendChild(svg);target.classList.add('storm-charged');
-    window.setTimeout(function(){svg.remove();target.classList.remove('storm-charged')},760);
-  }, true);
-  document.addEventListener('pointermove', function (event) {
-    if(!fine||reduced||(event.pointerType&&event.pointerType!=='mouse'))return;
-    if(follower){var dx=event.movementX||0,dy=event.movementY||0;if(dx||dy)follower.style.setProperty('--wisp-bearing',(Math.atan2(dy,dx)*180/Math.PI+90)+'deg');}
-    if(mode!=='illusion'||!follower||!follower.classList.contains('is-visible'))return;
-    var now=performance.now();if(now-lastEcho<105)return;lastEcho=now;
-    var echo=document.createElement('span');echo.className='glamour-shard';echo.setAttribute('aria-hidden','true');echo.style.left=(event.clientX+(Math.random()*14-7))+'px';echo.style.top=(event.clientY+(Math.random()*14-7))+'px';echo.innerHTML=wisp;document.body.appendChild(echo);window.setTimeout(function(){echo.remove()},720);
-  }, {passive:true});
 }());
