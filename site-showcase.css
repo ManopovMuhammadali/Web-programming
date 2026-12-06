@@ -421,3 +421,12 @@ body::before {
 @media(max-width:780px){.mythic-console{margin-top:18px}.pointer-follower.rune-companion{display:none!important}}
 @media(max-width:420px){.mythic-console{padding-inline:9px}.mythic-console-heading{font-size:6px}.mythic-mode{gap:6px;padding-inline:7px}.mythic-mode small{font-size:5px;letter-spacing:.05em}}
 @media(prefers-reduced-motion:reduce){.pointer-follower.rune-companion{display:none!important}.mythic-mode{transition:none}.storm-impact,.companion-echo,.power-flash.is-active{animation-duration:.01ms}}
+
+
+/* Keep project names readable on their dark cards in the pearl theme. */
+html[data-theme="light"] .orbit-node strong,
+html[data-theme="light"] .orbit-node:hover strong,
+html[data-theme="light"] .orbit-node:focus-visible strong {
+  color: #f5f4ed;
+  text-shadow: 0 1px 10px rgb(7 13 14 / 24%);
+}
