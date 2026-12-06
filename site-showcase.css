@@ -495,3 +495,15 @@ body { background:radial-gradient(ellipse at 86% 18%,color-mix(in srgb,var(--acc
 html.motion-paused .visual-orbit,html.motion-paused .orbit-node { animation-play-state:paused!important; }
 @media(max-width:780px){.pointer-follower.rune-companion{display:none!important}.storm-impact{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pointer-follower.rune-companion,.storm-impact,.glamour-shard{display:none!important}.visual-orbit{animation:none!important}}
+
+
+/* Keep the compass labels crisp when the paper palette is active. */
+:root[data-theme="light"] .orbit-node strong { color: #14252d; }
+:root[data-theme="light"] .orbit-node-api .orbit-node-index,
+:root[data-theme="light"] .orbit-node-api .orbit-node-arrow { color: #16766d; }
+:root[data-theme="light"] .orbit-node-findit .orbit-node-index,
+:root[data-theme="light"] .orbit-node-findit .orbit-node-arrow { color: #555ca2; }
+:root[data-theme="light"] .orbit-node-books .orbit-node-index,
+:root[data-theme="light"] .orbit-node-books .orbit-node-arrow { color: #885313; }
+:root[data-theme="light"] .orbit-node-form .orbit-node-index,
+:root[data-theme="light"] .orbit-node-form .orbit-node-arrow { color: #a23c5b; }
