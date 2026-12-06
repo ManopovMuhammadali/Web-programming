@@ -22,7 +22,7 @@
       themeButton.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
     if (themeColor) {
-      themeColor.setAttribute('content', theme === 'dark' ? '#0d1214' : '#f0f1eb');
+      themeColor.setAttribute('content', theme === 'dark' ? '#07141d' : '#e8f0ed');
     }
     if (save) {
       try { localStorage.setItem('mm-portfolio-theme-v2', theme); } catch (error) { /* Storage is optional. */ }
@@ -244,7 +244,7 @@
       motionToggle.addEventListener('click', function () {
         var paused = root.classList.toggle('motion-paused');
         motionToggle.setAttribute('aria-pressed', String(paused));
-        motionToggle.innerHTML = paused ? 'Resume orbit <span aria-hidden="true">▶</span>' : 'Pause orbit <span aria-hidden="true">Ⅱ</span>';
+        motionToggle.innerHTML = paused ? 'Resume compass <span aria-hidden="true">▶</span>' : 'Pause compass <span aria-hidden="true">Ⅱ</span>';
       });
     }
   }
