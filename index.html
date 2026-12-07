@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./site.css?v=constellation1">
   <link rel="stylesheet" href="./cinematic.css?v=constellation1">
   <link rel="stylesheet" href="./site-showcase.css?v=polar1">
+  <link rel="stylesheet" href="./site-enhancements.css?v=20261207.1">
   <script>
     (function () {
       try {
@@ -29,7 +30,7 @@
       }
     }());
   </script>
-    <script src="./site.js?v=polar2" defer></script>
+    <script src="./site.js?v=polar3" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,14 +153,25 @@
         <p class="section-summary">Four projects, four different problems. Swipe, use the arrow keys or pick a signal above to move through the collection.</p>
       </div>
       <div class="project-toolbar reveal">
-        <p class="mono">TUNE THE FREQUENCY</p>
-        <div class="project-filters" role="group" aria-label="Filter projects">
-        <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
-        <button class="filter-button" type="button" data-filter="api" aria-pressed="false">API</button>
-        <button class="filter-button" type="button" data-filter="javascript" aria-pressed="false">JavaScript</button>
-        <button class="filter-button" type="button" data-filter="forms" aria-pressed="false">Forms</button>
-        <button class="filter-button" type="button" data-filter="team" aria-pressed="false">Team</button>
-    </div>
+        <div class="project-toolbar-intro">
+          <p class="mono">TUNE THE FREQUENCY</p>
+          <span class="project-result-count" id="project-result-count" role="status" aria-live="polite">4 projects available</span>
+        </div>
+        <div class="project-controls">
+          <label class="project-search-control">
+            <span class="sr-only">Search featured projects</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="project-search" type="search" placeholder="Find a project or skill…" autocomplete="off" aria-controls="project-grid">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="project-filters" role="group" aria-label="Filter projects">
+            <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
+            <button class="filter-button" type="button" data-filter="api" aria-pressed="false">API</button>
+            <button class="filter-button" type="button" data-filter="javascript" aria-pressed="false">JavaScript</button>
+            <button class="filter-button" type="button" data-filter="forms" aria-pressed="false">Forms</button>
+            <button class="filter-button" type="button" data-filter="team" aria-pressed="false">Team</button>
+          </div>
+        </div>
       </div>
 
       <div class="project-grid" id="project-grid" role="region" aria-label="Featured project carousel" aria-roledescription="carousel" tabindex="0">
@@ -316,6 +328,11 @@
             </div>
           </div>
         </article>
+      </div>
+      <div class="project-empty-state" id="project-empty-state" hidden>
+        <span class="mono">NO SIGNAL FOUND</span>
+        <p>No featured project matches that search. Try another term or clear the filters.</p>
+        <button class="project-empty-reset" id="project-search-reset" type="button">Clear search and filters</button>
       </div>
       <div class="project-dock reveal" aria-label="Project navigation">
         <div class="project-dock-status"><span class="mono" id="project-current">01 — 04</span><span id="project-announcement" aria-live="polite">API Explorer / Week 06</span></div>

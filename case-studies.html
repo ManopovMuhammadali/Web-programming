@@ -16,11 +16,12 @@
 
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./case-studies.css">
+  <link rel="stylesheet" href="./site-enhancements.css?v=20261207.1">
 
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem("mm-portfolio-theme");
+        var savedTheme = localStorage.getItem("mm-portfolio-theme-v2") || localStorage.getItem("mm-portfolio-theme");
 
         if (savedTheme === "dark" || savedTheme === "light") {
           document.documentElement.setAttribute("data-theme", savedTheme);
@@ -31,7 +32,7 @@
     }());
   </script>
 
-  <script src="./site.js" defer></script>
+  <script src="./site.js?v=polar3" defer></script>
 </head>
 
 <body>
