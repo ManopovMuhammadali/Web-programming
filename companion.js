@@ -88,7 +88,7 @@
     .mythic-portal-copy h2{margin:0;color:#f4f5ee;font:600 29px/.92 var(--display,Georgia,serif);letter-spacing:-.055em}
     .mythic-portal-copy h2 span{display:block;margin-top:4px;color:var(--portal-color);font:500 6px/1.3 var(--mono);letter-spacing:.11em}
     .mythic-quote{grid-column:1;margin:3px 0 0;padding-left:7px;border-left:1px solid var(--portal-color);color:#f1f1e9;font:italic 500 12px/1.2 var(--display,Georgia,serif)}
-    .mythic-portal-note{display:none}
+    .mythic-portal-note{display:block;grid-column:1/-1;margin:5px 0 0;color:#a9b8b7;font:500 8px/1.5 var(--sans);}
     .mythic-source{grid-column:2;grid-row:2/4;display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--portal-color);font:600 6px/1.4 var(--mono);letter-spacing:.04em;text-decoration:none}
     .mythic-source:hover{text-decoration:underline;text-underline-offset:4px}
     .mythic-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
@@ -103,11 +103,11 @@
     html[data-power=storm] .project-card,html[data-power=storm] .course-card,html[data-power=storm] .skill-group{border-color:color-mix(in srgb,var(--line,rgba(255,255,255,.14)) 74%,#7bddfa);transition:border-color .25s ease,box-shadow .25s ease}
     html[data-power=magic] body{background-color:color-mix(in srgb,var(--bg,#10151a) 83%,#34224f);transition:background-color 1s ease}
     .mythic-thunder-shake{animation:mythic-thunder-shake .38s cubic-bezier(.36,.07,.19,.97) both}
-    @keyframes mythic-portal-in{from{opacity:0}to{opacity:1}}
+    @keyframes mythic-portal-in{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
     @keyframes mythic-thunder-shake{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-2px,1px,0)}38%{transform:translate3d(2px,-1px,0)}59%{transform:translate3d(-1px,1px,0)}78%{transform:translate3d(1px,0,0)}}
     @media(max-width:780px){body.mythic-dock-page{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
-    @media(max-width:430px){.mythic-console{margin-top:18px;padding:10px}.mythic-console-heading{font-size:6px}.mythic-mode{min-height:43px;gap:5px;padding:6px}.mythic-mode svg{width:15px;height:15px}.mythic-mode strong{font-size:7px}.mythic-mode small{font-size:5px;letter-spacing:.025em}.mythic-dock{right:9px;bottom:max(9px,env(safe-area-inset-bottom));width:min(192px,calc(100vw - 18px));padding:4px}.mythic-dock-button{min-height:34px;gap:3px;padding-inline:3px}.mythic-dock-button svg{width:13px;height:13px}.mythic-dock-button strong{font-size:6px}.mythic-portal{right:10px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 45px);width:min(232px,calc(100vw - 20px));max-height:calc(100svh - 70px)}.mythic-portal-card{max-height:calc(100svh - 70px);padding:9px;border-radius:13px}.mythic-portal-copy h2{font-size:25px}}
-    @media(prefers-reduced-motion:reduce){.mythic-mode,.mythic-dock-button,.mythic-close,.mythic-portal{transition:none;animation:none}.mythic-thunder-shake{animation:none}}
+    @media(max-width:430px){.mythic-console{margin-top:18px;padding:10px}.mythic-console-heading{font-size:6px}.mythic-mode{min-height:43px;gap:5px;padding:6px}.mythic-mode svg{width:15px;height:15px}.mythic-mode strong{font-size:7px}.mythic-mode small{font-size:5px;letter-spacing:.025em}.mythic-dock{right:9px;bottom:max(9px,env(safe-area-inset-bottom));width:min(192px,calc(100vw - 18px));padding:4px}.mythic-dock-button{min-height:34px;gap:3px;padding-inline:3px}.mythic-dock-button svg{width:13px;height:13px}.mythic-dock-button strong{font-size:6px}.mythic-portal{right:10px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 45px);width:min(300px,calc(100vw - 20px));max-height:calc(100svh - 70px)}.mythic-portal-card{max-height:calc(100svh - 70px);padding:9px;border-radius:13px}.mythic-portal-copy h2{font-size:25px}}
+    @media(prefers-reduced-motion:reduce){.mythic-mode,.mythic-dock-button,.mythic-close,.mythic-portal{transition:none;animation:none}.mythic-thunder-shake{animation:none}html[data-power=illusion] body,html[data-power=magic] body{transition:none!important}}
   `;
 
   const style = document.createElement("style");
@@ -187,7 +187,7 @@
     canvas.height = Math.round(height * dpr);
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener("resize", resizeCanvas, { passive: true });
   resizeCanvas();
@@ -416,7 +416,7 @@
   }
 
   function animate(now) {
-    if (!activePower) return;
+    if (!activePower || !ctx || document.hidden || reduceMotion.matches) return;
     ctx.clearRect(0, 0, width, height);
     const elapsed = now - effectStarted;
     const progress = Math.min(1, elapsed / Math.max(1, effectEnds - effectStarted));
@@ -433,7 +433,7 @@
     cancelAnimationFrame(frameId);
     window.clearInterval(strikeTimer);
     window.clearTimeout(effectTimer);
-    ctx.clearRect(0, 0, width, height);
+    if (ctx) ctx.clearRect(0, 0, width, height);
     canvas.hidden = true;
     document.documentElement.removeAttribute("data-power");
     if (selectedCharacter) document.documentElement.dataset.power = selectedCharacter;
@@ -458,14 +458,16 @@
     if (mode === "storm" || mode === "magic") {
       bolts = [];
       stormStrike(origin);
-      if (!origin) {
+      // Thor's field keeps calling storms; Magic gets one deliberate flash only.
+      if (mode === "storm" && !origin) {
         strikeTimer = window.setInterval(() => {
-          if ((activePower === "storm" || activePower === "magic") && performance.now() < effectEnds) stormStrike();
-        }, mode === "magic" ? 780 : 620);
+          if (activePower === "storm" && performance.now() < effectEnds) stormStrike();
+        }, 620);
       }
     }
     if (mode === "illusion" || mode === "magic") setupTimelines(origin);
-    frameId = requestAnimationFrame(animate);
+    if (ctx && !reduceMotion.matches) frameId = requestAnimationFrame(animate);
+    else canvas.hidden = true;
     effectTimer = window.setTimeout(finishEffect, duration + 150);
   }
 
@@ -483,6 +485,12 @@
     iframe.src = `https://www.youtube-nocookie.com/embed/${spec.clip}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1${embedOrigin}`;
     portal.hidden = false;
     document.body.classList.add("mythic-portal-open");
+    window.requestAnimationFrame(() => {
+      if (!portal.hidden) {
+        try { closeButton.focus({ preventScroll: true }); }
+        catch (error) { closeButton.focus(); }
+      }
+    });
   }
 
   function closePortal() {
@@ -528,7 +536,7 @@
     startEffect(mode);
     showPortal(mode);
     setStatus(mode === "storm"
-      ? "Thor summoned · every tap now calls lightning. Tap Thor again to dismiss."
+      ? "Thor summoned · tap open page space to call lightning. Controls stay untouched. Tap Thor again to dismiss."
       : "Loki summoned · timelines converge once, then settle into a green field. Tap Loki again to dismiss.");
   }
 
@@ -542,7 +550,11 @@
   function effectAtPointer(event) {
     if (selectedCharacter !== "storm" || event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
     const target = event.target && event.target.closest ? event.target : null;
-    if (!target || target.closest("[data-power-choice],.mythic-dock,.mythic-portal,.mythic-close")) return;
+    if (!target || target.closest(
+      "a,button,input,select,textarea,label,summary,form,iframe,video,audio," +
+      "[role=button],[role=link],[role=menuitem],[contenteditable]:not([contenteditable=false])," +
+      "[data-no-thunder],[data-power-choice],.mythic-console,.mythic-dock,.mythic-portal"
+    )) return;
     const origin = { x: event.clientX, y: event.clientY };
     startEffect("storm", 1450, origin);
   }
@@ -550,7 +562,7 @@
   updateButtons();
   if (selectedCharacter) document.documentElement.dataset.power = selectedCharacter;
   if (selectedCharacter) setStatus(selectedCharacter === "storm"
-    ? "Thor remains summoned · every page tap calls lightning. Tap Thor again to dismiss."
+    ? "Thor remains summoned · tap open page space to call lightning. Controls stay untouched. Tap Thor again to dismiss."
     : "Loki remains summoned · the timeline convergence was a one-time summon. Tap Loki again to dismiss.");
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-power-choice]");
@@ -559,6 +571,20 @@
     else toggleCharacter(button.dataset.powerChoice);
   });
   document.addEventListener("pointerdown", effectAtPointer, true);
+  document.addEventListener("visibilitychange", () => {
+    // Stop drawing immediately when the visitor leaves this tab.
+    if (document.hidden && activePower) finishEffect();
+  });
+  const motionPreferenceChanged = (event) => {
+    if (event.matches && activePower) {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      canvas.hidden = true;
+      if (ctx) ctx.clearRect(0, 0, width, height);
+    }
+  };
+  if (typeof reduceMotion.addEventListener === "function") reduceMotion.addEventListener("change", motionPreferenceChanged);
+  else if (typeof reduceMotion.addListener === "function") reduceMotion.addListener(motionPreferenceChanged);
   closeButton.addEventListener("click", closePortal);
   portal.addEventListener("click", (event) => { if (event.target === portal) closePortal(); });
   document.addEventListener("keydown", (event) => {
