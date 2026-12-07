@@ -123,19 +123,49 @@
   var projectSteps = document.getElementById('project-steps');
   var projectCurrent = document.getElementById('project-current');
   var projectAnnouncement = document.getElementById('project-announcement');
+  var projectSearch = document.getElementById('project-search');
+  var projectResultCount = document.getElementById('project-result-count');
+  var projectEmptyState = document.getElementById('project-empty-state');
+  var projectSearchReset = document.getElementById('project-search-reset');
   var projectFilter = 'all';
+  var projectQuery = '';
   var activeProjectId = projectCards.length ? projectCards[0].dataset.projectId : '';
 
   function filteredProjects() {
     return projectCards.filter(function (card) {
       var categories = (card.getAttribute('data-category') || '').split(/\s+/);
-      return projectFilter === 'all' || categories.indexOf(projectFilter) !== -1;
+      var matchesCategory = projectFilter === 'all' || categories.indexOf(projectFilter) !== -1;
+      var searchable = (card.textContent + ' ' + (card.getAttribute('data-category') || '')).toLowerCase();
+      var matchesQuery = !projectQuery || searchable.indexOf(projectQuery) !== -1;
+      return matchesCategory && matchesQuery;
     });
   }
 
   function setProject(projectId) {
     var choices = filteredProjects();
-    if (!choices.length) return;
+    if (!choices.length) {
+      projectCards.forEach(function (card) {
+        card.hidden = true;
+        card.classList.remove('is-current');
+        card.setAttribute('aria-hidden', 'true');
+      });
+      if (projectGrid) {
+        projectGrid.classList.add('is-ready');
+        delete projectGrid.dataset.activeProject;
+      }
+      if (projectSteps) projectSteps.replaceChildren();
+      if (projectCurrent) projectCurrent.textContent = '00 — 00';
+      if (projectAnnouncement) projectAnnouncement.textContent = 'No matching projects';
+      if (projectResultCount) projectResultCount.textContent = 'No matches / ' + projectCards.length + ' projects';
+      if (projectEmptyState) projectEmptyState.hidden = false;
+      var noResultsPrevious = document.querySelector('[data-carousel-prev]');
+      var noResultsNext = document.querySelector('[data-carousel-next]');
+      if (noResultsPrevious) noResultsPrevious.disabled = true;
+      if (noResultsNext) noResultsNext.disabled = true;
+      return;
+    }
+    if (projectEmptyState) projectEmptyState.hidden = true;
+    if (projectResultCount) projectResultCount.textContent = choices.length + ' of ' + projectCards.length + ' projects match';
     var active = choices.find(function (card) { return card.dataset.projectId === projectId; }) || choices[0];
     activeProjectId = active.dataset.projectId;
     var position = choices.indexOf(active);
@@ -212,13 +242,20 @@
     if (!target) return;
     var requested = target.dataset.projectTarget;
     if (!projectCards.some(function (card) { return card.dataset.projectId === requested; })) return;
-    if (projectFilter !== 'all') chooseFilter('all');
+    var fromCompass = target.classList.contains('orbit-node');
+    if (fromCompass) {
+      if (projectSearch) projectSearch.value = '';
+      projectQuery = '';
+      if (projectFilter !== 'all') chooseFilter('all');
+    }
     setProject(requested);
   });
   if (projectGrid) {
     projectGrid.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowRight') { event.preventDefault(); moveProject(1); }
       if (event.key === 'ArrowLeft') { event.preventDefault(); moveProject(-1); }
+      if (event.key === 'Home') { event.preventDefault(); var first = filteredProjects()[0]; if (first) setProject(first.dataset.projectId); }
+      if (event.key === 'End') { event.preventDefault(); var lastItems = filteredProjects(); if (lastItems.length) setProject(lastItems[lastItems.length - 1].dataset.projectId); }
     });
     var swipeStart = null;
     projectGrid.addEventListener('pointerdown', function (event) {
@@ -234,7 +271,274 @@
     });
     projectGrid.addEventListener('pointercancel', function () { swipeStart = null; });
   }
+  if (projectSearch) {
+    projectSearch.addEventListener('input', function () {
+      projectQuery = projectSearch.value.trim().toLowerCase();
+      setProject(null);
+    });
+  }
+  if (projectSearchReset) {
+    projectSearchReset.addEventListener('click', function () {
+      if (projectSearch) projectSearch.value = '';
+      projectQuery = '';
+      chooseFilter('all');
+      if (projectSearch) projectSearch.focus();
+    });
+  }
   if (projectCards.length) setProject(activeProjectId);
+
+
+  /* Searchable command deck: sections, projects, demos and learning archive. */
+  var navActions = document.querySelector('.nav-actions');
+  var supportsQuickFind = Boolean(document.querySelector('.mythic-console, .case-hero'));
+  if (navActions && supportsQuickFind) {
+    var commandTrigger = document.createElement('button');
+    commandTrigger.type = 'button';
+    commandTrigger.className = 'site-command-trigger';
+    commandTrigger.setAttribute('aria-label', 'Open quick find');
+    commandTrigger.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+    commandTrigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Quick find</span><kbd>⌘ K</kbd>';
+    navActions.insertBefore(commandTrigger, themeButton || navActions.firstChild);
+
+    var commandDialog = document.createElement('dialog');
+    commandDialog.className = 'site-command-dialog';
+    commandDialog.setAttribute('aria-label', 'Portfolio quick find');
+    commandDialog.innerHTML = [
+      '<div class="site-command-panel">',
+        '<div class="site-command-topline"><span>MM / QUICK FIND</span><button class="site-command-close" type="button" aria-label="Close quick find">ESC <span aria-hidden="true">×</span></button></div>',
+        '<label class="site-command-label" for="site-command-input">Where do you want to go?</label>',
+        '<div class="site-command-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="site-command-input" type="search" autocomplete="off" placeholder="Search projects, coursework, pages…" aria-controls="site-command-results"><kbd>ESC</kbd></div>',
+        '<p class="site-command-hint" id="site-command-status" aria-live="polite">Search the portfolio, project demos and learning archive.</p>',
+        '<div class="site-command-results" id="site-command-results"></div>',
+        '<div class="site-command-footer"><span>ENTER TO OPEN</span><span><kbd>↑</kbd> <kbd>↓</kbd> TO MOVE</span><span>ESC TO CLOSE</span></div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(commandDialog);
+
+    var commandInput = commandDialog.querySelector('#site-command-input');
+    var commandResults = commandDialog.querySelector('#site-command-results');
+    var commandStatus = commandDialog.querySelector('#site-command-status');
+    var commandClose = commandDialog.querySelector('.site-command-close');
+    var commandItems = [];
+
+    function addCommandItem(item) {
+      if (!item || !item.label) return;
+      item.searchText = [item.label, item.detail || '', item.keywords || '', item.group || ''].join(' ').toLowerCase();
+      commandItems.push(item);
+    }
+
+    function simpleLabel(element) {
+      return element ? element.textContent.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    if (navigation) {
+      Array.prototype.forEach.call(navigation.querySelectorAll('a[href]'), function (link) {
+        addCommandItem({
+          label: simpleLabel(link),
+          group: 'Navigate',
+          detail: 'Jump to this section',
+          href: link.getAttribute('href'),
+          keywords: 'navigation section page'
+        });
+      });
+    }
+
+    var isCaseStudyPage = /case-studies\.html$/.test(window.location.pathname);
+    if (isCaseStudyPage) {
+      [
+        ['Portfolio home', './index.html#top', 'Return to the portfolio introduction'],
+        ['Featured projects', './index.html#work', 'Browse the featured project collection'],
+        ['Skills and tools', './index.html#skills', 'See the tools and capabilities section'],
+        ['Coursework archive', './index.html#coursework', 'Open the weekly learning archive'],
+        ['Contact Muhammadali', './index.html#contact', 'Find email and contact links']
+      ].forEach(function (entry) {
+        addCommandItem({ label: entry[0], href: entry[1], detail: entry[2], group: 'Navigate' });
+      });
+    } else {
+      addCommandItem({ label: 'Project case studies', href: './case-studies.html', detail: 'Read the build notes and implementation decisions', group: 'Navigate', keywords: 'documentation process details' });
+    }
+
+    projectCards.forEach(function (card) {
+      var projectId = card.dataset.projectId;
+      var heading = card.querySelector('h3');
+      var titleText = simpleLabel(heading);
+      var context = simpleLabel(card.querySelector('.project-meta'));
+      var tags = simpleLabel(card.querySelector('.tag-list'));
+      addCommandItem({
+        label: 'View ' + titleText,
+        detail: context || 'Featured project',
+        keywords: tags + ' ' + (card.getAttribute('data-category') || ''),
+        group: 'Projects',
+        action: function () {
+          if (projectSearch) projectSearch.value = '';
+          projectQuery = '';
+          projectFilter = 'all';
+          filterButtons.forEach(function (button) {
+            var selected = button.dataset.filter === 'all';
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+          });
+          setProject(projectId);
+          if (projectGrid) {
+            projectGrid.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+            projectGrid.focus({ preventScroll: true });
+          }
+        }
+      });
+      Array.prototype.forEach.call(card.querySelectorAll('.project-links a'), function (link) {
+        addCommandItem({
+          label: simpleLabel(link) + ' — ' + titleText,
+          detail: context || 'Project resource',
+          keywords: tags + ' ' + (card.getAttribute('data-category') || ''),
+          group: 'Projects',
+          href: link.getAttribute('href'),
+          target: link.getAttribute('target') || ''
+        });
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.coursework-grid .course-card, .extra-course'), function (link) {
+      addCommandItem({
+        label: simpleLabel(link),
+        detail: 'Open learning archive',
+        group: 'Coursework',
+        href: link.getAttribute('href'),
+        keywords: link.getAttribute('href') || ''
+      });
+    });
+
+    addCommandItem({ label: 'GitHub profile', href: 'https://github.com/ManopovMuhammadali', target: '_blank', detail: 'Open the public GitHub profile', group: 'Connect', keywords: 'source repositories code' });
+    addCommandItem({ label: 'Email Muhammadali', href: 'mailto:muhammadalimajidov228@gmail.com?subject=Portfolio%20inquiry', detail: 'Start an email conversation', group: 'Connect', keywords: 'contact message' });
+
+    function renderCommandResults() {
+      var query = commandInput.value.trim().toLowerCase();
+      var matches = query ? commandItems.filter(function (item) { return item.searchText.indexOf(query) !== -1; }) : commandItems.slice(0, 9);
+      matches = matches.slice(0, 14);
+      commandResults.replaceChildren();
+
+      if (!matches.length) {
+        var empty = document.createElement('p');
+        empty.className = 'site-command-empty';
+        empty.textContent = 'No match yet. Try a project name, a week number or a skill.';
+        commandResults.appendChild(empty);
+      } else {
+        var lastGroup = '';
+        matches.forEach(function (item) {
+          if (item.group !== lastGroup) {
+            var heading = document.createElement('p');
+            heading.className = 'site-command-group';
+            heading.textContent = item.group || 'Results';
+            commandResults.appendChild(heading);
+            lastGroup = item.group;
+          }
+
+          var entry = item.href ? document.createElement('a') : document.createElement('button');
+          entry.className = 'site-command-item';
+          if (item.href) {
+            entry.href = item.href;
+            if (item.target) {
+              entry.target = item.target;
+              entry.rel = 'noopener noreferrer';
+            }
+          } else {
+            entry.type = 'button';
+          }
+
+          var main = document.createElement('span');
+          main.className = 'site-command-item-main';
+          var label = document.createElement('strong');
+          label.textContent = item.label;
+          var detail = document.createElement('small');
+          detail.textContent = item.detail || '';
+          main.appendChild(label);
+          main.appendChild(detail);
+          var arrow = document.createElement('span');
+          arrow.className = 'site-command-item-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = item.target === '_blank' ? '↗' : '↵';
+          entry.appendChild(main);
+          entry.appendChild(arrow);
+          if (item.action) {
+            entry.addEventListener('click', function (event) {
+              event.preventDefault();
+              commandDialog.close();
+              item.action();
+            });
+          } else {
+            entry.addEventListener('click', function () { commandDialog.close(); });
+          }
+          commandResults.appendChild(entry);
+        });
+      }
+      commandStatus.textContent = query
+        ? matches.length + (matches.length === 1 ? ' result' : ' results') + ' for “' + commandInput.value.trim() + '”'
+        : 'Popular destinations · begin typing to search everything.';
+    }
+
+    function openCommandDialog() {
+      if (typeof commandDialog.showModal === 'function') commandDialog.showModal();
+      else commandDialog.setAttribute('open', '');
+      commandInput.value = '';
+      renderCommandResults();
+      window.setTimeout(function () { commandInput.focus(); }, 0);
+    }
+
+    function closeCommandDialog() {
+      if (typeof commandDialog.close === 'function' && commandDialog.open) commandDialog.close();
+      else commandDialog.removeAttribute('open');
+    }
+
+    commandTrigger.addEventListener('click', openCommandDialog);
+    commandClose.addEventListener('click', closeCommandDialog);
+    commandDialog.addEventListener('click', function (event) {
+      if (event.target === commandDialog) closeCommandDialog();
+    });
+    commandDialog.addEventListener('close', function () {
+      commandTrigger.focus({ preventScroll: true });
+    });
+    commandInput.addEventListener('input', renderCommandResults);
+    commandInput.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        var first = commandResults.querySelector('.site-command-item');
+        if (first) { event.preventDefault(); first.focus(); }
+      } else if (event.key === 'Enter') {
+        var firstMatch = commandResults.querySelector('.site-command-item');
+        if (firstMatch) { event.preventDefault(); firstMatch.click(); }
+      }
+    });
+    commandResults.addEventListener('keydown', function (event) {
+      var entries = Array.prototype.slice.call(commandResults.querySelectorAll('.site-command-item'));
+      var index = entries.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown' && entries.length) {
+        event.preventDefault();
+        entries[(index + 1) % entries.length].focus();
+      } else if (event.key === 'ArrowUp' && entries.length) {
+        event.preventDefault();
+        if (index <= 0) commandInput.focus();
+        else entries[index - 1].focus();
+      } else if (event.key === 'Home' && entries.length) {
+        event.preventDefault();
+        entries[0].focus();
+      } else if (event.key === 'End' && entries.length) {
+        event.preventDefault();
+        entries[entries.length - 1].focus();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      var target = event.target;
+      var typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!commandDialog.open) openCommandDialog();
+        return;
+      }
+      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && projectSearch) {
+        event.preventDefault();
+        projectSearch.focus();
+      }
+    });
+  }
 
   var motionToggle = document.getElementById('motion-toggle');
   if (motionToggle) {
@@ -271,9 +575,9 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 
   var motionCards = Array.prototype.slice.call(
     document.querySelectorAll(
-      '.project-card, .skill-group, .assignment-link, .rc-card, ' +
-      '.case-overview, .case-detail, .evidence-card, .exercise, ' +
-      '.search-box, .form-card, .book, .result-card'
+      '.project-card:not(.reveal), .skill-group:not(.reveal), .assignment-link:not(.reveal), .rc-card:not(.reveal), ' +
+      '.case-overview:not(.reveal), .case-detail:not(.reveal), .evidence-card:not(.reveal), .exercise:not(.reveal), ' +
+      '.search-box:not(.reveal), .form-card:not(.reveal), .book:not(.reveal), .result-card:not(.reveal)'
     )
   );
 
