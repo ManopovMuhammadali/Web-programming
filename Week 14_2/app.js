@@ -58,7 +58,7 @@ if (gradeRows) {
     document.getElementById("passing-count").textContent = invalid ? "—" : String(currentReport.students.filter(function (s) { return s.average >= 60; }).length);
     gradeStatus.textContent = invalid ? "Enter a name and three scores from 0 to 100 for every student." : "All scores are valid. The report is up to date.";
   }
-  fetch("./data/students.json?v=3fb3ae6").then(function (response) { if (!response.ok) throw new Error("Could not load sample roster."); return response.json(); }).then(function (students) {
+  fetch("./data/students.json?v=060081d").then(function (response) { if (!response.ok) throw new Error("Could not load sample roster."); return response.json(); }).then(function (students) {
     gradeRows.innerHTML = students.map(function (s, i) { return '<tr><th scope="row"><input name="name" aria-label="Student ' + (i + 1) + ' name" maxlength="50" value="' + s.name + '"></th>' + s.scores.map(function (score, j) { return '<td><input type="number" aria-label="Student ' + (i + 1) + ' score ' + (j + 1) + '" min="0" max="100" step="1" value="' + score + '"></td>'; }).join("") + '<td class="grade-average">—</td><td class="grade-letter">—</td></tr>'; }).join("");
     gradeRows.addEventListener("input", updateGrades); updateGrades();
   }).catch(function (error) { gradeStatus.textContent = error.message; });
