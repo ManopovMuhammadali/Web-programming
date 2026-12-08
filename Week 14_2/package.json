@@ -8,11 +8,11 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "grades": "node challenge/grades.js",
-    "exercise:read-file": "node exercises/01-read-json.js",
-    "exercise:modules": "node exercises/02-modules.js",
-    "exercise:list-files": "node exercises/03-list-files.js",
-    "exercise:gitignore": "node exercises/04-check-ignore.js"
+    "challenge": "node challenge/run.js",
+    "exercise:read-file": "node exercises/01-read-portfolio.js",
+    "exercise:path": "node exercises/02-path-basics.js",
+    "exercise:event-loop": "node exercises/03-event-loop.js",
+    "exercise:events": "node exercises/04-event-emitter.js"
   },
   "engines": {
     "node": ">=18"

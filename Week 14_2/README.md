@@ -1,50 +1,42 @@
 # Week 14_2 — Node.js Server Lab
 
-This project completes the four Week 14_2 deliverables: a Node.js HTTP server, a grade report challenge, four practice exercises, and a connected update to my personal portfolio. It uses fictional sample data and original code.
+This project documents the four Week 14_2 deliverables listed in the course lecture PDF. The code and examples are written for my own portfolio and use my project data.
+
+## Assignment checklist
+
+1. **Practice Challenge page-13 — 25%**: an original CommonJS module exports portfolio helpers; `challenge/run.js` imports only `listProjectTitles` and applies it to `data/portfolio.json`. The course PDF labels this challenge by slide but does not provide a separate prompt, so this demonstrates the CommonJS import/export idea on that slide.
+2. **Practice Exercises 1~4 — 25%**: `exercises/01-read-portfolio.js` reads the portfolio JSON asynchronously; `02-path-basics.js` uses Node's `path` module; `03-event-loop.js` demonstrates synchronous, nextTick, Promise and setImmediate ordering; `04-event-emitter.js` handles an emitted portfolio project selection.
+3. **Node.js Server — 25%**: `server.js` serves `/`, `/time`, `/data`, `/demo`, static files, 404 responses and 405 responses. It uses Node's built-in HTTP, filesystem and path modules.
+4. **Update your personal page with Node.js elements — 25%**: `index.html` follows the portfolio's existing navigation and visual theme, and the main portfolio links to this project from its coursework section.
 
 ## Run locally
 
-1. Open a terminal in the Week 14_2 folder.
-2. Copy the .env.example file to a private .env file.
+1. Open a terminal in the `Week 14_2` folder.
+2. Copy `.env.example` to `.env`.
 3. Run `npm install`.
-4. Run npm start.
-5. Open http://127.0.0.1:3000/demo for the project page.
+4. Run `npm start`.
+5. Open `http://127.0.0.1:3000/demo`.
 
-The project page is also published with GitHub Pages. GitHub Pages serves static files and cannot run this Node.js process. Start the server in your own terminal, then test routes at `http://127.0.0.1:3000` from that same computer. The server listens on `0.0.0.0` by default so hosted development environments can route requests to it; change `HOST` in `.env` to `127.0.0.1` for loopback-only access.
+GitHub Pages serves the static portfolio page but does not run this Node.js process. Start the server locally to test its HTTP routes.
 
 ## Routes
 
 | Method | Path | Result |
 |---|---|---|
-| GET | / | Personal welcome message |
-| GET | /time | Current ISO timestamp as JSON |
-| GET | /data | Portfolio details read from data/portfolio.json |
-| GET | /demo | This project page |
-| GET | Any unknown path | 404 Not Found |
-| Other methods | Any path | 405 Method Not Allowed, with Allow: GET |
+| GET | `/` | Personal welcome message |
+| GET | `/time` | Current ISO timestamp as JSON |
+| GET | `/data` | Portfolio data read from `data/portfolio.json` |
+| GET | `/demo` | Redirects to the Week 14_2 project page |
+| GET | unknown path | 404 Not Found |
+| Other methods | any path | 405 Method Not Allowed with `Allow: GET` |
 
-## Verify the server
+## Commands
 
-Run `npm test` to check the welcome route, time response, portfolio JSON, project page, 404/405 handling, and grade boundaries. The server tests need local loopback access.
+- `npm run challenge` — run the page-13 CommonJS portfolio challenge.
+- `npm run exercise:read-file` — asynchronous JSON read.
+- `npm run exercise:path` — path construction and file name inspection.
+- `npm run exercise:event-loop` — observe async callback ordering.
+- `npm run exercise:events` — emit and handle a portfolio event.
+- `npm test` — run automated HTTP route checks.
 
-For a quick manual check after starting the server, run `curl http://127.0.0.1:3000/`, `curl http://127.0.0.1:3000/time`, and `curl http://127.0.0.1:3000/data` in a second terminal. Each route is served by the Node process; the published page does not pretend to proxy them.
-
-## Grade report challenge
-
-Run `npm run grades` to read `data/students.json`, validate three scores per student, compute averages and letter grades, and write `challenge/grades.json`. Provide different paths with `node challenge/grades.js input.json output.json`. The browser table on the project page supports edits and downloads the same report shape.
-
-## Practice exercises
-
-- `npm run exercise:read-file` — synchronous and asynchronous JSON reads.
-- `npm run exercise:modules` — import and reuse a CommonJS grade helper.
-- `npm run exercise:list-files` — inspect a directory and file sizes.
-- `npm run exercise:gitignore` — confirm `node_modules/` is ignored.
-
-## Files
-
-- server.js — routes, HTTP responses and server startup.
-- data/portfolio.json — the data returned by /data.
-- data/students.json and challenge/grades.js — sample input and grade calculator.
-- exercises/ — four focused Node.js practice scripts.
-- index.html, styles.css and app.js — the portfolio-matched project page.
-- .env.example — safe local defaults. The real .env file is ignored by Git.
+The server defaults to port 3000 and reads `PORT` and `HOST` from the environment. `.env.example` shows safe local settings; `.env` is ignored by Git.

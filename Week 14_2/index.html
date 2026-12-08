@@ -52,7 +52,7 @@
         <p class="section-index mono">WEEK 14_2 / SERVER-SIDE JAVASCRIPT</p>
         <p class="hero-pretitle">MUHAMMADALI MANOPOV / GACHON UNIVERSITY</p>
         <h1 id="node-title">JavaScript,<br><em>on the server.</em></h1>
-        <p class="node-lede">My Week 14_2 work brings together a small HTTP server, four Node.js practice exercises, a grade report challenge and a server-side update to my portfolio.</p>
+        <p class="node-lede">My Week 14_2 work brings together a small HTTP server, four Node.js practice exercises, a CommonJS module challenge and a server-side update to my portfolio.</p>
         <div class="node-hero-actions">
           <a class="button button-primary" href="#endpoints">Explore the routes <span aria-hidden="true">↘</span></a>
           <a class="button button-secondary" href="https://github.com/ManopovMuhammadali/Web-programming/blob/main/Week%2014_2/server.js" target="_blank" rel="noopener noreferrer">Read server.js <span aria-hidden="true">↗</span></a>
@@ -116,29 +116,25 @@
     </section>
 
     <section class="node-endpoints section section-wrap" id="graded-work" aria-labelledby="graded-title">
-      <div class="section-heading reveal"><div><p class="section-index mono">WEEK 14_2 / FOUR DELIVERABLES</p><h2 id="graded-title">One week.<br><em>Four parts.</em></h2></div><p class="section-summary">The server lab and portfolio update sit alongside the four Node.js exercises and the grade-report challenge. Each task has a runnable command and original source.</p></div>
+      <div class="section-heading reveal"><div><p class="section-index mono">WEEK 14_2 / ASSIGNMENT CHECKLIST</p><h2 id="graded-title">Four requirements.<br><em>Evidence for each.</em></h2></div><p class="section-summary">The wording below follows the four deliverables listed in the course lecture PDF. Each completed item links to its source or portfolio evidence.</p></div>
       <div class="node-route-grid node-four-grid">
-        <article class="node-route-card reveal"><span class="node-method">PART 01 · 25%</span><h3>HTTP server</h3><p>GET routes, current time, JSON file response, configurable port and clear 404 handling.</p><a href="#endpoints">Review server routes ↗</a></article>
-        <article class="node-route-card reveal"><span class="node-method">PART 02 · 25%</span><h3>Grade report</h3><p>Validate three scores per student, calculate averages and letter grades, and export a JSON report.</p><a href="#grade-challenge">Open grade challenge ↘</a></article>
-        <article class="node-route-card reveal"><span class="node-method">PART 03 · 25%</span><h3>Exercises 1–4</h3><p>Read JSON, use CommonJS modules, inspect a directory, and check the project ignore rules.</p><a href="#practice-exercises">View exercises ↘</a></article>
-        <article class="node-route-card reveal"><span class="node-method">PART 04 · 25%</span><h3>Portfolio update</h3><p>This page and the main portfolio connect the Node.js work to my existing coursework and projects.</p><a href="../index.html#coursework">Open portfolio archive ↗</a></article>
+        <article class="node-route-card reveal"><span class="node-method">25%</span><h3>Practice Challenge page-13</h3><p><strong>Required:</strong> Apply the page-13 CommonJS import/export practice.</p><p><strong>Completed:</strong> An original module exports portfolio helpers; the runner imports only the title-listing helper and uses this portfolio’s own JSON.</p><a href="./challenge/run.js">Review challenge source ↗</a></article>
+        <article class="node-route-card reveal"><span class="node-method">25%</span><h3>Practice Exercises 1~4</h3><p><strong>Required:</strong> Complete four Node.js practice exercises.</p><p><strong>Completed:</strong> Async file reading, path utilities, event-loop ordering, and EventEmitter using portfolio project data.</p><a href="#practice-exercises">Review all four exercises ↘</a></article>
+        <article class="node-route-card reveal"><span class="node-method">25%</span><h3>Node.js Server</h3><p><strong>Required:</strong> Build and run a Node.js server.</p><p><strong>Completed:</strong> HTTP routes return a welcome message, timestamp, portfolio JSON and the project page; unknown routes return 404.</p><a href="https://github.com/ManopovMuhammadali/Web-programming/blob/main/Week%2014_2/server.js" target="_blank" rel="noopener noreferrer">Review server.js ↗</a></article>
+        <article class="node-route-card reveal"><span class="node-method">25%</span><h3>Update your personal page with Node.js elements</h3><p><strong>Required:</strong> Integrate Node.js work into the personal page.</p><p><strong>Completed:</strong> This page uses the portfolio’s shared navigation and theme, and the main portfolio links back to this project.</p><a href="../index.html#coursework">Review main portfolio ↗</a></article>
       </div>
-    </section>
-
-    <section class="node-endpoints section section-wrap" id="grade-challenge" aria-labelledby="grade-title">
-      <div class="section-heading reveal"><div><p class="section-index mono">CHALLENGE / GRADE REPORT</p><h2 id="grade-title">Turn scores into<br><em>a clear report.</em></h2></div><p class="section-summary">Edit the fictional sample scores. Invalid values are rejected; the summary updates as you type. Download the resulting JSON report.</p></div>
-      <div class="grade-workspace"><div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>Student</th><th>Score 1</th><th>Score 2</th><th>Score 3</th><th>Average</th><th>Grade</th></tr></thead><tbody id="grade-rows"></tbody></table></div><div class="grade-summary"><p><span>Students</span><strong id="grade-count">—</strong></p><p><span>Class average</span><strong id="class-average">—</strong></p><p><span>Passing</span><strong id="passing-count">—</strong></p><p id="grade-status" role="status" aria-live="polite">Loading the sample roster…</p><button class="node-copy-button" id="download-grades" type="button">Download grades.json ↗</button></div></div>
+      <p class="node-setup-note">The lecture PDF identifies the challenge as “page-13” but does not include a separate challenge prompt. This implementation follows the CommonJS import/export concept shown on that slide, adapted to my portfolio data.</p>
     </section>
 
     <section class="node-endpoints section section-wrap" id="practice-exercises" aria-labelledby="exercise-title">
       <div class="section-heading reveal"><div><p class="section-index mono">PRACTICE / EXERCISES 1–4</p><h2 id="exercise-title">Small scripts.<br><em>Core Node skills.</em></h2></div><p class="section-summary">Run each command from the Week 14_2 folder. Each script has a single focus and can also be inspected in the repository.</p></div>
       <div class="node-route-grid node-four-grid">
-        <article class="node-route-card"><span class="node-method">EXERCISE 01</span><h3>Read JSON</h3><p>Compare synchronous and promise-based file reading.</p><code>npm run exercise:read-file</code></article>
-        <article class="node-route-card"><span class="node-method">EXERCISE 02</span><h3>CommonJS</h3><p>Import the grade helper with require and reuse its exports.</p><code>npm run exercise:modules</code></article>
-        <article class="node-route-card"><span class="node-method">EXERCISE 03</span><h3>List files</h3><p>Read a directory and report file sizes using fs and path.</p><code>npm run exercise:list-files</code></article>
-        <article class="node-route-card"><span class="node-method">EXERCISE 04</span><h3>Ignore safely</h3><p>Check that node_modules is excluded from version control.</p><code>npm run exercise:gitignore</code></article>
+        <article class="node-route-card"><span class="node-method">EXERCISE 01</span><h3>Read portfolio JSON</h3><p>Read project data with fs/promises and print its profile and projects.</p><code>npm run exercise:read-file</code><a href="./exercises/01-read-portfolio.js">View source ↗</a></article>
+        <article class="node-route-card"><span class="node-method">EXERCISE 02</span><h3>Use path utilities</h3><p>Build paths and inspect file names and extensions with path.</p><code>npm run exercise:path</code><a href="./exercises/02-path-basics.js">View source ↗</a></article>
+        <article class="node-route-card"><span class="node-method">EXERCISE 03</span><h3>Observe async order</h3><p>Compare synchronous code, nextTick, promises and setImmediate.</p><code>npm run exercise:event-loop</code><a href="./exercises/03-event-loop.js">View source ↗</a></article>
+        <article class="node-route-card"><span class="node-method">EXERCISE 04</span><h3>Emit portfolio events</h3><p>Use EventEmitter to respond to a selected portfolio project.</p><code>npm run exercise:events</code><a href="./exercises/04-event-emitter.js">View source ↗</a></article>
       </div>
-      <p class="node-setup-note">The examples use fictional sample names and scores, not other students’ work.</p>
+      <p class="node-setup-note">These original examples use this portfolio’s data and the Node.js lecture topics.</p>
     </section>
 
     <section class="node-setup section section-wrap" id="setup" aria-labelledby="setup-title">
@@ -160,7 +156,7 @@ npm start</code></pre>
         </div>
       </div>
       <div class="node-verification-row">
-        <p><strong>Included:</strong> HTTP routes, the grade calculator, four exercises and the portfolio update. Run <code>npm test</code> for the automated checks.</p>
+        <p><strong>Included:</strong> the page-13 CommonJS challenge, four exercises, HTTP routes and the portfolio update. Run <code>npm test</code> for the automated checks.</p>
         <a href="./README.md">Read the complete setup guide <span aria-hidden="true">↗</span></a>
       </div>
     </section>
