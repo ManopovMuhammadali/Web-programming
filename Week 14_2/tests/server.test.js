@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
 const { createServer } = require("../server");
+const { buildReport, gradeFor } = require("../challenge/grades");
 
 let server;
 let baseUrl;
@@ -79,4 +80,13 @@ test("unsupported methods return 405 and advertise GET", async function () {
   assert.equal(response.status, 405);
   assert.equal(response.headers.get("allow"), "GET");
   assert.equal(await response.text(), "Method Not Allowed\n");
+});
+
+test("grade challenge calculates boundaries and validates scores", function () {
+  assert.equal(gradeFor(90), "A");
+  assert.equal(gradeFor(89.99), "B");
+  const report = buildReport([{ name: "Sample", scores: [90, 80, 70] }]);
+  assert.equal(report.students[0].average, 80);
+  assert.equal(report.students[0].grade, "B");
+  assert.throws(() => buildReport([{ name: "Sample", scores: [101, 80, 70] }]), /three scores from 0 to 100/);
 });

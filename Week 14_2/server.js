@@ -129,12 +129,11 @@ function createServer() {
       }
 
       if (pathname === "/demo") {
-        const page = await fs.readFile(DEMO_FILE, "utf8");
-        response.writeHead(200, {
-          "Content-Type": "text/html; charset=utf-8",
+        response.writeHead(302, {
+          Location: "/Week%2014_2/index.html",
           "Cache-Control": "no-store"
         });
-        response.end(page);
+        response.end();
         return;
       }
 

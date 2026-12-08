@@ -1,6 +1,6 @@
 # Week 14_2 — Node.js Server Lab
 
-This project extends my Web Programming portfolio with a small Node.js HTTP server. It uses Node's built-in HTTP, filesystem and path modules, loads local settings with dotenv, and returns clear status codes for each route.
+This project completes the four Week 14_2 deliverables: a Node.js HTTP server, a grade report challenge, four practice exercises, and a connected update to my personal portfolio. It uses fictional sample data and original code.
 
 ## Run locally
 
@@ -25,11 +25,24 @@ The project page is also published with GitHub Pages. GitHub Pages serves the HT
 
 ## Verify the server
 
-Run npm test to check the welcome route, time response, portfolio JSON, project page, 404 response and method handling.
+Run `npm test` to check the welcome route, time response, portfolio JSON, project page, 404/405 handling, and grade boundaries. The server tests need local loopback access.
+
+## Grade report challenge
+
+Run `npm run grades` to read `data/students.json`, validate three scores per student, compute averages and letter grades, and write `challenge/grades.json`. Provide different paths with `node challenge/grades.js input.json output.json`. The browser table on the project page supports edits and downloads the same report shape.
+
+## Practice exercises
+
+- `npm run exercise:read-file` — synchronous and asynchronous JSON reads.
+- `npm run exercise:modules` — import and reuse a CommonJS grade helper.
+- `npm run exercise:list-files` — inspect a directory and file sizes.
+- `npm run exercise:gitignore` — confirm `node_modules/` is ignored.
 
 ## Files
 
 - server.js — routes, HTTP responses and server startup.
 - data/portfolio.json — the data returned by /data.
+- data/students.json and challenge/grades.js — sample input and grade calculator.
+- exercises/ — four focused Node.js practice scripts.
 - index.html, styles.css and app.js — the portfolio-matched project page.
 - .env.example — safe local defaults. The real .env file is ignored by Git.
