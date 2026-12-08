@@ -148,7 +148,7 @@ body::before {
 .constellation-core strong span { color: var(--orange); }
 .orbit-node { position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: center; width: 168px; min-height: 126px; padding: 17px 19px; overflow: hidden; border: 1px solid rgba(255,255,255,.24); border-radius: 17px; color: var(--ink); background: linear-gradient(145deg, rgba(42,36,48,.92), rgba(18,16,23,.88)); box-shadow: 0 18px 45px rgba(0,0,0,.32); text-decoration: none; backdrop-filter: blur(14px); transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease, box-shadow .28s ease; animation: satellite-float 5.4s ease-in-out infinite; }
 .orbit-node::before { position: absolute; top: 0; right: 0; left: 0; height: 3px; content: ""; background: var(--node-color, var(--accent)); }
-.orbit-node:hover, .orbit-node:focus-visible { z-index: 4; border-color: var(--node-color, var(--accent)); box-shadow: 0 25px 55px rgba(0,0,0,.45), 0 0 34px color-mix(in srgb, var(--node-color, var(--accent)) 20%, transparent); transform: translateY(-7px) rotate(0) scale(1.04); }
+.orbit-node:hover, .orbit-node:focus-visible { z-index: 4; border-color: var(--node-color, var(--accent)); box-shadow: 0 25px 55px rgba(0,0,0,.45), 0 0 34px color-mix(in srgb, var(--node-color, var(--accent)) 20%, transparent); transform: var(--orbit-hover-transform, translateY(-7px) rotate(0) scale(1.04)); }
 .orbit-node-index { color: color-mix(in srgb, var(--node-color, var(--accent)) 88%, white); font-family: var(--mono); font-size: 7px; font-weight: 600; letter-spacing: .13em; }
 .orbit-node strong { margin-top: 7px; font-size: 19px; line-height: .95; letter-spacing: -.065em; }
 .orbit-node-arrow { position: absolute; right: 14px; bottom: 11px; color: var(--node-color, var(--accent)); font-size: 17px; }
@@ -346,10 +346,6 @@ body::before {
   .orbit-node-index { font-size: 6px; }
   .orbit-node strong { margin-top: 5px; font-size: 15px; }
   .orbit-node-arrow { right: 10px; bottom: 8px; font-size: 14px; }
-  .orbit-node-api { top: 1%; }
-  .orbit-node-findit { top: 36%; right: -1%; }
-  .orbit-node-books { bottom: 4%; }
-  .orbit-node-form { top: 36%; left: -1%; }
   .constellation-footer { right: 3%; bottom: 1%; left: 3%; font-size: 6px; }
   #motion-toggle { font-size: 6px; }
   #work { width: calc(100% - 30px); padding-block: 76px; }
@@ -470,6 +466,13 @@ body { background:radial-gradient(ellipse at 86% 18%,color-mix(in srgb,var(--acc
 .orbit-node-findit { --node-color:#a9b7ff; }
 .orbit-node-books { --node-color:#efbd7d; }
 .orbit-node-form { --node-color:#ec92ad; }
+.orbit-node-node { --node-color:#8dcaf0; }
+.orbit-node-api { --orbit-hover-transform:translate(-50%,-7px) scale(1.04); }
+.orbit-node-api { top:0%; left:50%; right:auto; bottom:auto; transform:translateX(-50%); animation-delay:-.9s; }
+.orbit-node-findit { top:28%; right:0%; left:auto; bottom:auto; transform:rotate(5deg); animation-delay:-2.4s; }
+.orbit-node-books { top:auto; right:4%; bottom:11%; left:auto; transform:rotate(3deg); animation-delay:-1.7s; }
+.orbit-node-form { top:auto; right:auto; bottom:11%; left:4%; transform:rotate(-3deg); animation-delay:-3.2s; }
+.orbit-node-node { top:28%; right:auto; bottom:auto; left:0%; transform:rotate(-5deg); animation-delay:-1.4s; }
 .orbit-node-index { color:var(--node-color); }
 .mythic-console { border-color:var(--line); background:color-mix(in srgb,var(--surface) 82%,transparent); box-shadow:0 18px 46px rgba(0,0,0,.18); backdrop-filter:blur(18px); }
 .pointer-follower.rune-companion { width:38px;height:38px; }
@@ -508,14 +511,8 @@ html.motion-paused .visual-orbit,html.motion-paused .orbit-node { animation-play
 :root[data-theme="light"] .orbit-node-form .orbit-node-index,
 :root[data-theme="light"] .orbit-node-form .orbit-node-arrow { color: #a23c5b; }
 
-/* Week 14_2 adds a server-side signal to the existing portfolio constellation. */
-.orbit-node-node {
-  --node-color: #83d8c0;
-  top: 4%;
-  right: 0;
-  transform: rotate(4deg);
-  animation-delay: -1.4s;
-}
+/* Week 14_2 gives the fifth orbit point the same treatment as the original four. */
+.orbit-node-node { --node-color: #8dcaf0; }
 .project-card[data-project-id="node-server"] {
   --art-color: #83d8c0;
   --art-backdrop: radial-gradient(circle at 48% 48%, rgba(131,216,192,.22), transparent 48%), linear-gradient(145deg,#1b302d,#131b1d);
@@ -562,6 +559,13 @@ html.motion-paused .visual-orbit,html.motion-paused .orbit-node { animation-play
 .node-terminal-response { display: flex; justify-content: space-between; gap: 12px; margin-top: 13px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); color: #bdc9c5; }
 .node-terminal-response strong { color: var(--art-color); font-weight: 600; }
 @media (max-width: 560px) {
-  .orbit-node-node { top: 1%; right: 0; }
   .node-terminal-body { font-size: 8px; }
+}
+
+@media (max-width: 560px) {
+  .orbit-node-api { top: 0%; left: 50%; right: auto; bottom: auto; transform: translateX(-50%); }
+  .orbit-node-findit { top: 27%; right: -1%; left: auto; bottom: auto; transform: rotate(5deg); }
+  .orbit-node-books { top: auto; right: 0%; bottom: 11%; left: auto; transform: rotate(3deg); }
+  .orbit-node-form { top: auto; right: auto; bottom: 11%; left: 0%; transform: rotate(-3deg); }
+  .orbit-node-node { top: 27%; right: auto; bottom: auto; left: -1%; transform: rotate(-5deg); }
 }
