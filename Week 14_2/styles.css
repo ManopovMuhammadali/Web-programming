@@ -89,6 +89,8 @@
 .node-route-card a { margin-top: auto; padding-top: 20px; color: var(--node-green); font-size: 9px; font-weight: 700; text-decoration: none; }
 .node-route-card a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .node-route-card a span { margin-left: 3px; }
+.node-route-local { margin-top: auto !important; padding-top: 18px; color: var(--muted); font: 500 8px/1.7 var(--mono) !important; }
+.node-route-local code { color: var(--node-green); }
 
 .node-setup { padding-block: 0 clamp(90px, 12vw, 150px); }
 .node-setup-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(320px, 1.15fr); align-items: center; gap: clamp(28px, 6vw, 80px); padding: clamp(28px, 5vw, 62px); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(125deg, color-mix(in srgb, var(--node-green) 8%, var(--surface)), var(--surface) 50%); }

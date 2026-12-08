@@ -6,11 +6,11 @@ This project completes the four Week 14_2 deliverables: a Node.js HTTP server, a
 
 1. Open a terminal in the Week 14_2 folder.
 2. Copy the .env.example file to a private .env file.
-3. Run npm install.
+3. Run `npm install`.
 4. Run npm start.
 5. Open http://127.0.0.1:3000/demo for the project page.
 
-The project page is also published with GitHub Pages. GitHub Pages serves the HTML and source files; it does not run the Node.js server. Start the server locally before opening the endpoint links.
+The project page is also published with GitHub Pages. GitHub Pages serves static files and cannot run this Node.js process. Start the server in your own terminal, then test routes at `http://127.0.0.1:3000` from that same computer. The server listens on `0.0.0.0` by default so hosted development environments can route requests to it; change `HOST` in `.env` to `127.0.0.1` for loopback-only access.
 
 ## Routes
 
@@ -26,6 +26,8 @@ The project page is also published with GitHub Pages. GitHub Pages serves the HT
 ## Verify the server
 
 Run `npm test` to check the welcome route, time response, portfolio JSON, project page, 404/405 handling, and grade boundaries. The server tests need local loopback access.
+
+For a quick manual check after starting the server, run `curl http://127.0.0.1:3000/`, `curl http://127.0.0.1:3000/time`, and `curl http://127.0.0.1:3000/data` in a second terminal. Each route is served by the Node process; the published page does not pretend to proxy them.
 
 ## Grade report challenge
 

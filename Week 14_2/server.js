@@ -18,7 +18,6 @@ try {
 }
 
 const DATA_FILE = path.join(__dirname, "data", "portfolio.json");
-const DEMO_FILE = path.join(__dirname, "index.html");
 const SITE_ROOT = path.resolve(__dirname, "..");
 
 const MIME_TYPES = {
@@ -157,7 +156,7 @@ function createServer() {
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
-  const host = process.env.HOST || "127.0.0.1";
+  const host = process.env.HOST || "0.0.0.0";
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     console.error("PORT must be an integer from 1 to 65535.");
@@ -171,8 +170,8 @@ if (require.main === module) {
     });
 
     server.listen(port, host, function onListening() {
-      console.log("Week 14_2 server listening at http://" + host + ":" + port);
-      console.log("Open the portfolio project page at http://" + host + ":" + port + "/demo");
+      console.log("Week 14_2 server listening on " + host + ":" + port);
+      console.log("For local browser tests, open http://127.0.0.1:" + port + "/demo");
     });
   }
 }

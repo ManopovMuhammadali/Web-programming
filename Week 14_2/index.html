@@ -57,7 +57,7 @@
           <a class="button button-primary" href="#endpoints">Explore the routes <span aria-hidden="true">↘</span></a>
           <a class="button button-secondary" href="https://github.com/ManopovMuhammadali/Web-programming/blob/main/Week%2014_2/server.js" target="_blank" rel="noopener noreferrer">Read server.js <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="node-local-note"><span class="node-status-dot" aria-hidden="true"></span> The HTTP server runs locally. GitHub Pages hosts this project page and source files.</p>
+        <p class="node-local-note"><span class="node-status-dot" aria-hidden="true"></span> GitHub Pages only hosts this portfolio page. Start the Node.js server on your own machine to test its HTTP routes.</p>
       </div>
 
       <aside class="node-code-panel reveal" aria-label="Example server console">
@@ -92,25 +92,25 @@
           <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
           <h3>/</h3>
           <p>Returns a short welcome message for my personal server.</p>
-          <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+          <p class="node-route-local">After <code>npm start</code>: <code>GET /</code></p>
         </article>
         <article class="node-route-card reveal">
           <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
           <h3>/time</h3>
           <p>Returns the current date and time as an ISO timestamp in JSON.</p>
-          <a href="http://127.0.0.1:3000/time" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+          <p class="node-route-local">After <code>npm start</code>: <code>GET /time</code></p>
         </article>
         <article class="node-route-card reveal">
           <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
           <h3>/data</h3>
           <p>Reads my portfolio details from a JSON file with Node's fs module.</p>
-          <a href="http://127.0.0.1:3000/data" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+          <p class="node-route-local">After <code>npm start</code>: <code>GET /data</code></p>
         </article>
         <article class="node-route-card node-route-card-error reveal">
           <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-error">404</span></div>
           <h3>/not-found</h3>
           <p>Unknown paths receive a not-found response instead of crashing the server.</p>
-          <a href="http://127.0.0.1:3000/not-found" target="_blank" rel="noopener noreferrer">Check the 404 route <span aria-hidden="true">↗</span></a>
+          <p class="node-route-local">After <code>npm start</code>: <code>GET /not-found</code></p>
         </article>
       </div>
     </section>

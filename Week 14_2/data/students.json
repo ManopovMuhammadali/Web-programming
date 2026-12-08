@@ -1,7 +1,7 @@
 [
-  {"name":"Sample Student 01","scores":[92,88,95]},
-  {"name":"Sample Student 02","scores":[78,83,81]},
-  {"name":"Sample Student 03","scores":[89,94,91]},
-  {"name":"Sample Student 04","scores":[68,72,65]},
-  {"name":"Sample Student 05","scores":[55,61,58]}
+  {"name":"Aurora Demo","scores":[96,73,88]},
+  {"name":"Orbit Demo","scores":[82,77,91]},
+  {"name":"Comet Demo","scores":[64,69,72]},
+  {"name":"Nebula Demo","scores":[100,94,97]},
+  {"name":"Pulsar Demo","scores":[58,63,54]}
 ]
