@@ -1,0 +1,18 @@
+{
+  "name": "muhammadali-week-14-2-node-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Week 14_2 Node.js HTTP server lab for Muhammadali Manopov's Web Programming portfolio.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}

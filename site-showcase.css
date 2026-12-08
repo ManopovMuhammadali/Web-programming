@@ -507,3 +507,61 @@ html.motion-paused .visual-orbit,html.motion-paused .orbit-node { animation-play
 :root[data-theme="light"] .orbit-node-books .orbit-node-arrow { color: #885313; }
 :root[data-theme="light"] .orbit-node-form .orbit-node-index,
 :root[data-theme="light"] .orbit-node-form .orbit-node-arrow { color: #a23c5b; }
+
+/* Week 14_2 adds a server-side signal to the existing portfolio constellation. */
+.orbit-node-node {
+  --node-color: #83d8c0;
+  top: 4%;
+  right: 0;
+  transform: rotate(4deg);
+  animation-delay: -1.4s;
+}
+.project-card[data-project-id="node-server"] {
+  --art-color: #83d8c0;
+  --art-backdrop: radial-gradient(circle at 48% 48%, rgba(131,216,192,.22), transparent 48%), linear-gradient(145deg,#1b302d,#131b1d);
+}
+.project-card[data-project-id="node-server"] .project-art { background: var(--art-backdrop); }
+.node-terminal {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 460px);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 16px;
+  color: #e7f2ee;
+  background: #12191b;
+  box-shadow: 0 30px 80px rgba(0,0,0,.42);
+  transform: rotate(3deg) translateY(-3px);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease;
+}
+.project-card[data-project-id="node-server"]:hover .node-terminal {
+  transform: rotate(0) translateY(-8px) scale(1.02);
+  box-shadow: 0 35px 90px rgba(0,0,0,.5), 0 0 34px rgba(131,216,192,.12);
+}
+.node-terminal-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  color: #9aa9a6;
+  background: #1b2525;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: .12em;
+}
+.node-terminal-dots { display: flex; gap: 5px; }
+.node-terminal-dots i { width: 7px; height: 7px; border-radius: 50%; background: #f08d77; }
+.node-terminal-dots i:nth-child(2) { background: #e9c26d; }
+.node-terminal-dots i:nth-child(3) { background: #83d8c0; }
+.node-terminal-live { margin-left: auto; color: var(--art-color); }
+.node-terminal-body { padding: clamp(18px,3vw,30px); font: 500 10px/1.8 var(--mono); }
+.node-terminal-body p { margin: 0; }
+.node-terminal-prompt { color: var(--art-color); }
+.node-terminal-muted { color: #82908d; }
+.node-terminal-response { display: flex; justify-content: space-between; gap: 12px; margin-top: 13px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); color: #bdc9c5; }
+.node-terminal-response strong { color: var(--art-color); font-weight: 600; }
+@media (max-width: 560px) {
+  .orbit-node-node { top: 1%; right: 0; }
+  .node-terminal-body { font-size: 8px; }
+}

@@ -1,0 +1,24 @@
+{
+  "student": "Muhammadali Manopov",
+  "university": "Gachon University",
+  "course": "Web Programming",
+  "week": "14_2",
+  "focus": [
+    "Node.js",
+    "HTTP",
+    "JSON",
+    "Environment variables"
+  ],
+  "projects": [
+    {
+      "name": "GitHub-powered portfolio",
+      "path": "/Week%2014/",
+      "technology": "React and GitHub REST API"
+    },
+    {
+      "name": "Node.js Server Lab",
+      "path": "/Week%2014_2/",
+      "technology": "Node.js built-in HTTP server"
+    }
+  ]
+}

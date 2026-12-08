@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Muhammadali Manopov's Week 14_2 Node.js HTTP server lab, built as part of his Web Programming portfolio.">
+  <meta name="theme-color" content="#11171d">
+  <title>Week 14_2 | Node.js Server Lab · Muhammadali Manopov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css?v=week14-2">
+  <link rel="stylesheet" href="../cinematic.css?v=week14-2">
+  <link rel="stylesheet" href="../site-showcase.css?v=week14-2">
+  <link rel="stylesheet" href="../site-enhancements.css?v=week14-2">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="../site.js?v=week14-2" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="../index.html#top" aria-label="Muhammadali Manopov, homepage">
+        <span class="brand-mark">M<span>.</span></span>
+        <span class="brand-name">MUHAMMADALI MANOPOV<small>WEB DEVELOPER PORTFOLIO</small></span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="#setup">Run locally</a>
+        <a href="../Week%2014/index.html">Week 14 API project</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme" aria-pressed="false">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"></path></svg>
+        </button>
+        <a class="nav-cta" href="../index.html#contact">Let's connect <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="node-project">
+    <section class="node-hero section-wrap" id="overview" aria-labelledby="node-title">
+      <div class="node-hero-copy reveal">
+        <p class="section-index mono">WEEK 14_2 / SERVER-SIDE JAVASCRIPT</p>
+        <p class="hero-pretitle">MUHAMMADALI MANOPOV / GACHON UNIVERSITY</p>
+        <h1 id="node-title">JavaScript,<br><em>on the server.</em></h1>
+        <p class="node-lede">This is my first Node.js HTTP server. It responds with a personal welcome, the current time and project data, while keeping unknown routes and unsupported methods clear.</p>
+        <div class="node-hero-actions">
+          <a class="button button-primary" href="#endpoints">Explore the routes <span aria-hidden="true">↘</span></a>
+          <a class="button button-secondary" href="https://github.com/ManopovMuhammadali/Web-programming/blob/main/Week%2014_2/server.js" target="_blank" rel="noopener noreferrer">Read server.js <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="node-local-note"><span class="node-status-dot" aria-hidden="true"></span> The HTTP server runs locally. GitHub Pages hosts this project page and source files.</p>
+      </div>
+
+      <aside class="node-code-panel reveal" aria-label="Example server console">
+        <div class="node-code-top">
+          <span class="node-code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mono">SERVER.JS / LOCAL</span>
+          <span class="node-live-label">READY</span>
+        </div>
+        <div class="node-code-body">
+          <p class="node-code-line"><span class="node-code-prompt">$</span> node server.js</p>
+          <p class="node-code-comment">Week 14_2 server listening at</p>
+          <p class="node-code-url">http://127.0.0.1:3000</p>
+          <div class="node-code-divider"></div>
+          <p class="node-code-line"><span class="node-code-method">GET</span> /time <span class="node-code-status">200</span></p>
+          <p class="node-code-line"><span class="node-code-method">GET</span> /data <span class="node-code-status">200</span></p>
+          <p class="node-code-line"><span class="node-code-method">GET</span> /unknown <span class="node-code-error">404</span></p>
+        </div>
+        <div class="node-code-foot"><span class="mono">HTTP / JSON / NODE.JS</span><span aria-hidden="true">↗</span></div>
+      </aside>
+    </section>
+
+    <section class="node-endpoints section section-wrap" id="endpoints" aria-labelledby="endpoints-title">
+      <div class="section-heading reveal">
+        <div>
+          <p class="section-index mono">01 / REQUESTS AND RESPONSES</p>
+          <h2 id="endpoints-title">A small server.<br><em>Useful routes.</em></h2>
+        </div>
+        <p class="section-summary">Each branch handles one request and sends one response. Start the server locally to open the endpoint links.</p>
+      </div>
+      <div class="node-route-grid">
+        <article class="node-route-card reveal">
+          <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
+          <h3>/</h3>
+          <p>Returns a short welcome message for my personal server.</p>
+          <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="node-route-card reveal">
+          <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
+          <h3>/time</h3>
+          <p>Returns the current date and time as an ISO timestamp in JSON.</p>
+          <a href="http://127.0.0.1:3000/time" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="node-route-card reveal">
+          <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-status">200 OK</span></div>
+          <h3>/data</h3>
+          <p>Reads my portfolio details from a JSON file with Node's fs module.</p>
+          <a href="http://127.0.0.1:3000/data" target="_blank" rel="noopener noreferrer">Open local response <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="node-route-card node-route-card-error reveal">
+          <div class="node-route-heading"><span class="node-method">GET</span><span class="node-route-error">404</span></div>
+          <h3>/not-found</h3>
+          <p>Unknown paths receive a not-found response instead of crashing the server.</p>
+          <a href="http://127.0.0.1:3000/not-found" target="_blank" rel="noopener noreferrer">Check the 404 route <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="node-setup section section-wrap" id="setup" aria-labelledby="setup-title">
+      <div class="node-setup-card reveal">
+        <div class="node-setup-copy">
+          <p class="section-index mono">02 / RUN THE PROJECT</p>
+          <h2 id="setup-title">Start it on<br><em>your machine.</em></h2>
+          <p>Install the dependency, create your private environment file and start the server. The setup steps are ready to copy.</p>
+          <p class="node-setup-note">The .env file is ignored by Git. The example file contains only local defaults.</p>
+        </div>
+        <div class="node-command-panel">
+          <div class="node-command-top"><span class="mono">TERMINAL / SETUP</span><span class="node-command-label">4 STEPS</span></div>
+          <pre id="setup-commands"><code>cd "Week 14_2"
+cp .env.example .env
+npm install
+npm start</code></pre>
+          <button class="node-copy-button" id="copy-setup" type="button">Copy setup steps <span aria-hidden="true">↗</span></button>
+          <p class="node-copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="node-verification-row">
+        <p><strong>Verified locally:</strong> welcome, timestamp, JSON data, the demo page, 404 and 405 responses.</p>
+        <a href="./README.md">Read the complete setup guide <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-inner">
+      <a class="footer-brand" href="../index.html#top">MM<span>.</span></a>
+      <p>Week 14_2 · Node.js Server Lab · Muhammadali Manopov</p>
+      <div class="footer-links"><a href="../Week%2014/index.html">Week 14 API project ↗</a><a href="../index.html#coursework">Learning archive ↑</a></div>
+    </div>
+  </footer>
+</body>
+</html>

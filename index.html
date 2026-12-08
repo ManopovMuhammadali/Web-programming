@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Muhammadali Manopov is a web development student at Gachon University, building responsive interfaces, API-powered tools and accessible web experiences.">
+  <meta name="description" content="Muhammadali Manopov is a web development student at Gachon University, building responsive interfaces, API-powered tools and beginner Node.js servers.">
   <meta name="theme-color" content="#07141d">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Muhammadali Manopov — Web Development Portfolio">
-  <meta property="og:description" content="Selected web projects, practical coursework and front-end development skills by Muhammadali Manopov.">
+  <meta property="og:description" content="Selected web projects, practical coursework and front-end and Node.js development by Muhammadali Manopov.">
   <meta property="og:url" content="https://manopovmuhammadali.github.io/Web-programming/">
   <title>Muhammadali Manopov — Web Development Portfolio</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml"> 
@@ -43,7 +43,8 @@
       },
       "knowsAbout": [
         "HTML", "CSS", "JavaScript", "Responsive Web Design",
-        "Fetch API", "Web Accessibility", "Git", "GitHub"
+        "Fetch API", "Web Accessibility", "Git", "GitHub",
+        "Node.js", "HTTP servers", "REST APIs"
       ]
     }
   </script>
@@ -84,6 +85,7 @@
        <a href="#about">About</a>
        <a href="#skills">Skills</a>
        <a href="#coursework">Coursework</a>
+       <a href="./Week%2014_2/index.html">Node.js lab</a>
        <a href="#contact">Contact</a>
     </nav>
 
@@ -103,8 +105,8 @@
         <p class="eyebrow"><span class="eyebrow-dot"></span> GACHON UNIVERSITY <span class="eyebrow-divider">/</span> INTERFACE ENGINEER IN TRAINING</p>
         <p class="hero-pretitle">MUHAMMADALI MANOPOV / 01</p>
         <h1 id="hero-title">I make<br>the web<br><span>feel alive<span class="title-period">_</span></span></h1>
-        <p class="hero-role">Student developer <span>·</span> Curious about the strange little details</p>
-        <p class="hero-description">Useful first. Unexpected second. I build responsive interfaces, curious interactions and small experiments that reward a closer look.</p>
+        <p class="hero-role">Student developer <span>·</span> Learning APIs from browser to server</p>
+        <p class="hero-description">Useful first. Unexpected second. I build responsive interfaces, connect them to APIs and explore how JavaScript can serve data with Node.js.</p>
        <div class="hero-actions">
         <a class="button button-primary" href="#work">Open the polar atlas <span aria-hidden="true">↘</span></a>
         <a class="button button-secondary" href="./case-studies.html">Behind the builds <span aria-hidden="true">↗</span></a>
@@ -133,15 +135,16 @@
         <a class="orbit-node orbit-node-findit" href="#work" data-project-target="findit"><span class="orbit-node-index">02 / WORLD</span><strong>FIND<br>IT AI</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
         <a class="orbit-node orbit-node-books" href="#work" data-project-target="books"><span class="orbit-node-index">03 / STORY</span><strong>BOOK<br>FINDER</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
         <a class="orbit-node orbit-node-form" href="#work" data-project-target="registration"><span class="orbit-node-index">04 / INPUT</span><strong>FORM<br>STUDIO</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
-        <div class="constellation-footer"><span><i class="live-dot"></i> 4 PROJECTS / FIXED</span><button type="button" id="motion-toggle" aria-pressed="false">Pause compass <span aria-hidden="true">Ⅱ</span></button></div>
+        <a class="orbit-node orbit-node-node" href="#work" data-project-target="node-server"><span class="orbit-node-index">05 / SERVER</span><strong>NODE.JS<br>SERVER</strong><span class="orbit-node-arrow" aria-hidden="true">↗</span></a>
+        <div class="constellation-footer"><span><i class="live-dot"></i> 5 PROJECTS / FIXED</span><button type="button" id="motion-toggle" aria-pressed="false">Pause compass <span aria-hidden="true">Ⅱ</span></button></div>
       </aside>
     </section>
 
     <section class="proof-strip section-wrap" aria-label="Portfolio overview">
       <div class="proof-item"><strong>14</strong><span>weeks of coursework</span></div>
       <div class="proof-item"><strong>6</strong><span>API practice exercises</span></div>
-      <div class="proof-item"><strong>4</strong><span>featured builds</span></div>     
-      <p class="proof-note">A structured record of coursework, interactive exercises and project iterations.</p>
+      <div class="proof-item"><strong>5</strong><span>featured builds</span></div>
+      <p class="proof-note">A structured record of coursework, browser projects and server-side JavaScript practice.</p>
     </section>
 
     <section class="section section-wrap" id="work" aria-labelledby="work-title">
@@ -150,12 +153,12 @@
           <p class="section-index mono">01 / OBJECTS ON THE MAP</p>
           <h2 id="work-title">Pick a signal.<br><em>Enter its world.</em></h2>
         </div>
-        <p class="section-summary">Four projects, four different problems. Swipe, use the arrow keys or pick a signal above to move through the collection.</p>
+        <p class="section-summary">Five projects, five different problems. Swipe, use the arrow keys or pick a signal above to move through the collection.</p>
       </div>
       <div class="project-toolbar reveal">
         <div class="project-toolbar-intro">
           <p class="mono">TUNE THE FREQUENCY</p>
-          <span class="project-result-count" id="project-result-count" role="status" aria-live="polite">4 projects available</span>
+          <span class="project-result-count" id="project-result-count" role="status" aria-live="polite">5 projects available</span>
         </div>
         <div class="project-controls">
           <label class="project-search-control">
@@ -168,6 +171,7 @@
             <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
             <button class="filter-button" type="button" data-filter="api" aria-pressed="false">API</button>
             <button class="filter-button" type="button" data-filter="javascript" aria-pressed="false">JavaScript</button>
+            <button class="filter-button" type="button" data-filter="node" aria-pressed="false">Node.js</button>
             <button class="filter-button" type="button" data-filter="forms" aria-pressed="false">Forms</button>
             <button class="filter-button" type="button" data-filter="team" aria-pressed="false">Team</button>
           </div>
@@ -328,6 +332,32 @@
             </div>
           </div>
         </article>
+        <article class="project-card reveal" data-project-id="node-server" data-category="node javascript api" aria-roledescription="slide">
+          <div class="project-art" aria-hidden="true">
+            <div class="node-terminal">
+              <div class="node-terminal-top"><span class="node-terminal-dots"><i></i><i></i><i></i></span><span>SERVER.JS</span><span class="node-terminal-live">LOCAL</span></div>
+              <div class="node-terminal-body">
+                <p><span class="node-terminal-prompt">$</span> node server.js</p>
+                <p class="node-terminal-muted">Server listening at 127.0.0.1:3000</p>
+                <div class="node-terminal-response"><span>GET /time</span><strong>200 OK</strong></div>
+                <div class="node-terminal-response"><span>GET /data</span><strong>JSON</strong></div>
+                <div class="node-terminal-response"><span>GET /unknown</span><strong>404</strong></div>
+              </div>
+            </div>
+            <span class="art-stamp">05</span>
+          </div>
+          <div class="project-content">
+            <div class="project-meta"><span>SERVER-SIDE JAVASCRIPT</span><span>WEEK 14_2</span></div>
+            <h3>Node.js Server Lab</h3>
+            <p>A small HTTP server that returns a personal welcome, an ISO timestamp and portfolio JSON, with clear error responses for unsupported routes and methods.</p>
+            <div class="tag-list"><span>Node.js</span><span>HTTP</span><span>fs</span><span>dotenv</span></div>
+            <div class="project-links">
+              <a href="./Week%2014_2/index.html">Project page <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/ManopovMuhammadali/Web-programming/blob/main/Week%2014_2/server.js" target="_blank" rel="noopener noreferrer">Server source <span aria-hidden="true">↗</span></a>
+              <a href="./Week%2014_2/README.md">Run instructions <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
       </div>
       <div class="project-empty-state" id="project-empty-state" hidden>
         <span class="mono">NO SIGNAL FOUND</span>
@@ -335,11 +365,11 @@
         <button class="project-empty-reset" id="project-search-reset" type="button">Clear search and filters</button>
       </div>
       <div class="project-dock reveal" aria-label="Project navigation">
-        <div class="project-dock-status"><span class="mono" id="project-current">01 — 04</span><span id="project-announcement" aria-live="polite">API Explorer / Week 06</span></div>
+        <div class="project-dock-status"><span class="mono" id="project-current">01 — 05</span><span id="project-announcement" aria-live="polite">API Explorer / Week 06</span></div>
         <div class="project-steps" id="project-steps" role="group" aria-label="Choose a project"></div>
         <div class="project-arrows"><button type="button" data-carousel-prev aria-label="Previous project">←</button><button type="button" data-carousel-next aria-label="Next project">→</button></div>
       </div>
-    <p class="project-footnote mono">COURSEWORK AND COLLABORATIVE PROJECTS — BUILT TO DEVELOP PRACTICAL FRONT-END EXPERIENCE.</p>
+    <p class="project-footnote mono">COURSEWORK AND COLLABORATIVE PROJECTS — BUILT TO DEVELOP PRACTICAL FRONT-END AND SERVER-SIDE EXPERIENCE.</p>
     </section>
 
     <section class="section section-about" id="about" aria-labelledby="about-title">
@@ -350,12 +380,12 @@
           <div class="about-mark" aria-hidden="true">M<span>.</span></div>
         </div>
         <div class="about-copy reveal">
-          <p class="about-lead">I'm Muhammadali, a Web Programming student at Gachon University. I'm developing my front-end skills through practical work with HTML, CSS, JavaScript and browser APIs.</p>
-          <p>I started with page structure and styling, then moved into DOM events, API requests and form validation. The projects in this portfolio follow that progression: each one gave me a different problem to solve and a chance to improve how I build interfaces.</p>
+          <p class="about-lead">I'm Muhammadali, a Web Programming student at Gachon University. I'm learning to build for both sides of the web, from responsive interfaces and browser APIs to small Node.js servers.</p>
+          <p>I started with page structure and styling, then moved into DOM events, API requests and form validation. Week 14_2 extends that path to the server: handling HTTP requests, reading JSON with Node.js and returning useful responses.</p>
           <p>I'm especially interested in understanding why something works, not just making it look finished. I try to think about loading and error states, keyboard use, smaller screens and how another developer will understand the code.</p>
           <div class="about-facts">
             <div><span class="mono">01</span><strong>Study</strong><small>Gachon University</small></div>
-            <div><span class="mono">02</span><strong>Focus</strong><small>Front-end development</small></div>
+            <div><span class="mono">02</span><strong>Focus</strong><small>Front end + Node.js basics</small></div>
             <div><span class="mono">03</span><strong>Mindset</strong><small>Build · Test · Improve</small></div>
           </div>
         </div>
@@ -368,7 +398,7 @@
           <p class="section-index mono">03 / TOOLS & CAPABILITIES</p>
           <h2 id="skills-title">The tools I use<br>to make things <em>work.</em></h2>
         </div>
-        <p class="section-summary">A practical front-end toolkit, organised by how I use it. These are skills developed and applied through my coursework and projects.</p>
+        <p class="section-summary">A practical toolkit across interfaces, browser data, server basics and quality. These are skills developed through my coursework and projects.</p>
       </div>
 
       <div class="skills-grid">
@@ -376,6 +406,7 @@
         <article class="skill-group reveal"><div class="skill-group-head"><span class="skill-icon">{ }</span><span class="mono">02 / BROWSER & DATA</span></div><h3>Make it interactive</h3><p>Work with browser events, asynchronous requests and data.</p><div class="skill-tags"><span>DOM</span><span>Fetch API</span><span>REST APIs</span><span>JSON</span><span>Async / Await</span></div></article>
         <article class="skill-group reveal"><div class="skill-group-head"><span class="skill-icon">✓</span><span class="mono">03 / QUALITY</span></div><h3>Make it dependable</h3><p>Improve usability, feedback and behaviour across devices.</p><div class="skill-tags"><span>Form Validation</span><span>Accessibility Basics</span><span>Lighthouse</span><span>Performance</span></div></article>
         <article class="skill-group reveal"><div class="skill-group-head"><span class="skill-icon">⌘</span><span class="mono">04 / WORKFLOW</span></div><h3>Build with a process</h3><p>Track changes, organise work and publish projects.</p><div class="skill-tags"><span>Git</span><span>GitHub</span><span>GitHub Pages</span><span>Browser DevTools</span></div></article>
+        <article class="skill-group reveal"><div class="skill-group-head"><span class="skill-icon">JS</span><span class="mono">05 / SERVER SIDE</span></div><h3>Run JavaScript on Node</h3><p>Handle HTTP requests and serve local JSON data from a small server.</p><div class="skill-tags"><span>Node.js</span><span>HTTP</span><span>fs</span><span>path</span><span>dotenv</span></div></article>
       </div>
     </section>
 
@@ -413,6 +444,7 @@
         <a class="course-card reveal" href="./Week%2012/index.html"><span class="course-number mono">12</span><span class="course-topic">React State & Effects</span><span class="course-arrow">↗</span></a>
         <a class="course-card reveal" href="./Week%2013/index.html"><span class="course-number mono">13</span><span class="course-topic">React Forms & Controlled Inputs</span><span class="course-arrow">↗</span></a>
         <a class="course-card reveal" href="./Week%2014/index.html"><span class="course-number mono">14</span><span class="course-topic">GitHub API & React Data Fetching</span><span class="course-arrow">↗</span></a>
+        <a class="course-card reveal" href="./Week%2014_2/index.html"><span class="course-number mono">14_2</span><span class="course-topic">Node.js HTTP Server Lab</span><span class="course-arrow">↗</span></a>
       </div>
       <a class="extra-course reveal" href="./Git-and-GitHub/index.html"><span class="extra-icon">⌘</span><span><strong>Additional practice: Git & GitHub</strong><small>Version control · commits · branches · deployment</small></span><span class="course-arrow">↗</span></a>
     </section>

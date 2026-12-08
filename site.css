@@ -289,7 +289,7 @@ button { color: inherit; }
 .about-facts small { color: var(--muted); font-size: 9px; line-height: 1.4; }
 
 /* Skills */
-.skills-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.skills-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .skill-group { padding: 22px 19px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: transform .22s ease, border-color .22s ease; }
 .skill-group:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .skill-group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 8px; letter-spacing: .08em; }
