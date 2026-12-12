@@ -117,7 +117,7 @@ export default function App() {
               {...fieldProps('studentId')}
               inputMode="numeric"
               autoComplete="off"
-              maxLength={9}
+              maxLength={10}
               placeholder="9 digits"
             />
             {errors.studentId && (
