@@ -44,9 +44,9 @@
   display: flex;
   flex-direction: column;
   justify-content: end;
-  cursor: pointer;
+  gap: 8px;
 }
-.color-card strong, .color-card small {
+.color-card strong, .color-card small, .color-card button {
   width: fit-content;
   padding: 5px 8px;
   background: white;
@@ -54,6 +54,16 @@
   border-radius: 4px;
 }
 .color-card small[hidden] { display: none; }
+.color-card button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.color-card button:focus-visible {
+  outline: 3px solid #a34a00;
+  outline-offset: 3px;
+}
+.color-card .remove-color { color: #8b1e1e; }
 #message { min-height: 25px; }
 </style>
 </head>
@@ -73,7 +83,7 @@
 
 <section class="palette-app">
   <h2>My Colour Palette</h2>
-  <p>Click a colour to reveal its HEX code. Double-click to remove it.</p>
+  <p>Use the buttons to reveal a HEX code or remove a colour. You can also double-click a card to remove it.</p>
 
   <div class="controls">
     <label for="colorInput">HEX colour</label>
@@ -133,9 +143,10 @@ function render() {
   }
 
   colors.forEach((color, index) => {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "color-card";
     card.style.backgroundColor = color;
+    card.dataset.index = String(index);
 
     const title = document.createElement("strong");
     title.textContent = "Colour " + (index + 1);
@@ -144,22 +155,55 @@ function render() {
     hex.textContent = color;
     hex.hidden = true;
 
-    card.append(title, hex);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "toggle-code";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = "Show HEX code";
 
-    card.addEventListener("click", () => {
-      hex.hidden = !hex.hidden;
-    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-color";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove Colour ${index + 1}, ${color}`);
 
-    card.addEventListener("dblclick", () => {
-      colors.splice(index, 1);
-      saveColors();
-      render();
-      message.textContent = "Colour removed.";
-    });
+    card.append(title, toggle, hex, remove);
 
     grid.appendChild(card);
   });
 }
+
+function removeColor(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= colors.length) {
+    message.textContent = "Could not remove the selected colour.";
+    return;
+  }
+  colors.splice(index, 1);
+  saveColors();
+  render();
+  message.textContent = "Colour removed.";
+}
+
+grid.addEventListener("click", event => {
+  const remove = event.target.closest(".remove-color");
+  if (remove) {
+    removeColor(Number(remove.closest(".color-card").dataset.index));
+    return;
+  }
+
+  const toggle = event.target.closest(".toggle-code");
+  if (!toggle) return;
+  const hex = toggle.closest(".color-card").querySelector("small");
+  hex.hidden = !hex.hidden;
+  toggle.setAttribute("aria-expanded", String(!hex.hidden));
+  toggle.textContent = hex.hidden ? "Show HEX code" : "Hide HEX code";
+});
+
+grid.addEventListener("dblclick", event => {
+  const card = event.target.closest(".color-card");
+  if (!card || event.target.closest("button")) return;
+  removeColor(Number(card.dataset.index));
+});
 
 function addColor() {
   const color = input.value.trim().toLowerCase();

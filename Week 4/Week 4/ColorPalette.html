@@ -9,11 +9,13 @@
     body { margin: 0; padding: 32px 18px; font: 16px/1.5 system-ui, sans-serif; background: #f4f7f6; color: #17242b; }
     main { max-width: 900px; margin: auto; }
     .palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
-    .swatch { min-height: 130px; border: 2px solid #263238; border-radius: 12px; cursor: pointer; transition: transform .2s, min-height .2s; }
+    .palette-item { display: grid; gap: 7px; }
+    .swatch { width: 100%; min-height: 130px; border: 2px solid #263238; border-radius: 12px; cursor: pointer; transition: transform .2s, min-height .2s; }
     .swatch:hover { transform: translateY(-3px); }
     .swatch.expanded { min-height: 190px; }
     .swatch span { display: block; margin-top: 95px; padding: 7px; background: #fff; color: #111; text-align: center; font-weight: 700; }
     .swatch:not(.expanded) span { display: none; }
+    .remove-swatch { justify-self: start; }
     form { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
     input, button { min-height: 42px; padding: 8px 12px; font: inherit; }
     button { cursor: pointer; }
@@ -24,7 +26,7 @@
 <body>
   <main>
     <h1>Interactive Color Palette</h1>
-    <p>Click a color to expand it and show its hex code. Double-click to remove it.</p>
+    <p>Activate a color to show its hex code. Use its Remove button or double-click the color to remove it.</p>
 
     <form id="add-form">
       <label for="color-input">Add a hex color</label>
@@ -75,19 +77,42 @@
     function render() {
       palette.replaceChildren();
       colors.forEach((color, index) => {
+        const item = document.createElement('div');
+        item.className = 'palette-item';
+
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `swatch${color.expanded ? ' expanded' : ''}`;
         button.style.backgroundColor = color.hex;
         button.dataset.index = String(index);
         button.setAttribute('aria-expanded', String(color.expanded));
-        button.setAttribute('aria-label', `${color.hex}; click to ${color.expanded ? 'hide' : 'show'} code, double-click to remove`);
+        button.setAttribute('aria-label', `${color.hex}; activate to ${color.expanded ? 'hide' : 'show'} code`);
 
         const label = document.createElement('span');
         label.textContent = color.hex;
         button.append(label);
-        palette.append(button);
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'remove-swatch';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove color ${color.hex}`);
+        remove.dataset.index = String(index);
+
+        item.append(button, remove);
+        palette.append(item);
       });
+    }
+
+    function removeColor(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= colors.length) {
+        status.textContent = 'Could not remove the selected color.';
+        return;
+      }
+      colors.splice(index, 1);
+      save();
+      render();
+      status.textContent = 'Color removed.';
     }
 
     form.addEventListener('submit', event => {
@@ -105,6 +130,12 @@
     });
 
     palette.addEventListener('click', event => {
+      const removeButton = event.target.closest('.remove-swatch');
+      if (removeButton) {
+        removeColor(Number(removeButton.dataset.index));
+        return;
+      }
+
       const button = event.target.closest('.swatch');
       if (!button) return;
       const color = colors[Number(button.dataset.index)];
@@ -114,12 +145,10 @@
     });
 
     palette.addEventListener('dblclick', event => {
+      if (event.target.closest('button:not(.swatch)')) return;
       const button = event.target.closest('.swatch');
       if (!button) return;
-      colors.splice(Number(button.dataset.index), 1);
-      save();
-      render();
-      status.textContent = 'Color removed.';
+      removeColor(Number(button.dataset.index));
     });
 
     document.querySelector('#export').addEventListener('click', () => {

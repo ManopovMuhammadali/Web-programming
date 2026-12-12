@@ -12,8 +12,8 @@ function validate(form, photo) {
   const errors = {};
 
   if (!form.name.trim()) errors.name = 'Enter your name.';
-  if (!/^\d{10}$/.test(form.studentId)) {
-    errors.studentId = 'Student ID must contain exactly 10 digits.';
+  if (!/^\d{9}$/.test(form.studentId)) {
+    errors.studentId = 'Student ID must contain exactly 9 digits.';
   }
   if (!form.major) errors.major = 'Choose a major.';
   if (!form.year) errors.year = 'Choose your year.';
@@ -117,8 +117,8 @@ export default function App() {
               {...fieldProps('studentId')}
               inputMode="numeric"
               autoComplete="off"
-              maxLength={10}
-              placeholder="10 digits"
+              maxLength={9}
+              placeholder="9 digits"
             />
             {errors.studentId && (
               <p className="error" id="studentId-error">{errors.studentId}</p>

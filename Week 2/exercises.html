@@ -141,16 +141,22 @@ img { max-width: 100%; height: auto; }
 
 <section class="exercise" id="semantic-blog">
   <h2>01 — Convert Div Soup to Semantic HTML</h2>
+  <p>
+    This exercise page already has its single page-level
+    <code>&lt;main&gt;</code> landmark. The embedded example uses a
+    section for its content area; a standalone page would use one
+    <code>&lt;main&gt;</code>.
+  </p>
   <div class="example">
     <header><h3>My Website</h3></header>
     <nav aria-label="Site navigation"><a href="#semantic-article">Article</a></nav>
-    <main>
+    <section aria-label="Example main content">
       <article id="semantic-article">
         <h4>Semantic elements</h4>
         <p>Use header, nav, main, article, section and footer
         to describe page structure.</p>
       </article>
-    </main>
+    </section>
     <footer>End of example</footer>
   </div>
 </section>
@@ -199,7 +205,7 @@ img { max-width: 100%; height: auto; }
       <a href="#portfolio-about">About</a> |
       <a href="#portfolio-projects">Projects</a>
     </nav>
-    <main>
+    <section aria-label="Example portfolio content">
       <section id="portfolio-about">
         <h4>About</h4>
         <p>Computer science student.</p>
@@ -208,7 +214,7 @@ img { max-width: 100%; height: auto; }
         <h4>Projects</h4>
         <p>HTML, CSS and JavaScript practice.</p>
       </section>
-    </main>
+    </section>
     <footer>Portfolio example</footer>
   </div>
 </section>
