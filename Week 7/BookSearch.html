@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Search</title>
+  <style>
+    body { max-width: 850px; margin: 36px auto; padding: 0 16px; font: 1rem/1.5 system-ui, sans-serif; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; }
+    .book { padding: 14px 0; border-bottom: 1px solid #ccd4d2; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Book Search</h1>
+    <form id="search-form">
+      <label class="visually-hidden" for="query">Title or author</label>
+      <input id="query" required placeholder="Search title or author">
+      <button type="submit">Search</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="results" aria-label="Search results"></section>
+  </main>
+  <script>
+    const form = document.querySelector('#search-form');
+    const queryInput = document.querySelector('#query');
+    const status = document.querySelector('#status');
+    const results = document.querySelector('#results');
+    let controller;
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const query = queryInput.value.trim();
+      if (!query) return;
+
+      controller?.abort();
+      controller = new AbortController();
+      results.replaceChildren();
+      status.textContent = 'Searching…';
+
+      try {
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=12`;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Search failed (${response.status}).`);
+        const data = await response.json();
+
+        if (!data.docs?.length) {
+          status.textContent = 'No books found.';
+          return;
+        }
+
+        status.textContent = `${data.docs.length} results shown.`;
+        data.docs.forEach(book => {
+          const article = document.createElement('article');
+          article.className = 'book';
+
+          const title = document.createElement('h2');
+          title.textContent = book.title || 'Untitled';
+
+          const author = document.createElement('p');
+          author.textContent = `Author: ${book.author_name?.join(', ') || 'Unknown'}`;
+
+          const year = document.createElement('p');
+          year.textContent = `First published: ${book.first_publish_year || 'Unknown'}`;
+
+          article.append(title, author, year);
+          results.append(article);
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError') status.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
