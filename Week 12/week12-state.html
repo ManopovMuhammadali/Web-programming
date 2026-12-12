@@ -28,8 +28,11 @@ function CounterLab() {
   const [history, setHistory] = useState([0]);
   const count = history[history.length - 1];
   function changeBy(amount) {
-    setHistory(previous => [...previous, previous[previous.length - 1] + amount]);
-  }
+  setHistory(previous => [
+    ...previous,
+    previous[previous.length - 1] + amount
+  ].slice(-5));
+}
   return /*#__PURE__*/React.createElement("div", {
     className: "rc-two"
   }, /*#__PURE__*/React.createElement("article", {
