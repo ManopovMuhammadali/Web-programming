@@ -151,7 +151,7 @@
     <div class="mythic-portal-card">
       <div class="mythic-portal-top"><span class="mythic-portal-signal">FIELD OPEN / ASGARDIAN ARCHIVE</span><button class="mythic-close" type="button" aria-label="Close summon">×</button></div>
       <div class="mythic-portal-layout">
-        <div class="mythic-player-frame"><iframe title="Official Marvel movie scene" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="origin" allowfullscreen></iframe></div>
+        <div class="mythic-player-frame"><iframe title="Official Marvel movie scene"allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="origin"></iframe></div>
         <div class="mythic-portal-copy"><p class="mythic-portal-kicker">SUMMONED INTO THE FIELD</p><h2 id="mythic-title">Thor<span>THE GOD OF THUNDER</span></h2><blockquote class="mythic-quote">“He’s a friend from work!”</blockquote><p class="mythic-portal-note">The original scene and actor’s voice play from Marvel’s official YouTube channel. If playback does not start, press play in the video.</p><a class="mythic-source" href="#" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL CLIP <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="mythic-portal-foot"><span>VISUAL EFFECT ACTIVE ACROSS THE PAGE</span><span>ESC OR CLOSE TO RETURN</span></div>
