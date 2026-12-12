@@ -824,9 +824,9 @@ function ProfileHomework() {
 
     if (!form.name.trim()) next.name = "Name is required.";
 
-    if (!/^\d{10}$/.test(form.studentId)) {
-      next.studentId = "Student ID must contain exactly 10 digits.";
-    }
+   if (!/^\d{9}$/.test(form.studentId)) {
+  next.studentId = "Student ID must contain exactly 9 digits.";
+}
 
     if (!form.major) next.major = "Choose a major.";
     if (!form.year) next.year = "Choose a study year.";
