@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registration Form</title>
+  <style>
+    body { max-width: 620px; margin: 40px auto; padding: 0 16px; font: 1rem/1.5 system-ui, sans-serif; }
+    label { display: block; margin-top: 14px; }
+    input { width: 100%; padding: 9px; }
+    .error { color: #a32020; min-height: 1.3em; }
+    #success { color: #18794e; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Registration</h1>
+    <form id="register" novalidate>
+      <label for="name">Name</label>
+      <input id="name" name="name" required minlength="2" aria-describedby="name-error">
+      <small id="name-error" class="error"></small>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required aria-describedby="email-error">
+      <small id="email-error" class="error"></small>
+
+      <label for="studentId">Student ID (9 digits)</label>
+      <input id="studentId" name="studentId" inputmode="numeric" pattern="[0-9]{9}" required aria-describedby="studentId-error">
+      <small id="studentId-error" class="error"></small>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" minlength="8" required aria-describedby="password-error">
+      <small id="password-error" class="error"></small>
+
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" name="confirm" type="password" required aria-describedby="confirm-error">
+      <small id="confirm-error" class="error"></small>
+
+      <button id="submit" type="submit" disabled>Register</button>
+      <p id="success" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector('#register');
+    const password = document.querySelector('#password');
+    const confirmPassword = document.querySelector('#confirm');
+    const submitButton = document.querySelector('#submit');
+    const fields = [...form.querySelectorAll('input')];
+
+    function updateField(input) {
+      const error = document.querySelector(`#${input.id}-error`);
+      if (input.id === 'confirm') {
+        input.setCustomValidity(input.value !== password.value ? 'Passwords must match.' : '');
+      }
+      error.textContent = input.validity.valid ? '' : (input.validationMessage || 'Check this field.');
+      input.setAttribute('aria-invalid', String(!input.validity.valid));
+      submitButton.disabled = !form.checkValidity();
+    }
+
+    fields.forEach(input => {
+      input.addEventListener('input', () => {
+        updateField(input);
+        if (input === password) updateField(confirmPassword);
+      });
+      input.addEventListener('blur', () => updateField(input));
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      fields.forEach(updateField);
+      if (!form.checkValidity()) return;
+      document.querySelector('#success').textContent = 'Registration complete.';
+      form.reset();
+      submitButton.disabled = true;
+    });
+  </script>
+</body>
+</html>
