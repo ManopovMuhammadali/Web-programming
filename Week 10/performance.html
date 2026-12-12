@@ -126,11 +126,12 @@
     loading speed and user experience.
   </p>
 
-  <div class="status">
-    <strong>Testing status:</strong>
-    The optimization examples are documented below.
-    Actual Lighthouse measurements must be entered after testing.
-  </div>
+ <div class="status">
+  <strong>Testing status:</strong>
+  Optimization work completed and latest Lighthouse
+  Performance audit recorded at 100/100 on December 12,
+  2026. Before-and-after results are documented below.
+</div>
 
   <!-- OPTIMIZATION 1 -->
 
@@ -403,58 +404,123 @@ Cache-Control: public, max-age=31536000, immutable
     </ol>
 
 
+<
 <h3>Before and After Optimization</h3>
 
 <p>
-  No before-and-after performance measurements are recorded yet.
-  The Week 9 Lighthouse screenshots show accessibility scores only:
-  94/100 on November 10, 2026, and 100/100 on November 12, 2026.
-  The first used emulated desktop with custom throttling; the second
-  used a responsive 400 × 955 viewport with no throttling. These
-  accessibility results do not establish performance scores or Web
-  Vitals, and the differing settings do not support a like-for-like
-  comparison.
+  I optimized my deployed portfolio and ran Lighthouse
+  again to measure the result. My previous Performance
+  score was 99/100. After further optimization, the
+  latest audit reached 100/100.
 </p>
 
 <table>
   <thead>
     <tr>
-      <th>Metric</th>
-      <th>Performance result</th>
+      <th>Measurement</th>
+      <th>Previous run</th>
+      <th>Latest run</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Lighthouse Performance Score</td>
-      <td>Not recorded</td>
+      <td>Lighthouse Performance</td>
+      <td>99/100</td>
+      <td>100/100</td>
     </tr>
     <tr>
       <td>First Contentful Paint (FCP)</td>
       <td>Not recorded</td>
+      <td>1.1 s</td>
     </tr>
     <tr>
       <td>Largest Contentful Paint (LCP)</td>
       <td>Not recorded</td>
+      <td>1.2 s</td>
     </tr>
     <tr>
       <td>Total Blocking Time (TBT)</td>
       <td>Not recorded</td>
+      <td>50 ms</td>
     </tr>
     <tr>
       <td>Cumulative Layout Shift (CLS)</td>
       <td>Not recorded</td>
+      <td>0.055</td>
     </tr>
     <tr>
       <td>Speed Index</td>
       <td>Not recorded</td>
+      <td>1.1 s</td>
     </tr>
   </tbody>
 </table>
 
+<h3>Latest Lighthouse Performance Evidence</h3>
+
 <p>
-  <strong>INP:</strong> Record separately if real-user
-  field data is available. Do not substitute TBT for INP.
+  <strong>Test date:</strong> December 12, 2026
 </p>
+<p>
+  <strong>Page tested:</strong>
+  <a href="https://manopovmuhammadali.github.io/Web-programming/">
+    Published portfolio homepage
+  </a>
+</p>
+<p>
+  <strong>Performance score:</strong> 100/100
+</p>
+
+<figure>
+  <img
+    src="week10-lighthouse-performance-100.png"
+    alt="Lighthouse Performance report showing a score of 100 out of 100."
+    style="width:100%;height:auto;border-radius:8px;"
+  >
+  <figcaption>
+    Latest Lighthouse Performance audit — December 12, 2026.
+  </figcaption>
+</figure>
+
+<h3>Analysis of the Latest Results</h3>
+
+<ul>
+  <li>
+    <strong>FCP — 1.1 seconds:</strong>
+    The first visible content appeared quickly.
+  </li>
+  <li>
+    <strong>LCP — 1.2 seconds:</strong>
+    The largest visible content element loaded quickly.
+  </li>
+  <li>
+    <strong>TBT — 50 milliseconds:</strong>
+    The measured main-thread blocking time was low.
+  </li>
+  <li>
+    <strong>CLS — 0.055:</strong>
+    The layout remained visually stable, below the 0.1
+    "good" threshold.
+  </li>
+  <li>
+    <strong>Speed Index — 1.1 seconds:</strong>
+    Visible page content was rendered quickly.
+  </li>
+</ul>
+
+<p>
+  The Performance score improved from 99 to 100.
+  The latest measurements provide evidence of the
+  optimized page's loading speed, responsiveness
+  and visual stability.
+</p>
+
+<p>
+  <strong>INP:</strong> Not recorded in this Lighthouse
+  lab report. Total Blocking Time is a separate metric
+  and should not be presented as INP.
+</p>
+
 
   </section>
 
