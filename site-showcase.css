@@ -292,7 +292,7 @@ body::before {
 .pointer-follower { border-color: color-mix(in srgb,var(--accent) 85%,transparent); box-shadow: 0 0 0 7px color-mix(in srgb,var(--accent) 10%,transparent),inset 0 0 14px color-mix(in srgb,var(--orange) 16%,transparent); }
 .pointer-follower::before { background: var(--accent); }
 
-@keyframes signal-breathe { 0%,100% { transform: translateZ(-80px) scale(.96); filter: saturate(.92); } 50% { transform: translateZ(-80px) scale(1.035); filter: saturate(1.2); } }
+@keyframes signal-breathe { 0%, 100% { transform: translateZ(-80px) scale(.96); } 50% { transform: translateZ(-80px) scale(1.035); } }
 @keyframes signal-track { to { transform: rotateX(70deg) rotateZ(343deg); } }
 @keyframes satellite-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
 @keyframes art-orbit { to { transform: rotate(360deg); } }
