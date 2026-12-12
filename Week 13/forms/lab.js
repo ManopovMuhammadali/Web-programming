@@ -861,7 +861,6 @@ function ProfileHomework() {
       <p className="lab-muted">
         Required fields: name, 9-digit student ID, major, year, bio and a photo.
         The selected file is read through a ref.
-        The selected file is read through a ref.
       </p>
 
       <label className="lab-label" htmlFor="profile-name">Full name</label>
