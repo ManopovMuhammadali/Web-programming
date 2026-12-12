@@ -1,1 +1,206 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Week 5 class integration practice combining semantic HTML, responsive CSS, and JavaScript interactions.">
+  <title>Week 5 — Class Integration</title>
+  <style>
+    :root {
+      --ink: #18362c;
+      --green: #176b4d;
+      --paper: #f4f8f5;
+      --card: #fff;
+      --line: #d8e7df;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+    header, main, footer {
+      width: min(1000px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+    header { padding: 24px 0; }
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 0;
+      list-style: none;
+    }
+    a { color: var(--green); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    section, article {
+      margin: 16px 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+    button, input {
+      font: inherit;
+      padding: 8px 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+    }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #d29128;
+      outline-offset: 3px;
+    }
+    .dark {
+      --ink: #f3f7f4;
+      --paper: #14221b;
+      --card: #20352a;
+      --line: #486454;
+      --green: #a8e4c4;
+    }
+    .swatch {
+      width: 48px;
+      height: 48px;
+      margin: 4px;
+      border: 2px solid white;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    footer { padding: 24px 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      article { transition: transform 160ms ease; }
+      article:hover { transform: translateY(-3px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Gachon University · Web Programming · Week 5</p>
+    <h1>My Web Programming Practice</h1>
+    <nav aria-label="Page sections">
+      <ul>
+        <li><a href="#profile">Profile</a></li>
+        <li><a href="#practice">Practice</a></li>
+        <li><a href="#grade">Grade checker</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="profile">
+      <h2>About this page</h2>
+      <p>This page combines semantic HTML, responsive CSS, and JavaScript interactions.</p>
+      <figure>
+        <img
+          src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900"
+          alt="A laptop and notebook on a desk"
+          width="600"
+          style="max-width:100%;height:auto"
+          loading="lazy"
+        >
+        <figcaption>Web programming study workspace</figcaption>
+      </figure>
+    </section>
+
+    <section id="practice">
+      <h2>Interactive practice</h2>
+      <div class="grid">
+        <article>
+          <h3>Counter</h3>
+          <p>Count: <output id="count" aria-live="polite">0</output></p>
+          <button id="increase" type="button">Increase</button>
+          <button id="reset" type="button">Reset</button>
+        </article>
+
+        <article id="color-card">
+          <h3>Choose a color</h3>
+          <button class="swatch" type="button" data-color="#dcefe4"
+            style="background:#dcefe4" aria-label="Light green"></button>
+          <button class="swatch" type="button" data-color="#f5e5c8"
+            style="background:#f5e5c8" aria-label="Light orange"></button>
+          <button class="swatch" type="button" data-color="#dce8f5"
+            style="background:#dce8f5" aria-label="Light blue"></button>
+          <p id="color-message" aria-live="polite">Select a color to change this card.</p>
+        </article>
+
+        <article>
+          <h3>Theme</h3>
+          <button id="theme-toggle" type="button" aria-pressed="false">
+            Toggle dark theme
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section id="grade">
+      <h2>Grade checker</h2>
+      <form id="grade-form">
+        <label for="score">Enter a score from 0 to 100</label>
+        <input id="score" type="number" min="0" max="100" step="1" required>
+        <button type="submit">Check grade</button>
+      </form>
+      <p id="grade-result" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Web Programming · 2026</p>
+    <a href="index.html">Back to Week 5</a>
+  </footer>
+
+  <script>
+    let count = 0;
+    const countOutput = document.querySelector("#count");
+
+    document.querySelector("#increase").addEventListener("click", () => {
+      count += 1;
+      countOutput.textContent = count;
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      count = 0;
+      countOutput.textContent = count;
+    });
+
+    document.querySelectorAll(".swatch").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelector("#color-card").style.backgroundColor = button.dataset.color;
+        document.querySelector("#color-message").textContent = "The card color changed.";
+      });
+    });
+
+    document.querySelector("#theme-toggle").addEventListener("click", event => {
+      const enabled = document.body.classList.toggle("dark");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    });
+
+    document.querySelector("#grade-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const score = Number(document.querySelector("#score").value);
+      const result = document.querySelector("#grade-result");
+
+      if (!Number.isFinite(score) || score < 0 || score > 100) {
+        result.textContent = "Enter a valid score from 0 to 100.";
+        return;
+      }
+
+      const grade = score >= 90 ? "A"
+        : score >= 80 ? "B"
+        : score >= 70 ? "C"
+        : score >= 60 ? "D" : "F";
+
+      result.textContent = `Your grade is ${grade}.`;
+    });
+  </script>
+</body>
+</html>
