@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Muhammadali Manopov — web programming portfolio">
+  <title>Muhammadali Manopov | Portfolio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: #17242b; background: #f4f7f5; }
+    header, main, footer { width: min(1000px, calc(100% - 32px)); margin: auto; }
+    header { padding: 22px 0; }
+    nav ul { display: flex; flex-wrap: wrap; gap: 16px; padding: 0; list-style: none; }
+    a { color: #135c57; }
+    .hero, .projects { padding: 30px 0; }
+    .hero img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; }
+    .project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    article { padding: 18px; background: white; border: 1px solid #ccd8d4; border-radius: 10px; }
+    :focus-visible { outline: 3px solid #d18a00; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#home"><strong>Muhammadali Manopov</strong></a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero" id="about">
+      <h1>Muhammadali Manopov</h1>
+      <img src="assets/profile.jpg" alt="Muhammadali Manopov" width="150" height="150">
+      <p>I am a Computer Engineering student at Gachon University interested in building accessible, useful web applications.</p>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <ul>
+        <li>HTML and semantic structure</li>
+        <li>CSS and responsive layout</li>
+        <li>JavaScript and DOM interaction</li>
+      </ul>
+    </section>
+
+    <section class="projects" id="projects">
+      <h2>Course projects</h2>
+      <div class="project-list">
+        <article>
+          <h3>Interactive To-Do List</h3>
+          <p>A DOM-based task list with filters and completed-task controls.</p>
+          <a href="https://github.com/ManopovMuhammadali/WEB">Source repository</a>
+        </article>
+        <article>
+          <h3>Color Palette</h3>
+          <p>A JavaScript palette with add, expand, remove, save, and export features.</p>
+          <a href="../Week%204/ColorPalette.html">Live page</a>
+        </article>
+        <article>
+          <h3>Book Search</h3>
+          <p>A Fetch-based search interface for public book data.</p>
+          <a href="../Week%207/BookSearch.html">Live page</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Web Programming · Gachon University · 2026</p>
+  </footer>
+</body>
+</html>
