@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 3_1 — CSS Introduction</title>
+</head>
+<body>
+  <h1>Week 3_1 — CSS Introduction</h1>
+  <ol id="topics"></ol>
+
+  <script>
+    const list = document.querySelector("#topics");
+
+    for (let number = 1; number <= 25; number++) {
+      const file = `topic-${String(number).padStart(2, "0")}.html`;
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+
+      link.href = file;
+      link.textContent = `Topic ${number}`;
+      item.append(link);
+      list.append(item);
+    }
+  </script>
+</body>
+</html>
