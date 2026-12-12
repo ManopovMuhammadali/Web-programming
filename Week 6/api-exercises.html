@@ -106,7 +106,7 @@ async function getJSON(url) {
 }
 
 function showError(element, error) {
-  element.textContent = "Could not load data. " + error.message;
+  const p = document.createElement("p"); p.setAttribute("role", "alert"); p.textContent = "Could not load data. " + error.message; element.replaceChildren(p);
 }
 
 // 01 Random joke
