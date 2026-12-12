@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 const projects = [
-  { title: 'Interactive To-Do List', description: 'A task manager with filters.', tech: 'JavaScript', github: 'https://github.com/ManopovMuhammadali/WEB', demo: '../Week%203/Week%203%20Assigment%202/E4_ToDoList.html' },
-  { title: 'Color Palette', description: 'An interactive palette with saved colors.', tech: 'JavaScript', github: 'https://github.com/ManopovMuhammadali/WEB', demo: '../Week%204/ColorPalette.html' },
-  { title: 'Book Search', description: 'Search books using the Open Library API.', tech: 'Fetch API', github: 'https://github.com/ManopovMuhammadali/WEB', demo: '../Week%207/BookSearch.html' },
+  { title: 'Interactive To-Do List', description: 'A task manager with filters.', tech: 'JavaScript', github: 'https://github.com/ManopovMuhammadali/Web-programming', demo: '../../Week%203/Week%203%20Assignment%202/E4_ToDoList.html' },
+  { title: 'Color Palette', description: 'An interactive palette with saved colors.', tech: 'JavaScript', github: 'https://github.com/ManopovMuhammadali/Web-programming', demo: '../../Week%204/Week%204/ColorPalette.html' },
+  { title: 'Book Search', description: 'Search books using the Open Library API.', tech: 'Fetch API', github: 'https://github.com/ManopovMuhammadali/Web-programming', demo: '../../Week%207/book-search.html' },
 ];
 
 const students = [
