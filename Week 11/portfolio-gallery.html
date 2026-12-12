@@ -1,0 +1,339 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Week 11 React Portfolio Gallery assignment using reusable components, props, lists and technology filters.">
+  <title>Week 11 — React Portfolio Gallery</title>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f8f5;
+      color: #18362c;
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(1050px, calc(100% - 32px));
+      margin: auto;
+      padding: 28px 0 60px;
+    }
+
+    a { color: #176b4d; }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .hero, .panel, .project {
+      background: white;
+      border: 1px solid #d8e7df;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #e4f4e9, white 75%);
+      padding: clamp(24px, 5vw, 44px);
+    }
+
+    .eyebrow {
+      color: #176b4d;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      margin: .5rem 0;
+    }
+
+    h2 { margin-top: 0; }
+
+    .muted { color: #5b7168; }
+
+    .panel { margin-top: 22px; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 18px 0;
+    }
+
+    button {
+      border: 1px solid #b9d4c4;
+      border-radius: 999px;
+      padding: 9px 16px;
+      background: white;
+      color: #176b4d;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      background: #176b4d;
+      color: white;
+      border-color: #176b4d;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #e3a532;
+      outline-offset: 3px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .project {
+      padding: 20px;
+      box-shadow: 0 8px 24px #18362c0a;
+    }
+
+    .project h3 { margin: 8px 0; }
+
+    .project-number {
+      color: #176b4d;
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0;
+    }
+
+    .tag {
+      background: #eaf6ef;
+      color: #176b4d;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .project a { font-weight: 700; }
+
+    .empty {
+      padding: 22px;
+      background: #fff4dc;
+      border-radius: 12px;
+    }
+
+    .count {
+      font-weight: 750;
+      color: #176b4d;
+    }
+
+    footer {
+      text-align: center;
+      color: #5b7168;
+      padding: 30px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a class="back" href="index.html">← Back to Week 11</a>
+
+    <header class="hero">
+      <p class="eyebrow">Web Programming · Week 11 · Homework</p>
+      <h1>React Portfolio Gallery</h1>
+      <p class="muted">
+        A reusable project gallery built with React function components,
+        props, list rendering, and technology filters.
+      </p>
+    </header>
+
+    <section class="panel">
+      <p class="eyebrow">Assignment requirements</p>
+      <h2>Reusable components in action</h2>
+      <ul>
+        <li><strong>ProjectCard:</strong> displays an individual project using props.</li>
+        <li><strong>ProjectList:</strong> renders multiple projects using map and unique keys.</li>
+        <li><strong>FilterBar:</strong> filters projects by their technologies.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">Project collection</p>
+      <h2>Explore the projects</h2>
+      <p class="muted">
+        Select a technology to show projects that use it.
+      </p>
+
+      <div id="root"></div>
+    </section>
+
+    <footer>
+      Muhammadali Manopov · 202537299 · Week 11
+    </footer>
+  </main>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const projects = [
+      {
+        id: 1,
+        title: "API Explorer",
+        category: "Browser API",
+        description:
+          "A collection of exercises that retrieves and displays information from public APIs.",
+        technologies: ["JavaScript", "Fetch API", "HTML", "CSS"],
+        link: "../Week%206/api-exercises.html"
+      },
+      {
+        id: 2,
+        title: "Open Library Book Finder",
+        category: "Search Application",
+        description:
+          "A searchable book catalogue that retrieves book information and displays search results.",
+        technologies: ["JavaScript", "API", "HTML", "CSS"],
+        link: "../Week%207/book-search.html"
+      },
+      {
+        id: 3,
+        title: "Student Registration",
+        category: "Form Application",
+        description:
+          "A registration form with input constraints, validation and user feedback.",
+        technologies: ["JavaScript", "HTML", "CSS"],
+        link: "../Week%208/registration.html"
+      },
+      {
+        id: 4,
+        title: "Weather Dashboard",
+        category: "React Application",
+        description:
+          "A weather application using geographic search, asynchronous requests and React state.",
+        technologies: ["React", "JavaScript", "API"],
+        link: "../Week%2012/week12-2.html"
+      }
+    ];
+
+    function FilterBar({ technologies, activeFilter, onFilterChange }) {
+      return (
+        <div className="filters" aria-label="Filter projects by technology">
+          {technologies.map(technology => (
+            <button
+              key={technology}
+              type="button"
+              aria-pressed={activeFilter === technology}
+              onClick={() => onFilterChange(technology)}
+            >
+              {technology}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    function ProjectCard({ project }) {
+      return (
+        <article className="project">
+          <span className="project-number">
+            PROJECT {String(project.id).padStart(2, "0")}
+          </span>
+
+          <h3>{project.title}</h3>
+
+          <p className="muted">{project.category}</p>
+
+          <p>{project.description}</p>
+
+          <div className="tags">
+            {project.technologies.map(technology => (
+              <span className="tag" key={technology}>
+                {technology}
+              </span>
+            ))}
+          </div>
+
+          <a href={project.link}>
+            View project →
+          </a>
+        </article>
+      );
+    }
+
+    function ProjectList({ projects }) {
+      if (projects.length === 0) {
+        return (
+          <p className="empty" role="status">
+            No projects match this technology.
+            Select another filter to see more projects.
+          </p>
+        );
+      }
+
+      return (
+        <div className="grid">
+          {projects.map(project => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      const [activeFilter, setActiveFilter] = useState("All");
+
+      const technologies = [
+        "All",
+        "React",
+        "JavaScript",
+        "API",
+        "HTML",
+        "CSS"
+      ];
+
+      const filteredProjects =
+        activeFilter === "All"
+          ? projects
+          : projects.filter(project =>
+              project.technologies.includes(activeFilter)
+            );
+
+      return (
+        <>
+          <FilterBar
+            technologies={technologies}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+          />
+
+          <p className="count" aria-live="polite">
+            Showing {filteredProjects.length} of {projects.length} projects
+          </p>
+
+          <ProjectList projects={filteredProjects} />
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
