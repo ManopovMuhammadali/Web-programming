@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Color Palette</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; font: 16px/1.5 system-ui, sans-serif; background: #f4f7f6; color: #17242b; }
+    main { max-width: 900px; margin: auto; }
+    .palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+    .swatch { min-height: 130px; border: 2px solid #263238; border-radius: 12px; cursor: pointer; transition: transform .2s, min-height .2s; }
+    .swatch:hover { transform: translateY(-3px); }
+    .swatch.expanded { min-height: 190px; }
+    .swatch span { display: block; margin-top: 95px; padding: 7px; background: #fff; color: #111; text-align: center; font-weight: 700; }
+    .swatch:not(.expanded) span { display: none; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    input, button { min-height: 42px; padding: 8px 12px; font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #a34a00; outline-offset: 3px; }
+    #status { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Interactive Color Palette</h1>
+    <p>Click a color to expand it and show its hex code. Double-click to remove it.</p>
+
+    <form id="add-form">
+      <label for="color-input">Add a hex color</label>
+      <input id="color-input" type="text" value="#d9485f" pattern="#[0-9a-fA-F]{6}" required>
+      <button type="submit">Add color</button>
+      <button id="export" type="button">Export PNG</button>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="palette" id="palette" aria-label="Your colors"></section>
+  </main>
+
+  <script>
+    const key = 'week4-color-palette';
+    const initial = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#9b5de5', '#f15bb5'];
+    const palette = document.querySelector('#palette');
+    const form = document.querySelector('#add-form');
+    const input = document.querySelector('#color-input');
+    const status = document.querySelector('#status');
+
+    function validHex(value) {
+      return /^#[0-9a-f]{6}$/i.test(value);
+    }
+
+    function readColors() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (Array.isArray(saved)) {
+          return saved.filter(item => item && validHex(item.hex))
+            .map(item => ({ hex: item.hex, expanded: Boolean(item.expanded) }));
+        }
+      } catch {
+        status.textContent = 'Saved colors could not be loaded.';
+      }
+      return initial.map(hex => ({ hex, expanded: false }));
+    }
+
+    let colors = readColors();
+
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(colors));
+      } catch {
+        status.textContent = 'Your browser could not save the palette.';
+      }
+    }
+
+    function render() {
+      palette.replaceChildren();
+      colors.forEach((color, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `swatch${color.expanded ? ' expanded' : ''}`;
+        button.style.backgroundColor = color.hex;
+        button.dataset.index = String(index);
+        button.setAttribute('aria-expanded', String(color.expanded));
+        button.setAttribute('aria-label', `${color.hex}; click to ${color.expanded ? 'hide' : 'show'} code, double-click to remove`);
+
+        const label = document.createElement('span');
+        label.textContent = color.hex;
+        button.append(label);
+        palette.append(button);
+      });
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const hex = input.value.trim();
+      if (!validHex(hex)) {
+        status.textContent = 'Enter a hex color such as #1a2b3c.';
+        input.focus();
+        return;
+      }
+      colors.push({ hex, expanded: false });
+      save();
+      render();
+      status.textContent = `${hex} added.`;
+    });
+
+    palette.addEventListener('click', event => {
+      const button = event.target.closest('.swatch');
+      if (!button) return;
+      const color = colors[Number(button.dataset.index)];
+      color.expanded = !color.expanded;
+      save();
+      render();
+    });
+
+    palette.addEventListener('dblclick', event => {
+      const button = event.target.closest('.swatch');
+      if (!button) return;
+      colors.splice(Number(button.dataset.index), 1);
+      save();
+      render();
+      status.textContent = 'Color removed.';
+    });
+
+    document.querySelector('#export').addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      const cellWidth = 240;
+      const cellHeight = 120;
+      canvas.width = cellWidth * Math.max(colors.length, 1);
+      canvas.height = cellHeight;
+      const context = canvas.getContext('2d');
+
+      colors.forEach((color, index) => {
+        context.fillStyle = color.hex;
+        context.fillRect(index * cellWidth, 0, cellWidth, cellHeight);
+        context.fillStyle = '#111';
+        context.font = 'bold 22px system-ui';
+        context.fillText(color.hex, index * cellWidth + 18, 68);
+      });
+
+      const link = document.createElement('a');
+      link.download = 'color-palette.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
