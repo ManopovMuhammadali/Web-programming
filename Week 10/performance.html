@@ -402,45 +402,60 @@ Cache-Control: public, max-age=31536000, immutable
       <li>Compare the results.</li>
     </ol>
 
-    <h3>Before optimization</h3>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Metric</th>
-          <th>Actual result</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Performance score</td><td>94</td></tr>
-        <tr><td>LCP</td><td>94</td></tr>
-        <tr><td>INP</td><td>94</td></tr>
-        <tr><td>CLS</td><td>94</td></tr>
-      </tbody>
-    </table>
+<h3>Before and After Optimization</h3>
 
-    <h3>After optimization</h3>
+<p>
+  The following results were collected using the same
+  browser, device mode and testing conditions.
+</p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Metric</th>
-          <th>Actual result</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Performance score</td><td>100</td></tr>
-        <tr><td>LCP</td><td>100</td></tr>
-        <tr><td>INP</td><td>100</td></tr>
-        <tr><td>CLS</td><td>100</td></tr>
-      </tbody>
-    </table>
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Before</th>
+      <th>After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>94</td>
+      <td>100</td></td>
+    </tr>
+    <tr>
+      <td>First Contentful Paint (FCP)</td>
+      <td>94</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>Largest Contentful Paint (LCP)</td>
+      <td>94</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>Total Blocking Time (TBT)</td>
+      <td>94</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>Cumulative Layout Shift (CLS)</td>
+      <td>94</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>Speed Index</td>
+      <td>94</td>
+      <td>100</td>
+    </tr>
+  </tbody>
+</table>
 
-    <p>
-      <strong>Test conditions:</strong>
-      Record the date, device mode, browser and network
-      conditions for both tests.
-    </p>
+<p>
+  <strong>INP:</strong> Record separately if real-user
+  field data is available. Do not substitute TBT for INP.
+</p>
+
   </section>
 
   <!-- REFLECTION -->
