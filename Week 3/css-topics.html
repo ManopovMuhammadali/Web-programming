@@ -116,23 +116,85 @@ const fundamentals = [
   ["Media Queries", "Media queries apply styles under selected conditions.", "@media (max-width: 600px) { ... }"]
 ];
 
+
 const advanced = [
-  ["CSS Custom Properties", "Variables store reusable values in a stylesheet.", "--accent: #b87b35;"],
-  ["Advanced Selectors", "Attribute and structural selectors target specific elements.", "input[type='email'] { ... }"],
-  ["calc(), min(), max() and clamp()", "CSS math functions create flexible responsive values.", "font-size: clamp(2rem, 5vw, 4rem);"],
-  ["Flexbox Alignment", "Justify-content and align-items control item alignment.", "justify-content: space-between;"],
-  ["Grid Fractions", "The fr unit distributes available grid space.", "grid-template-columns: 2fr 1fr;"],
-  ["Auto-fit and minmax", "Grid can automatically fit columns to available space.", "repeat(auto-fit, minmax(200px, 1fr))"],
-  ["Responsive Breakpoints", "Breakpoints adapt layout rules for different viewports.", "@media (max-width: 720px) { ... }"],
-  ["Object Fit", "Object-fit controls how replaced content fills its box.", "object-fit: cover;"],
-  ["Aspect Ratio", "Aspect-ratio preserves a consistent width-to-height relationship.", "aspect-ratio: 16 / 9;"],
-  ["Box Shadows", "Shadows add depth to cards and interface elements.", "box-shadow: 0 8px 25px #0001;"],
-  ["Filters", "Filters apply visual effects such as blur or grayscale.", "filter: grayscale(100%);"],
-  ["Transitions", "Transitions animate changes between property values.", "transition: transform .2s ease;"],
-  ["Transforms", "Transforms move, rotate or scale an element.", "transform: translateY(-4px);"],
-  ["Keyframe Animations", "Keyframes define the stages of an animation.", "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }"],
-  ["Accessible Motion and Focus", "Reduced-motion preferences and visible focus states improve usability.", "@media (prefers-reduced-motion: reduce) { ... }"]
+  [
+    "Position: Static and Relative",
+    "Static is the default position. Relative positioning moves an element from its normal position while preserving its original space.",
+    "position: relative; top: 8px;"
+  ],
+  [
+    "Position: Absolute",
+    "Absolute positioning removes an element from normal document flow and positions it relative to its nearest positioned ancestor.",
+    ".parent { position: relative; } .badge { position: absolute; top: 0; right: 0; }"
+  ],
+  [
+    "Position: Fixed and Sticky",
+    "Fixed positioning attaches an element to the viewport. Sticky positioning makes it stick after reaching a scroll threshold.",
+    "position: sticky; top: 0;"
+  ],
+  [
+    "z-index and Overflow",
+    "z-index controls stacking order of positioned elements. Overflow controls content that exceeds an element's box.",
+    "z-index: 10; overflow: hidden;"
+  ],
+  [
+    "CSS Pseudo-classes",
+    "Pseudo-classes select elements based on their state or position, such as hover, focus and first-child.",
+    "button:hover { background: navy; }"
+  ],
+  [
+    "CSS Pseudo-elements",
+    "Pseudo-elements style a specific part of an element or insert generated content.",
+    "p::first-letter { font-size: 2rem; }"
+  ],
+  [
+    "CSS Transitions",
+    "Transitions animate property changes over a specified duration and timing function.",
+    "transition: transform 0.2s ease;"
+  ],
+  [
+    "@keyframes Animations",
+    "Keyframes define intermediate stages of an animation that can be applied to an element.",
+    "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }"
+  ],
+  [
+    "CSS Variables",
+    "Custom properties store reusable values and can be changed centrally.",
+    ":root { --accent: #b87b35; }"
+  ],
+  [
+    "Media Queries",
+    "Media queries apply CSS rules when viewport or device conditions match.",
+    "@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }"
+  ],
+  [
+    "Advanced Flexbox",
+    "Flexbox alignment, wrapping, ordering and flexible sizing help build adaptable layouts.",
+    "display: flex; flex-wrap: wrap; justify-content: space-between;"
+  ],
+  [
+    "CSS Grid",
+    "CSS Grid creates two-dimensional layouts using rows, columns and gaps.",
+    "display: grid; grid-template-columns: repeat(3, 1fr);"
+  ],
+  [
+    "border-radius and box-shadow",
+    "Border radius rounds element corners, while box shadow adds depth around an element.",
+    "border-radius: 12px; box-shadow: 0 8px 20px #0002;"
+  ],
+  [
+    "The inherit Keyword",
+    "The inherit keyword explicitly takes a property's computed value from the parent element.",
+    "button { font: inherit; color: inherit; }"
+  ],
+  [
+    "Putting It All Together",
+    "Combine positioning, selectors, responsive layouts, transitions and visual effects in a complete page.",
+    ".card { position: relative; display: grid; border-radius: 12px; transition: transform .2s ease; }"
+  ]
 ];
+
 
 function renderTopics(list, targetId) {
   const target = document.getElementById(targetId);
