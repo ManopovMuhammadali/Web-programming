@@ -859,7 +859,8 @@ function ProfileHomework() {
     <form className="lab-card" onSubmit=${submit} noValidate>
       <h2>Student Profile Editor</h2>
       <p className="lab-muted">
-        Required fields: name, 10-digit ID, major, year, bio and a photo.
+        Required fields: name, 9-digit student ID, major, year, bio and a photo.
+        The selected file is read through a ref.
         The selected file is read through a ref.
       </p>
 
@@ -871,19 +872,19 @@ function ProfileHomework() {
       <${FieldError} id="profile-name-error">${errors.name}</${FieldError}>
 
       <label className="lab-label" htmlFor="profile-id">
-        Student ID · exactly 10 digits
+        Student ID · exactly 9 digits
       </label>
-      <input className="lab-field" id="profile-id" name="studentId"
-        inputMode="numeric" maxLength="10"
-        value=${form.studentId}
-        onChange=${e => update({
-          target: {
-            name: "studentId",
-            value: e.target.value.replace(/\D/g, "").slice(0, 10)
-          }
-        })}
-        aria-invalid=${Boolean(errors.studentId)}
-        aria-describedby=${errors.studentId ? "profile-id-error" : undefined} />
+     <input className="lab-field" id="profile-id" name="studentId"
+  inputMode="numeric" maxLength="9"
+  value=${form.studentId}
+  onChange=${e => update({
+    target: {
+      name: "studentId",
+      value: e.target.value.replace(/\D/g, "").slice(0, 9)
+    }
+  })}
+  aria-invalid=${Boolean(errors.studentId)}
+  aria-describedby=${errors.studentId ? "profile-id-error" : undefined} />
       <${FieldError} id="profile-id-error">${errors.studentId}</${FieldError}>
 
       <label className="lab-label" htmlFor="profile-major">Major</label>
