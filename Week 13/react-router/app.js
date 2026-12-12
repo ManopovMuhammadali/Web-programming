@@ -69,7 +69,6 @@ function Home() {
   ).size;
 
   // Change this to your actual years of coding experience.
-  const yearsCoding = 1;
 
   return html`<section>
     <div className="hero">
@@ -106,8 +105,8 @@ function Home() {
       </article>
 
       <article className="card stat">
-        <strong>${yearsCoding}+</strong>
-        <span className="muted">Years coding</span>
+      <strong>5</strong>
+      <span className="muted">Router exercises</span>
       </article>
     </div>
   </section>`;
